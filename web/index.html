@@ -434,12 +434,30 @@ const ambGlass=new THREE.MeshPhysicalMaterial({color:0xb35a00,emissive:0x3a1a00,
 const clearGlass=new THREE.MeshPhysicalMaterial({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
 const MATMAP={Carro_Pintura:bodyMat,Carro_Vidros:glassMat,Carro_Vidros_Vermelhos:redGlass,Carro_Vidro_Laranja:ambGlass,Carro_Vidro_Ré:clearGlass,
  Carro_Emissive:headMat,Carro_Cromado:rimMat,Carro_Pneu:tireMat,Carro_Roda:rimDark,Carro_Plastico:blackMat,Carro_Espelhos:gloss};
+const PLATE='RNH0F33';
+function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.height=260;const x=c.getContext('2d');
+ const rr=(X,Y,W,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()};
+ x.fillStyle='#1a1a1a';rr(0,0,800,260,22);x.fill();x.fillStyle='#f4f4f2';rr(8,8,784,244,16);x.fill();
+ x.save();rr(8,8,784,244,16);x.clip();x.fillStyle='#1f3f8f';x.fillRect(8,8,784,52);x.restore();
+ x.fillStyle='#fff';x.font='600 36px "Barlow Semi Condensed",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('BRASIL',400,35);
+ x.fillStyle='#fff';x.font='700 15px Arial,sans-serif';x.textAlign='left';x.fillText('MERCOSUL',30,35);
+ x.fillStyle='#1a9a4b';x.fillRect(722,18,50,34);x.fillStyle='#f7d117';x.beginPath();x.moveTo(747,21);x.lineTo(769,35);x.lineTo(747,49);x.lineTo(725,35);x.fill();
+ x.fillStyle='#1f3f8f';x.beginPath();x.arc(747,35,8,0,7);x.fill();
+ x.fillStyle='#111';x.font='600 170px "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';
+ x.save();x.translate(400,226);const w=x.measureText(txt).width;x.scale(Math.min(1,700/w),1);x.fillText(txt,0,0);x.restore();
+ x.fillStyle='#555';x.font='600 13px Arial,sans-serif';x.textAlign='left';x.fillText('BR',30,236);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
 if(gl&&THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:'js'});gl.setDRACOLoader(dl)}
 const loadGLB=(ok)=>fetch('argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
   const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){o.material.envMapIntensity=0.8}});
+
+ m.traverse(o=>{if(o.isMesh&&o.material&&/asdf|Bandeira|barras/.test(o.material.name))o.visible=false});
+ const pm=new THREE.MeshStandardMaterial({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
+ const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pf.position.set(0,0.464,-2.066);pf.rotation.y=Math.PI;m.add(pf);
+ const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pr.position.set(0,0.465,2.031);pr.rotation.x=-0.314;m.add(pr);
  for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
 });
 const show=new THREE.Group();scene.add(show);show.scale.set(1,1,1);
