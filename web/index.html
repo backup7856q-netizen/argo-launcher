@@ -14,14 +14,14 @@
    LAYOUT: tela 1280x720 escalada para caber, barra de status em cima, dock embaixo. */
 :root{color-scheme:dark;--bg:#060607;--ink:#f1f1f3;--mut:#8a8c95;--ac:#e3262f;--card:#101115}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%}body{margin:0;background:#000;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
 .page{max-width:1380px;margin:auto;padding:20px max(3vw,12px) 32px}
 h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:600;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 14px;max-width:75ch}
-#unit{background:#000;border-radius:20px;padding:clamp(6px,1vw,12px);box-shadow:0 0 0 1px #1b1b20,0 40px 90px -30px #000}
-#wrap{position:relative;width:100%;overflow:hidden;border-radius:10px;aspect-ratio:16/9}
+#unit{position:fixed;inset:0;background:#000}
+#wrap{position:absolute;inset:0;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;
  background:radial-gradient(120% 90% at 20% 30%,#17181d 0%,#0a0a0c 55%,#060607 100%)}
 .sv{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -134,7 +134,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #updBar{height:6px;border-radius:6px;background:#ffffff14;margin-top:12px;overflow:hidden}#updBar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
 #toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;z-index:9;padding:12px 20px;border-radius:14px;background:#1b1c22;border:1px solid #ffffff14;transition:.25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.ctrls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 6px;color:#cfd0d6}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:#cfd0d6}
 .ctrls label{display:flex;align-items:center;gap:8px;min-height:44px}
 .ctrls input[type=range]{width:min(260px,60vw);accent-color:var(--ac)}
 .ctrls input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
@@ -145,10 +145,6 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 </style>
 </head>
 <body>
-<div class="page">
-<h1>Argo OS: simulação da central Essgoo 10"</h1>
-<p class="sub">Toque como se fosse a tela do carro. No Início, arraste o Argo para girar. No dock: Início, Dirigir (estrada 3D com mapa em PiP), Destinos, Música, Apps e Ajustes. O mapa é o OpenStreetMap real de Taquara, Parobé, Igrejinha e Três Coroas, com as rodovias entre elas.</p>
-
 <div id="unit"><div id="wrap"><div id="stage" data-mode="home">
  <div id="load">Carregando mapa e 3D…</div>
  <div id="view"></div>
@@ -228,17 +224,14 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
+   <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
+    <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
+     <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
+     <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
+    <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div>
   </div></div>
  <div id="toast"></div>
 </div></div></div>
-
-<div class="ctrls">
- <label><input type="checkbox" id="auto" checked> Simular viagem (velocidade segue os limites)</label>
- <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
- <button class="pbtn" id="fs">Tela cheia</button>
-</div>
-<p class="note">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Velocidade, distâncias e altitude vêm do GPS da central; tanque e lembretes são estimados a partir do que você registra. Músicas e clima são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -246,7 +239,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const stage=$('#stage'), wrap=$('#wrap');
 let SC=1;
-const fit=()=>{SC=wrap.clientWidth/1280;stage.style.transform=`scale(${SC})`};
+const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*SC)/2}px,${(H-720*SC)/2}px) scale(${SC})`};
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
@@ -524,7 +517,7 @@ $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipAp
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto;$('#spdRv').textContent=S.auto?'auto':S.manual+' km/h'};
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};
-$('#fs').onclick=()=>{const u=$('#unit');try{(document.fullscreenElement?document.exitFullscreen():u.requestFullscreen()).catch(()=>toast('Tela cheia indisponível aqui'))}catch(e){toast('Tela cheia indisponível aqui')}};
+$('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():u.requestFullscreen()).catch(()=>toast('Tela cheia indisponível aqui'))}catch(e){toast('Tela cheia indisponível aqui')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
 setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');layRoad();
 
