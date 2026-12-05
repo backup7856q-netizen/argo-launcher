@@ -243,7 +243,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
-   <div class="card"><h3>Desempenho</h3><p>Leve: carro mais simples, sem brilho extra e sem suavização. Ideal para a central.</p><div class="seg" id="segQ"></div></div>
+   <div class="card"><h3>Desempenho</h3><p>Básico: carro low poly e 3D a 30 qps, para centrais com 1–2 GB. Leve: carro mais detalhado. Alta: tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -269,7 +269,8 @@ let SC=1;
 const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*SC)/2}px,${(H-720*SC)/2}px) scale(${SC})`};
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
-const LITE=(()=>{const q=store.get('quality',null);if(q)return q==='leve';return !!window.ArgoNative||/Android/i.test(navigator.userAgent)})();
+// Qualidade: basico (central fraca, padrão no Android), leve, alta.
+const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.ArgoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -356,13 +357,15 @@ function drawMap(cv,o){
 
 /* ============ 3D ============ */
 const view=$('#view');
-const PM=o=>{if(!LITE)return new THREE.MeshPhysicalMaterial(o);const c=Object.assign({},o);delete c.clearcoat;delete c.clearcoatRoughness;return new THREE.MeshStandardMaterial(c)};
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const LAMB=o=>{const c={};for(const k of ['color','emissive','emissiveIntensity','transparent','opacity','side','map'])if(o[k]!==undefined)c[k]=o[k];return new THREE.MeshLambertMaterial(c)};
+const SM=o=>BASIC?LAMB(o):new THREE.MeshStandardMaterial(o);
+const PM=o=>{if(BASIC)return LAMB(o);if(!LITE)return new THREE.MeshPhysicalMaterial(o);const c=Object.assign({},o);delete c.clearcoat;delete c.clearcoatRoughness;return SM(c)};
+const R=new THREE.WebGLRenderer({antialias:!BASIC,alpha:true,powerPreference:'high-performance'});
 const setPR=()=>R.setPixelRatio(LITE?Math.min(1,(devicePixelRatio||1)*SC):Math.min(devicePixelRatio,2));setPR();new ResizeObserver(()=>{setPR();const w=view.clientWidth,h=view.clientHeight;if(w&&h)R.setSize(w,h,false)}).observe(wrap);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 view.appendChild(R.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(36,1,0.1,800);
-{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();
+if(!BASIC){const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();
  const sg=new THREE.SphereGeometry(40,32,16),cols=[];const pa=sg.attributes.position;
  for(let i=0;i<pa.count;i++){const h=pa.getY(i)/40;const t=Math.min(1,Math.max(0,(h+0.05)/0.65));const v=h<-0.02?0.02:0.05+(0.37-0.05)*t*t*(3-2*t);cols.push(v,v*1.03,v*1.12)}
  sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
@@ -375,16 +378,16 @@ const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(5,10,6);scen
 const rim=new THREE.DirectionalLight(0xc8d2ff,0.5);rim.position.set(-6,3,-6);scene.add(rim);
 
 const bodyMat=PM({color:0xf3f3f1,metalness:0.05,roughness:0.28,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:1.1});
-const blackMat=new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:0.6,metalness:0.1});
+const blackMat=SM({color:0x0a0a0b,roughness:0.6,metalness:0.1});
 const gloss=PM({color:0x050506,roughness:0.15,metalness:0.2,clearcoat:1});
 const glassMat=PM({color:0x0b0f15,metalness:0.6,roughness:0.03,clearcoat:1,envMapIntensity:1.8});
-const tireMat=new THREE.MeshStandardMaterial({color:0x101011,roughness:0.85});
-const rimMat=new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:0.95,roughness:0.22});
-const rimDark=new THREE.MeshStandardMaterial({color:0x2a2c31,metalness:0.8,roughness:0.35});
+const tireMat=SM({color:0x101011,roughness:0.85});
+const rimMat=SM({color:0x9aa0a8,metalness:0.95,roughness:0.22});
+const rimDark=SM({color:0x2a2c31,metalness:0.8,roughness:0.35});
 const headMat=PM({color:0xdfe6ee,emissive:0xeaf2ff,emissiveIntensity:0.9,roughness:0.1,clearcoat:1});
 const tailMat=PM({color:0x6a0000,emissive:0xff1010,emissiveIntensity:1.2,roughness:0.15,clearcoat:1});
-const plateMat=new THREE.MeshStandardMaterial({color:0xd8dadf,roughness:0.5});
-const grayMat=new THREE.MeshStandardMaterial({color:0x50545c,metalness:0.4,roughness:0.4});
+const plateMat=SM({color:0xd8dadf,roughness:0.5});
+const grayMat=SM({color:0x50545c,metalness:0.4,roughness:0.4});
 
 const cr=(p0,p1,p2,p3,t)=>0.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);
 const BODY=[[-2.00,0.38,0.58,0.60,3],[-1.97,0.29,0.69,0.77,3.4],[-1.86,0.245,0.76,0.835,4],[-1.55,0.225,0.82,0.86,5],[-0.86,0.22,0.915,0.866,5.5],
@@ -473,14 +476,14 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  x.fillStyle='#555';x.font='600 13px Arial,sans-serif';x.textAlign='left';x.fillText('BR',30,236);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
-if(gl&&THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
-const loadGLB=(ok)=>fetch(LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
+if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
+const loadGLB=(ok)=>fetch(BASIC?'argo-model-basic.json':LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
-  const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){o.material.envMapIntensity=0.8}});
+  const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){if(BASIC)o.material=new THREE.MeshLambertMaterial({color:o.material.color});else o.material.envMapIntensity=0.8}});
 
  m.traverse(o=>{if(o.isMesh&&o.material&&/asdf|Bandeira|barras/.test(o.material.name))o.visible=false});
- const pm=new THREE.MeshStandardMaterial({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
+ const pm=SM({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
  const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pf.position.set(0,0.464,-2.066);pf.rotation.y=Math.PI;m.add(pf);
  const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pr.position.set(0,0.465,2.031);pr.rotation.x=-0.314;m.add(pr);
  for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);setTimeout(precompile,50);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
@@ -643,8 +646,8 @@ const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}};
 sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h)});
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
-$('#segQ').innerHTML=[['leve','Leve'],['alta','Alta qualidade']].map(([k,n])=>`<button data-q="${k}" class="${(k==='leve')===LITE?'on':''}">${n}</button>`).join('');
-$('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||(b.dataset.q==='leve')===LITE)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
+$('#segQ').innerHTML=[['basico','Básico'],['leve','Leve'],['alta','Alta qualidade']].map(([k,n])=>`<button data-q="${k}" class="${k===Q?'on':''}">${n}</button>`).join('');
+$('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
@@ -709,7 +712,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
- rf++;if(!(LITE&&(S.sheetOpen||(S.mode==='home'&&rf%2))))R.render(scene,cam);
+ rf++;const skip=LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
  requestAnimationFrame(frame)}
 
 fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
