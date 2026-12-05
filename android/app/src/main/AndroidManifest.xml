@@ -23,7 +23,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.ArgoOS"
+        android:theme="@style/Theme.CeratoOS"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false">
 

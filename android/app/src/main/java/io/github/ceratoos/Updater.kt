@@ -1,4 +1,4 @@
-package io.github.argoos
+package io.github.ceratoos
 
 import android.content.Intent
 import android.net.Uri
@@ -35,10 +35,10 @@ class Updater(private val act: MainActivity) {
 
     private fun run() {
         say("Consultando o GitHub…", 0)
-        // dist/version.json no repositório: {"version":"0.3.1","apk":"dist/argo-os.apk"}
-        val base = "https://raw.githubusercontent.com/${BuildConfig.UPDATE_REPO}/main/"
+        // dist/version.json no repositório: {"version":"0.3.1","apk":"dist/cerato-os.apk"}
+        val base = "https://raw.githubusercontent.com/${BuildConfig.UPDATE_REPO}/${BuildConfig.UPDATE_BRANCH}/"
         val c = URL(base + "dist/version.json").openConnection() as HttpURLConnection
-        c.setRequestProperty("User-Agent", "ArgoOS-Updater")
+        c.setRequestProperty("User-Agent", "CeratoOS-Updater")
         c.setRequestProperty("Cache-Control", "no-cache")
         c.connectTimeout = 10000; c.readTimeout = 15000
         when (c.responseCode) {
@@ -49,13 +49,13 @@ class Updater(private val act: MainActivity) {
         val j = JSONObject(c.inputStream.bufferedReader().readText())
         val tag = j.optString("version").trimStart('v', 'V')
         if (!newer(tag, BuildConfig.VERSION_NAME)) { say("Você já está na versão mais nova (v${BuildConfig.VERSION_NAME}).", 100); return }
-        val apk = j.optString("apk", "dist/argo-os.apk")
+        val apk = j.optString("apk", "dist/cerato-os.apk")
         val url = if (apk.startsWith("http")) apk else base + apk
 
         val dir = File(act.cacheDir, "updates").apply { mkdirs() }
-        val out = File(dir, "argo-os-$tag.apk")
+        val out = File(dir, "cerato-os-$tag.apk")
         var conn = URL(url).openConnection() as HttpURLConnection
-        conn.setRequestProperty("User-Agent", "ArgoOS-Updater")
+        conn.setRequestProperty("User-Agent", "CeratoOS-Updater")
         conn.instanceFollowRedirects = true
         conn.connectTimeout = 15000; conn.readTimeout = 30000
         // GitHub redireciona para outro domínio; segue manualmente se precisar.
@@ -63,7 +63,7 @@ class Updater(private val act: MainActivity) {
         while (conn.responseCode in 301..308 && hops++ < 5) {
             val loc = conn.getHeaderField("Location")
             conn = URL(loc).openConnection() as HttpURLConnection
-            conn.setRequestProperty("User-Agent", "ArgoOS-Updater")
+            conn.setRequestProperty("User-Agent", "CeratoOS-Updater")
         }
         val total = conn.contentLengthLong
         conn.inputStream.use { inp ->
@@ -84,7 +84,7 @@ class Updater(private val act: MainActivity) {
 
     private fun install(f: File) {
         if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
-            say("Permita \"Instalar apps desconhecidos\" para a Argo OS e toque em Verificar de novo.")
+            say("Permita \"Instalar apps desconhecidos\" para a Cerato OS e toque em Verificar de novo.")
             act.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.packageName)))
             return
         }

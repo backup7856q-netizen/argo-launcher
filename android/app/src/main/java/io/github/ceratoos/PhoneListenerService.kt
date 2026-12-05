@@ -1,4 +1,4 @@
-package io.github.argoos
+package io.github.ceratoos
 
 import android.app.Notification
 import android.content.ComponentName

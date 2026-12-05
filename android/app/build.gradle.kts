@@ -11,16 +11,17 @@ val ks = Properties().apply {
 }
 
 android {
-    namespace = "io.github.argoos"
+    namespace = "io.github.ceratoos"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.argoos"
+        applicationId = "io.github.ceratoos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.3.4"
+        versionCode = 1
+        versionName = "0.1.0"
         buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/argo-launcher\"")
+        buildConfigField("String", "UPDATE_BRANCH", "\"cerato\"")
     }
 
     signingConfigs {

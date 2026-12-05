@@ -1,4 +1,4 @@
-package io.github.argoos
+package io.github.ceratoos
 
 import android.content.ComponentName
 import android.content.Intent
@@ -8,7 +8,7 @@ import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Funções que a página chama como window.ArgoNative.xxx(). */
+/** Funções que a página chama como window.CeratoNative.xxx(). */
 class Bridge(private val act: MainActivity) {
 
     private val audio = act.getSystemService(AudioManager::class.java)

@@ -1,19 +1,24 @@
-# Argo OS
+# Cerato OS
 
-**Baixar o APK:** https://github.com/backup7856q-netizen/argo-launcher/raw/main/dist/argo-os.apk · [como instalar](docs/instalar.md)
+Launcher própria para a central **York K1000** (Android 15, octa-core) do **Kia Cerato 2012 SX3 preto**.
+Copiada da [Argo OS](https://github.com/backup7856q-netizen/argo-launcher/tree/main) (branch `main`) e
+adaptada para este carro. Visual escuro com detalhes em vermelho, inspirado no painel da Tesla.
 
+> **Contexto completo do projeto (o que foi feito na Argo, decisões e o que falta para o Cerato):**
+> [docs/CONTEXTO-CERATO.md](docs/CONTEXTO-CERATO.md)
 
-Launcher própria para a central Essgoo (9"/10", Android) do Fiat Argo 2022 1.0 manual, branco.
-Visual escuro com detalhes em vermelho, inspirado no painel da Tesla.
+**Baixar o APK (quando houver):** https://github.com/backup7856q-netizen/argo-launcher/raw/cerato/dist/cerato-os.apk · [como instalar](docs/instalar.md)
 
 - `web/index.html`: a interface completa (simulador). É o mesmo código que vai dentro do APK.
 - `web/region.json`: mapa OpenStreetMap de Taquara, Parobé, Igrejinha e Três Coroas, com as rodovias entre elas (ERS-115, ERS-239, ERS-020). Dados © colaboradores do OpenStreetMap (ODbL).
-- `tools/mkregion.py`: gera o `region.json` a partir de exportações do Overpass (junta, simplifica e mantém os cruzamentos para a rota funcionar).
+- `web/argo-model*.json`: **ainda o modelo 3D do Argo**. Precisa ser trocado por um Cerato (veja o contexto).
+- `tools/mkregion.py`: gera o `region.json` a partir de exportações do Overpass.
+- `android/`: casca Kotlin com WebView (pacote `io.github.ceratoos`).
 
 ## Telas
 
-1. **Início**: Argo em 3D girando, tanque e autonomia estimados, km do dia, média, lembretes (óleo, rodízio, licenciamento), rota resumida, música, clima e apps.
-2. **Dirigir**: estrada 3D estilo Tesla com o Argo por trás, velocidade, placa de limite, marcha sugerida (câmbio manual), próxima manobra, previsão de chegada, música e mapa em PiP (arrastável, ampliável).
+1. **Início**: carro 3D girando, tanque e autonomia estimados, km do dia, média, lembretes (óleo, rodízio, licenciamento), música, clima e apps.
+2. **Dirigir**: estrada 3D estilo Tesla com o carro por trás, velocidade, placa de limite, marcha sugerida, próxima manobra, previsão de chegada, música e mapa em PiP.
 
 ## De onde vêm os dados (sem ligação com o carro)
 
@@ -23,23 +28,8 @@ Visual escuro com detalhes em vermelho, inspirado no painel da Tesla.
 | Marcha sugerida | calculada pela velocidade do GPS |
 | Tanque e autonomia | estimados: registra-se o abastecimento e desconta-se pela média de consumo |
 | Óleo, rodízio, licenciamento | lembretes por km/data, preenchidos pelo dono |
-| Música | Spotify no celular, pelo Bluetooth (controles AVRCP / sessão de mídia) |
+| Música | Spotify no celular, pelo Bluetooth (AVRCP / sessão de mídia) |
 | Internet | hotspot do celular |
-
-## Mapa e navegação
-
-- **Mapa próprio (padrão)**: OpenStreetMap, offline, rota calculada na central (Dijkstra sobre as ruas). Não depende de internet nem de chave de API.
-- **Mapa online, quando quiser mais detalhe**: MapLibre GL com tiles gratuitos (OpenFreeMap), sem chave.
-- **Waze / Google Maps**: abertos em tela dividida ao lado da launcher, para trânsito e radares ao vivo. Android não deixa uma launcher "embutir" outro app dentro dela.
-
-## Como vira APK
-
-Casca Android nativa (Kotlin) com uma WebView carregando `web/`:
-
-- intent `HOME` + `DEFAULT` no manifesto para virar launcher;
-- ponte JS → nativo para GPS, abrir apps, tela dividida, mídia (NotificationListener / MediaSession) e volume;
-- atualização pelo GitHub: o app consulta `releases/latest`, baixa o APK e chama o instalador do Android;
-- GitHub Actions compila o APK e publica cada versão como release.
 
 ## Celular (Spotify, notificações, volume)
 

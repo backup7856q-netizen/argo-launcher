@@ -1,4 +1,4 @@
-package io.github.argoos
+package io.github.ceratoos
 
 import org.json.JSONObject
 

@@ -1,6 +1,6 @@
 # Conexão com o celular: Spotify, notificações e volume
 
-Como a Argo OS (rodando na central Essgoo) vai mostrar a música do Spotify que toca no celular,
+Como a Cerato OS (rodando na central York K1000) vai mostrar a música do Spotify que toca no celular,
 receber as notificações e abaixar o volume quando uma chega.
 
 ## Resumo
@@ -23,7 +23,7 @@ Na central, o app de Bluetooth do sistema recebe isso e normalmente publica uma 
 do Android. A launcher lê essa sessão assim:
 
 1. A launcher declara um `NotificationListenerService` (só para ganhar o direito de ler sessões de mídia).
-2. Na primeira abertura, o usuário libera "Acesso a notificações" para a Argo OS em Ajustes do Android.
+2. Na primeira abertura, o usuário libera "Acesso a notificações" para a Cerato OS em Ajustes do Android.
 3. A launcher chama `MediaSessionManager.getActiveSessions(componente)` e escuta
    `addOnActiveSessionsChangedListener`.
 4. Para a sessão ativa, `MediaController.getMetadata()` traz título, artista e duração, e
@@ -31,7 +31,7 @@ do Android. A launcher lê essa sessão assim:
 5. Os botões da launcher chamam `controller.getTransportControls().play() / pause() / skipToNext()`.
 
 **Risco conhecido:** algumas centrais chinesas usam um app de Bluetooth próprio que não publica
-MediaSession. Se a Essgoo for assim, as alternativas são, em ordem:
+MediaSession. Se a York K1000 for assim, as alternativas são, em ordem:
 - ler os broadcasts que esse app manda (cada fabricante tem os seus; dá para descobrir com
   `adb logcat` tocando uma música);
 - receber os dados da faixa pelo app companheiro (seção 2), que lê a MediaSession do Spotify
@@ -79,7 +79,7 @@ Quando chega uma notificação, a launcher:
 O jeito "oficial" do Android seria pedir foco de áudio com `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`,
 que faz o sistema abaixar a música sozinho. Mas em muitas centrais o áudio do Bluetooth não
 responde a esse pedido. Por isso o plano usa o controle direto do volume, com o pedido de foco
-como complemento. Precisa ser testado na Essgoo, porque algumas centrais controlam o volume pelo
+como complemento. Precisa ser testado na York K1000, porque algumas centrais controlam o volume pelo
 microcontrolador (MCU) e não pelo Android.
 
 Isso já está simulado no artefato: em Ajustes → Celular → "Testar notificação". Durante a viagem
@@ -89,6 +89,6 @@ enquanto está abaixado.
 ## O que testar primeiro na central de verdade
 
 1. Com o celular tocando Spotify pelo Bluetooth, instalar um APK de teste que só lista
-   `getActiveSessions` e mostra o que aparece. Isso responde se a Essgoo publica MediaSession.
+   `getActiveSessions` e mostra o que aparece. Isso responde se a York K1000 publica MediaSession.
 2. Testar se `setStreamVolume(STREAM_MUSIC)` muda o volume do Bluetooth na central.
 3. Ver o IP do celular no hotspot (gateway) a partir da central.

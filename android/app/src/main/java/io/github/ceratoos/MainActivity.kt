@@ -1,4 +1,4 @@
-package io.github.argoos
+package io.github.ceratoos
 
 import android.Manifest
 import android.app.role.RoleManager
@@ -111,14 +111,14 @@ class MainActivity : ComponentActivity() {
                 sendVolume()
             }
         }
-        web.addJavascriptInterface(Bridge(this), "ArgoNative")
+        web.addJavascriptInterface(Bridge(this), "CeratoNative")
 
         Bus.sink = { type, data -> push(type, data) }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
-                web.evaluateJavascript("window.argoBack?argoBack():false") { r ->
+                web.evaluateJavascript("window.ceratoBack?ceratoBack():false") { r ->
                     if (r != "true") moveTaskToBack(true)
                 }
             }
@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
         return r?.activityInfo?.packageName == packageName
     }
 
-    /** Abre o pedido do Android para escolher a Argo OS como tela inicial. */
+    /** Abre o pedido do Android para escolher a Cerato OS como tela inicial. */
     fun requestHome() {
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
     fun push(type: String, data: JSONObject) {
         main.post {
             if (!pageReady) return@post
-            web.evaluateJavascript("window.argoNativeEvent&&argoNativeEvent('$type',$data)", null)
+            web.evaluateJavascript("window.ceratoNativeEvent&&ceratoNativeEvent('$type',$data)", null)
         }
     }
 

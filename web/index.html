@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Argo OS — simulador</title>
+<title>Cerato OS — simulador</title>
 <style>
 /* VOICE: painel de carro à noite, calmo e preciso, nada que distraia o motorista.
-   IDEA: a central Essgoo de 10" do Argo 2022 branco, rodando de verdade no Vale do Paranhana.
-   PICTURE: o Argo em 3D (showroom no Início, estrada no Dirigir) e o mapa OpenStreetMap real.
+   IDEA: a central York K1000 (Android 15, octa-core) do Kia Cerato 2012 SX3 preto, rodando de verdade no Vale do Paranhana.
+   PICTURE: o Cerato em 3D (showroom no Início, estrada no Dirigir) e o mapa OpenStreetMap real.
    COLOUR and TYPE: preto grafite, branco, vermelho de destaque; Barlow / Barlow Semi Condensed.
    LAYOUT: tela 1280x720 escalada para caber, barra de status em cima, dock embaixo. */
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
@@ -202,7 +202,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="hm">
-  <div id="carHead"><h2>Argo 2022</h2><span>1.0 Firefly · manual · <span id="carCol">Branco</span></span><br><span class="ok"><i></i>Dados pelo GPS da central</span></div>
+  <div id="carHead"><h2>Cerato 2012</h2><span>SX3 · <span id="carCol">Branco</span></span><br><span class="ok"><i></i>Dados pelo GPS da central</span></div>
   <div id="carStats">
    <button class="st" data-act="fuel"><b id="fuel">55<small>%</small></b><span>Tanque (estim.)</span><div class="m"><i id="fuelM" style="width:55%"></i></div></button>
    <div class="st"><b id="aut">320<small>km</small></b><span>Autonomia</span></div>
@@ -241,7 +241,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="set">
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
-   <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
+   <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
    <div class="card"><h3>Desempenho</h3><p>Básico: carro low poly e 3D a 30 qps, para centrais com 1–2 GB. Leve: carro mais detalhado. Alta: tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
@@ -268,13 +268,13 @@ const stage=$('#stage'), wrap=$('#wrap');
 let SC=1;
 const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*SC)/2}px,${(H-720*SC)/2}px) scale(${SC})`};
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
-const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('ceratoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ceratoos.'+k,JSON.stringify(v))}catch(e){}}};
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
-const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.ArgoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
+const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.CeratoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
- accent:store.get('accent','#e3262f'),car:store.get('car2','Branco'),pipApp:store.get('pipApp2','Mapa próprio'),s:0,trip:0,tt:0,hd:0,yaw:0.7,vmax:0,fuel:store.get('fuel',0.55),arrived:false,dest:null};
+ accent:store.get('accent','#e3262f'),car:store.get('car2','Preto'),pipApp:store.get('pipApp2','Mapa próprio'),s:0,trip:0,tt:0,hd:0,yaw:0.7,vmax:0,fuel:store.get('fuel',0.55),arrived:false,dest:null};
 const TR=[['Estrada de Terra','Faixa de exemplo',204,['#e3262f','#2b0507']],['Serra à Noite','Faixa de exemplo',236,['#4a5cff','#0b0d2a']],
  ['Paranhana','Faixa de exemplo',188,['#ff8a3d','#2a1205']],['Vale Escuro','Faixa de exemplo',251,['#d9e2ea','#15171c']]];
 const APPS=[['Waze','#29b6e8','W'],['Maps','#2f9e58','M'],['Spotify','#1db954','S'],['YT Music','#d81e27','Y'],['Telefone','#2c2e36','T'],['Câmera ré','#2c2e36','C'],['Rádio FM','#2c2e36','R'],['Arquivos','#2c2e36','A'],['Navegador','#2c2e36','N'],['Bluetooth','#2c2e36','B']];
@@ -476,7 +476,7 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  x.fillStyle='#555';x.font='600 13px Arial,sans-serif';x.textAlign='left';x.fillText('BR',30,236);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
-if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
+if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.CeratoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
 const loadGLB=(ok)=>fetch(BASIC?'argo-model-basic.json':LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
@@ -581,15 +581,15 @@ function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWN
 function goTo(i){const t=TOWNS[i],here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:t[2],y:t[3]};const r=makeRoute([here.x,here.y],t);
  if(!r||r.total<50){toast('Você já está em '+t[0]);return}
  RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');toast('Rota para '+t[0]+': '+fmtD(r.total))}
-// ---- Ponte com o APK (window.ArgoNative). No navegador fica tudo simulado. ----
-const NB=window.ArgoNative||null;S.native=!!NB;S.volMax=30;
+// ---- Ponte com o APK (window.CeratoNative). No navegador fica tudo simulado. ----
+const NB=window.CeratoNative||null;S.native=!!NB;S.volMax=30;
 const G={fix:false,t:0,x:0,y:0,spd:0,last:null};
 const KX=111320*Math.cos(-29.6*Math.PI/180),KY=110540,geo=(lat,lon)=>[(lon+50.8)*KX,-(lat+29.6)*KY];
 const real=()=>S.native&&!S.auto;
 const PKG={Waze:'com.waze',Maps:'com.google.android.apps.maps',Spotify:'com.spotify.music','YT Music':'com.google.android.apps.youtube.music'};
 const NCOL={'com.whatsapp':'#25d366','com.whatsapp.w4b':'#25d366','org.telegram.messenger':'#2aa3df','com.google.android.apps.messaging':'#3b82f6','com.android.mms':'#3b82f6','com.google.android.dialer':'#2c2e36'};
 let offT=0,outWarned=false;
-window.argoNativeEvent=(type,d)=>{try{
+window.ceratoNativeEvent=(type,d)=>{try{
  if(type==='loc'){const[x,y]=geo(d.lat,d.lon);
   if(G.last&&(d.acc||99)<35){const m=Math.hypot(x-G.last[0],y-G.last[1]);if(m>4&&m<400)S.trip+=m/1000}
   G.last=[x,y];Object.assign(G,{fix:true,t:performance.now(),x,y,spd:Math.max(0,(d.spd||0)*3.6)});
@@ -608,7 +608,7 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((G.x-p[0])*dx+(G.y-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
  if(best<45){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*4)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
-window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
+window.ceratoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
 const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
 let duck=null,ntfT,ntfK=0,ntfAuto=55;
@@ -656,7 +656,7 @@ if(NB){S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};
 $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():u.requestFullscreen()).catch(()=>toast('Tela cheia indisponível aqui'))}catch(e){toast('Tela cheia indisponível aqui')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
-window.argoDebug={S,get RT(){return RT}};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.ceratoDebug={S,get RT(){return RT}};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
