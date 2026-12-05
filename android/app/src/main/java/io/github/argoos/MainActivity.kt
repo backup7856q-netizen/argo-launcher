@@ -1,6 +1,8 @@
 package io.github.argoos
 
 import android.Manifest
+import android.app.role.RoleManager
+import android.provider.Settings
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -119,6 +121,35 @@ class MainActivity : ComponentActivity() {
 
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         askLocation()
+        // Primeira vez (ou depois de atualizar): pede para virar a tela inicial padrão.
+        val prefs = getSharedPreferences("argo", MODE_PRIVATE)
+        if (!isDefaultHome() && prefs.getInt("homeAsked", 0) != BuildConfig.VERSION_CODE) {
+            prefs.edit().putInt("homeAsked", BuildConfig.VERSION_CODE).apply()
+            main.postDelayed({ requestHome() }, 1500)
+        }
+    }
+
+    fun isDefaultHome(): Boolean {
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val r = packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
+        return r?.activityInfo?.packageName == packageName
+    }
+
+    /** Abre o pedido do Android para escolher a Argo OS como tela inicial. */
+    fun requestHome() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val rm = getSystemService(RoleManager::class.java)
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 9)
+                    return
+                }
+            }
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
+        }
     }
 
     private fun immersive() {

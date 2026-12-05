@@ -15,16 +15,21 @@ baixar. Outro caminho é baixar no celular ou no computador e passar para a cent
 2. Se aparecer "Instalar apps desconhecidos", permita para o navegador ou o gerenciador de arquivos.
 3. Toque em **Instalar**.
 
-## 3. Primeira abertura
+## 3. Primeira abertura (ela é uma tela inicial, não um app)
 
-1. Abra **Argo OS** e permita a **localização**: é o GPS da central que dá velocidade e posição.
-2. Em **Ajustes** (último ícone do dock) → **Celular** → **Permitir música e notificações**, ative
-   a Argo OS na lista. É isso que mostra a música do Spotify que toca no celular pelo Bluetooth e
-   os avisos das notificações.
-3. Para ela virar a tela inicial: aperte o botão **Início** da central e escolha **Argo OS** →
-   **Sempre**. Se não perguntar, vá em Ajustes do Android → Apps → Apps padrão → App de início.
+A Argo OS não aparece na gaveta de aplicativos: ela é uma **launcher** (tela inicial).
 
-Para voltar à tela antiga da Essgoo: Ajustes do Android → Apps padrão → App de início.
+1. Depois de instalar, aperte o botão **Início** da central.
+2. O Android pergunta qual tela inicial usar: escolha **Argo OS** → **Sempre**.
+   Se não perguntar: Ajustes do Android → Apps → Apps padrão → **App de início** → Argo OS.
+   Em algumas Essgoo/FYT isso fica em Ajustes do carro → Sistema → Launcher.
+3. Na primeira abertura a própria Argo OS também pede para virar a tela inicial padrão. Aceite.
+4. Permita a **localização**: é o GPS da central que dá velocidade e posição.
+5. Em **Ajustes** (último ícone do dock) → **Celular** → **Permitir música e notificações**, ative
+   a Argo OS na lista.
+
+Para voltar à tela antiga da Essgoo: Ajustes do Android → Apps padrão → App de início. Dentro da
+Argo OS: Aplicativos → Ajustes do Android.
 
 ## O que funciona no APK
 

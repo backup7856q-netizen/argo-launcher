@@ -16,6 +16,10 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
 
+    // ---------- Tela inicial ----------
+    @JavascriptInterface fun isDefaultHome(): Boolean = act.isDefaultHome()
+    @JavascriptInterface fun setDefaultHome() { act.runOnUiThread { act.requestHome() } }
+
     // ---------- Volume ----------
     @JavascriptInterface fun getVolume(): Int = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
     @JavascriptInterface fun getMaxVolume(): Int = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
