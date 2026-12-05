@@ -81,6 +81,8 @@ class MainActivity : ComponentActivity() {
         web = WebView(this)
         setContentView(web)
         web.setBackgroundColor(0xFF000000.toInt())
+        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+        web.settings.offscreenPreRaster = false
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -170,10 +172,15 @@ class MainActivity : ComponentActivity() {
         )
         sendVolume()
         startLocation()
+        web.onResume()
+        web.resumeTimers()
     }
 
     override fun onPause() {
         super.onPause()
+        // Em segundo plano a tela 3D para de desenhar (economiza a central).
+        web.onPause()
+        web.pauseTimers()
         try { unregisterReceiver(volReceiver) } catch (_: Exception) {}
     }
 

@@ -46,7 +46,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .vol{display:flex;align-items:center;gap:6px;color:#cfd0d6;font:600 18px "Barlow Semi Condensed"}
 .vol button{width:48px;height:48px;border-radius:12px;display:grid;place-items:center}.vol button:active{background:#ffffff14}
 #volv{width:28px;text-align:center}
-.drv,.hm{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .35s}
+.drv,.hm{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .2s}
 .drv>*,.hm>*{pointer-events:auto}
 #stage[data-mode=home] .drv,#stage[data-mode=drive] .hm{opacity:0;visibility:hidden}
 #spdBox{position:absolute;left:28px;top:56px;display:flex;align-items:flex-end;gap:16px}
@@ -59,7 +59,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #gear{position:absolute;left:30px;top:172px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;font-size:14px;color:#cfd0d6}
 #gear b{width:38px;height:38px;border-radius:10px;background:#ffffff12;display:grid;place-items:center;font:600 22px "Barlow Semi Condensed";color:#fff}
 #gear.up b{background:var(--ac)}
-.glass{background:#0d0e12d9;border:1px solid #ffffff10;border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.glass{background:#0d0e12f0;border:1px solid #ffffff10;border-radius:18px}
 #nav{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:12px 22px 12px 14px;width:470px}
 #navI{width:60px;height:60px;border-radius:14px;background:var(--ac);display:grid;place-items:center;flex:none}
 #navI .sv{width:38px;height:38px;color:#fff;stroke-width:2.4}
@@ -144,7 +144,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#cfd0d6;padding:6px 0;border-radius:14px}
 .app:active{background:#ffffff0d}
 .app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:600 22px "Barlow Semi Condensed";font-style:normal;color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
-.sheet{position:absolute;left:0;right:0;top:44px;bottom:72px;z-index:8;background:#08080af2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:26px 40px;overflow:auto}
+.sheet{position:absolute;left:0;right:0;top:44px;bottom:72px;z-index:8;background:#08080a;padding:26px 40px;overflow:auto}
 .sheet h2{margin:0 0 18px;font:600 30px "Barlow Semi Condensed"}
 .sheet .x{position:absolute;right:24px;top:20px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#ffffff0d}
 .appsAll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 10px}
@@ -243,6 +243,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
+   <div class="card"><h3>Desempenho</h3><p>Leve: carro mais simples, sem brilho extra e sem suavização. Ideal para a central.</p><div class="seg" id="segQ"></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -268,6 +269,7 @@ let SC=1;
 const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*SC)/2}px,${(H-720*SC)/2}px) scale(${SC})`};
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
+const LITE=(()=>{const q=store.get('quality',null);if(q)return q==='leve';return !!window.ArgoNative||/Android/i.test(navigator.userAgent)})();
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -354,8 +356,9 @@ function drawMap(cv,o){
 
 /* ============ 3D ============ */
 const view=$('#view');
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const PM=o=>{if(!LITE)return new THREE.MeshPhysicalMaterial(o);const c=Object.assign({},o);delete c.clearcoat;delete c.clearcoatRoughness;return new THREE.MeshStandardMaterial(c)};
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+const setPR=()=>R.setPixelRatio(LITE?Math.min(1,(devicePixelRatio||1)*SC):Math.min(devicePixelRatio,2));setPR();new ResizeObserver(()=>{setPR();const w=view.clientWidth,h=view.clientHeight;if(w&&h)R.setSize(w,h,false)}).observe(wrap);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 view.appendChild(R.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(36,1,0.1,800);
@@ -371,15 +374,15 @@ scene.add(new THREE.HemisphereLight(0xbfc8dc,0x0a0808,0.35));
 const key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(5,10,6);scene.add(key);
 const rim=new THREE.DirectionalLight(0xc8d2ff,0.5);rim.position.set(-6,3,-6);scene.add(rim);
 
-const bodyMat=new THREE.MeshPhysicalMaterial({color:0xf3f3f1,metalness:0.05,roughness:0.28,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:1.1});
+const bodyMat=PM({color:0xf3f3f1,metalness:0.05,roughness:0.28,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:1.1});
 const blackMat=new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:0.6,metalness:0.1});
-const gloss=new THREE.MeshPhysicalMaterial({color:0x050506,roughness:0.15,metalness:0.2,clearcoat:1});
-const glassMat=new THREE.MeshPhysicalMaterial({color:0x0b0f15,metalness:0.6,roughness:0.03,clearcoat:1,envMapIntensity:1.8});
+const gloss=PM({color:0x050506,roughness:0.15,metalness:0.2,clearcoat:1});
+const glassMat=PM({color:0x0b0f15,metalness:0.6,roughness:0.03,clearcoat:1,envMapIntensity:1.8});
 const tireMat=new THREE.MeshStandardMaterial({color:0x101011,roughness:0.85});
 const rimMat=new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:0.95,roughness:0.22});
 const rimDark=new THREE.MeshStandardMaterial({color:0x2a2c31,metalness:0.8,roughness:0.35});
-const headMat=new THREE.MeshPhysicalMaterial({color:0xdfe6ee,emissive:0xeaf2ff,emissiveIntensity:0.9,roughness:0.1,clearcoat:1});
-const tailMat=new THREE.MeshPhysicalMaterial({color:0x6a0000,emissive:0xff1010,emissiveIntensity:1.2,roughness:0.15,clearcoat:1});
+const headMat=PM({color:0xdfe6ee,emissive:0xeaf2ff,emissiveIntensity:0.9,roughness:0.1,clearcoat:1});
+const tailMat=PM({color:0x6a0000,emissive:0xff1010,emissiveIntensity:1.2,roughness:0.15,clearcoat:1});
 const plateMat=new THREE.MeshStandardMaterial({color:0xd8dadf,roughness:0.5});
 const grayMat=new THREE.MeshStandardMaterial({color:0x50545c,metalness:0.4,roughness:0.4});
 
@@ -451,9 +454,9 @@ const sh=(()=>{const c=document.createElement('canvas');c.width=c.height=128;con
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.9),new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=0.012;car.add(shadow);
 
 // modelo real do Argo (exportado do SketchUp); o desenhado por código fica até ele carregar
-const redGlass=new THREE.MeshPhysicalMaterial({color:0x7a0000,emissive:0x5a0000,roughness:0.08,clearcoat:1,transparent:true,opacity:0.92});
-const ambGlass=new THREE.MeshPhysicalMaterial({color:0xb35a00,emissive:0x3a1a00,roughness:0.08,clearcoat:1,transparent:true,opacity:0.9});
-const clearGlass=new THREE.MeshPhysicalMaterial({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
+const redGlass=PM({color:0x7a0000,emissive:0x5a0000,roughness:0.08,clearcoat:1,transparent:true,opacity:0.92});
+const ambGlass=PM({color:0xb35a00,emissive:0x3a1a00,roughness:0.08,clearcoat:1,transparent:true,opacity:0.9});
+const clearGlass=PM({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
 const MATMAP={Carro_Pintura:bodyMat,Carro_Vidros:glassMat,Carro_Vidros_Vermelhos:redGlass,Carro_Vidro_Laranja:ambGlass,Carro_Vidro_Ré:clearGlass,
  Carro_Emissive:headMat,Carro_Cromado:rimMat,Carro_Pneu:tireMat,Carro_Roda:rimDark,Carro_Plastico:blackMat,Carro_Espelhos:gloss};
 const PLATE='RNH0F33';
@@ -470,8 +473,8 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  x.fillStyle='#555';x.font='600 13px Arial,sans-serif';x.textAlign='left';x.fillText('BR',30,236);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
-if(gl&&THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:'js'});gl.setDRACOLoader(dl)}
-const loadGLB=(ok)=>fetch('argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
+if(gl&&THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
+const loadGLB=(ok)=>fetch(LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
   const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){o.material.envMapIntensity=0.8}});
@@ -480,7 +483,7 @@ if(gl)loadGLB(g=>{
  const pm=new THREE.MeshStandardMaterial({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
  const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pf.position.set(0,0.464,-2.066);pf.rotation.y=Math.PI;m.add(pf);
  const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pr.position.set(0,0.465,2.031);pr.rotation.x=-0.314;m.add(pr);
- for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
+ for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);setTimeout(precompile,50);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
 });
 const show=new THREE.Group();scene.add(show);show.scale.set(1,1,1);
 {const f=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshBasicMaterial({color:0x020203}));f.rotation.x=-Math.PI/2;show.add(f)}
@@ -549,11 +552,13 @@ const resetPip=()=>Object.assign(pip.style,{left:'',top:'',right:'',bottom:''});
 
 const toastEl=$('#toast');let tT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2400)}
-function sheet(id){$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
+function sheet(id){S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
+// Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
+const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
 function setMode(m){S.mode=m;stage.dataset.mode=m;sheet(null);
  $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
- scene.background=m==='drive'?new THREE.Color(0x060607):null;scene.fog=m==='drive'?new THREE.Fog(0x060607,70,340):null}
+ scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const hm=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');
@@ -638,6 +643,8 @@ const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}};
 sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h)});
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
+$('#segQ').innerHTML=[['leve','Leve'],['alta','Alta qualidade']].map(([k,n])=>`<button data-q="${k}" class="${(k==='leve')===LITE?'on':''}">${n}</button>`).join('');
+$('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||(b.dataset.q==='leve')===LITE)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
@@ -651,8 +658,14 @@ window.argoDebug={S,get RT(){return RT}};setAccent(S.accent);setCarColor(S.car);
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
 const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:'Siga pela ',uleft:'Faça o retorno na ',uright:'Faça o retorno na '};
+function precompile(){try{const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far;road.visible=show.visible=true;R.compile(scene,cam);
+ // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
+ show.visible=false;scene.background=BGD;const p=cam.position.clone(),q=cam.quaternion.clone();
+ const fc=frameAt(S.s);cam.position.set(fc.x,5,fc.y+12);cam.lookAt(fc.x,0,fc.y);R.render(scene,cam);
+ road.visible=false;show.visible=true;scene.background=null;cam.position.copy(p);cam.quaternion.copy(q);R.render(scene,cam);
+ road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f}catch(e){}}
 const gearOf=v=>v<2?'N':v<16?'1ª':v<30?'2ª':v<46?'3ª':v<64?'4ª':'5ª';
-let last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
+let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  const me=at(S.s),k=stepAt(me.i),nxt=RT.steps[k+1],toTurn=(nxt?RT.cum[nxt.i]:RT.total)-S.s,lim=RT.lims[me.i];
  const RL=real(),K=RL?1:SIMK;let target=S.auto?lim+6*Math.sin(S.tt*0.21)-3:S.manual;
@@ -669,8 +682,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
-  aheadT+=dt;if(aheadT>0.12){aheadT=0;rebuildAhead()}
-  pipT+=dt;if(S.pip&&pipT>0.033){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
+  aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead()}
+  pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
  }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
@@ -696,12 +709,12 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
- R.render(scene,cam);
+ rf++;if(!(LITE&&(S.sheetOpen||(S.mode==='home'&&rf%2))))R.render(scene,cam);
  requestAnimationFrame(frame)}
 
 fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
  buildMap(d);const tq=TOWNS.find(t=>t[0]==='Taquara')||TOWNS[0],ig=TOWNS.find(t=>t[0]==='Igrejinha')||TOWNS[1];
- RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig;S.hd=at(0).h;startDrive();renderDests();$('#load').remove();requestAnimationFrame(frame);
+ RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig;S.hd=at(0).h;startDrive();renderDests();precompile();$('#load').remove();requestAnimationFrame(frame);
 }).catch(e=>{$('#load').textContent='Não consegui carregar o mapa ('+e.message+').'});
 }
 </script>
