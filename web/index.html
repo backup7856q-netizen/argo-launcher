@@ -246,7 +246,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
-    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button><button class="pbtn" data-act="setHome">Definir como tela inicial</button></div></div>
+    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
@@ -600,7 +600,7 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((G.x-p[0])*dx+(G.y-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
  if(best<45){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*4)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
-window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden))sheet(null);else if(S.mode!=='home')setMode('home')};
+window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
 const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
 let duck=null,ntfT,ntfK=0,ntfAuto=55;

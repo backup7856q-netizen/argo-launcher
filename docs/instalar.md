@@ -15,21 +15,22 @@ baixar. Outro caminho é baixar no celular ou no computador e passar para a cent
 2. Se aparecer "Instalar apps desconhecidos", permita para o navegador ou o gerenciador de arquivos.
 3. Toque em **Instalar**.
 
-## 3. Primeira abertura (ela é uma tela inicial, não um app)
+## 3. Primeira abertura (modo de teste: aplicativo)
 
-A Argo OS não aparece na gaveta de aplicativos: ela é uma **launcher** (tela inicial).
+Por enquanto a Argo OS abre como **aplicativo normal**: tem ícone na gaveta, aparece nos recentes
+e o botão **Voltar** fecha os painéis, volta para o Início e, no Início, sai do app (ele fica
+aberto em segundo plano para voltar rápido).
 
-1. Depois de instalar, aperte o botão **Início** da central.
-2. O Android pergunta qual tela inicial usar: escolha **Argo OS** → **Sempre**.
-   Se não perguntar: Ajustes do Android → Apps → Apps padrão → **App de início** → Argo OS.
-   Em algumas Essgoo/FYT isso fica em Ajustes do carro → Sistema → Launcher.
-3. Na primeira abertura a própria Argo OS também pede para virar a tela inicial padrão. Aceite.
-4. Permita a **localização**: é o GPS da central que dá velocidade e posição.
-5. Em **Ajustes** (último ícone do dock) → **Celular** → **Permitir música e notificações**, ative
+1. Abra **Argo OS** pela gaveta de aplicativos.
+2. Permita a **localização**: é o GPS da central que dá velocidade e posição.
+3. Em **Ajustes** (último ícone do dock) → **Celular** → **Permitir música e notificações**, ative
    a Argo OS na lista.
 
-Para voltar à tela antiga da Essgoo: Ajustes do Android → Apps padrão → App de início. Dentro da
-Argo OS: Aplicativos → Ajustes do Android.
+### Depois dos testes: virar tela inicial
+
+Em `android/app/src/main/AndroidManifest.xml`, troque o filtro da activity por
+`MAIN` + `HOME` + `DEFAULT` (sem `LAUNCHER`) e gere de novo. Aí, no botão Início, escolha
+**Argo OS → Sempre**. Para voltar à tela antiga: Ajustes do Android → Apps padrão → App de início.
 
 ## O que funciona no APK
 

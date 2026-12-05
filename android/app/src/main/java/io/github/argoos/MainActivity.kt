@@ -115,18 +115,15 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                web.evaluateJavascript("window.argoBack&&argoBack()", null)
+                // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
+                web.evaluateJavascript("window.argoBack?argoBack():false") { r ->
+                    if (r != "true") moveTaskToBack(true)
+                }
             }
         })
 
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         askLocation()
-        // Primeira vez (ou depois de atualizar): pede para virar a tela inicial padrão.
-        val prefs = getSharedPreferences("argo", MODE_PRIVATE)
-        if (!isDefaultHome() && prefs.getInt("homeAsked", 0) != BuildConfig.VERSION_CODE) {
-            prefs.edit().putInt("homeAsked", BuildConfig.VERSION_CODE).apply()
-            main.postDelayed({ requestHome() }, 1500)
-        }
     }
 
     fun isDefaultHome(): Boolean {
@@ -182,8 +179,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Botão "Início" do Android: volta para a tela inicial da launcher.
-        if (pageReady) web.evaluateJavascript("window.argoBack&&(argoBack(),argoBack())", null)
+
     }
 
     override fun onDestroy() {

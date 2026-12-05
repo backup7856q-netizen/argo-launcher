@@ -31,19 +31,14 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:stateNotNeeded="true"
-            android:clearTaskOnLaunch="true"
-            android:resumeWhilePausing="true"
             android:screenOrientation="sensorLandscape"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize|density"
             android:windowSoftInputMode="adjustNothing">
-            <!-- Só tela inicial (HOME): não aparece como app na gaveta, abre pelo botão Início. -->
-            <intent-filter android:priority="1">
+            <!-- Modo de teste: abre como aplicativo normal (ícone na gaveta).
+                 Para virar tela inicial, adicione a categoria HOME + DEFAULT (ver docs/instalar.md). -->
+            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
