@@ -32,7 +32,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .gps{display:flex;align-items:center;gap:6px}.gps i{width:7px;height:7px;border-radius:50%;background:#3ccf6e}
 #view{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:1;touch-action:none}
 #view canvas{display:block;width:100%!important;height:100%!important}
-#stage[data-mode=home] #view{left:0;top:44px;width:560px;height:604px;cursor:grab}
+#stage[data-mode=home] #view{left:0;top:44px;width:1280px;height:604px;cursor:grab}
 .dock{position:absolute;inset:auto 0 0 0;height:72px;display:flex;align-items:center;gap:6px;padding:0 18px;z-index:6;background:linear-gradient(#0b0b0e00,#0b0b0ee6 35%)}
 .dock .ic{width:64px;height:56px;border-radius:14px;display:grid;place-items:center;color:#9a9ca5;position:relative}
 .dock .ic .sv{width:26px;height:26px}
@@ -97,26 +97,30 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #carHead span{color:var(--mut);font-size:16px}
 #carHead .ok{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#cfd0d6;padding:5px 10px;border-radius:20px;background:#ffffff0a}
 #carHead .ok i{width:7px;height:7px;border-radius:50%;background:#3ccf6e}
-#carStats{position:absolute;left:24px;top:430px;width:512px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#carStats{position:absolute;left:24px;top:196px;width:300px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .st{padding:12px 12px 10px;border-radius:14px;background:#101115e6;border:1px solid #ffffff0d;text-align:left}
 .st b{display:block;font:600 24px/1.1 "Barlow Semi Condensed"}.st b small{font-size:14px;color:var(--mut);font-weight:500;margin-left:2px}
 .st span{font-size:13px;color:var(--mut)}
 .st .m{height:3px;border-radius:3px;background:#ffffff14;margin-top:8px}.st .m i{display:block;height:100%;border-radius:3px;background:var(--ac)}
-#rem{position:absolute;left:24px;top:548px;width:512px;display:flex;gap:8px;font-size:14px;color:var(--mut)}
-#rem div{flex:1;padding:8px 12px;border-radius:12px;background:#ffffff06}#rem b{color:#e8e8ec;font-weight:600;display:block}
-.grid{position:absolute;left:572px;top:56px;width:684px;height:580px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:300px 128px 1fr;gap:12px}
+#rem{position:absolute;left:24px;top:400px;width:300px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+#rem div{padding:8px 12px;border-radius:12px;background:#ffffff06;display:flex;justify-content:space-between;gap:10px}#rem b{color:#e8e8ec;font-weight:600}
+.grid{position:absolute;right:24px;top:56px;width:320px;height:576px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#goNav{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;min-width:330px;text-align:left}
+#goNav b{font:600 20px/1.1 "Barlow Semi Condensed";display:block}#goNav small{color:var(--mut);font-size:13px;display:block}
+#goNav .cta{margin-left:auto;padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600}
 .card{background:var(--card);border:1px solid #ffffff0b;border-radius:20px;overflow:hidden;position:relative}
 .mapc{cursor:pointer}.mapc .lab{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;z-index:2;font-weight:600;gap:10px}
 .mapc .lab span{color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapc .go{position:absolute;left:12px;bottom:12px;right:12px;z-index:2;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
 .mapc .go b{font:600 20px "Barlow Semi Condensed"}
 .medc{padding:18px;display:flex;flex-direction:column}
-.medc .art{width:100%;height:150px;margin-bottom:14px}
+.medc .art{width:100%;flex:1;min-height:120px;margin-bottom:14px}
 .medc .src{font-size:13px;color:var(--mut);margin-bottom:2px;display:flex;align-items:center;gap:6px}
 .medc .tm{font:500 13px "Barlow Semi Condensed";color:var(--mut);display:flex;justify-content:space-between;margin-top:4px}
 .small{padding:14px 16px}.small h3{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--mut)}
-.small .big{font:600 30px/1 "Barlow Semi Condensed"}.small .big small{font-size:15px;color:var(--mut);font-weight:500}
-.small .two{display:flex;gap:18px;margin-top:8px;font-size:14px;color:#cfd0d6}
+.small .big{font:600 26px/1 "Barlow Semi Condensed"}.small .big small{font-size:15px;color:var(--mut);font-weight:500}
+.small .two{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:13px;color:#cfd0d6}
 .apps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:center;padding:0 2px}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#cfd0d6;padding:6px 0;border-radius:14px}
 .app:active{background:#ffffff0d}
@@ -188,18 +192,16 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   </div>
   <div id="rem"><div>Troca de óleo<b id="oil">em 1.840 km</b></div><div>Rodízio pneus<b>em 3.200 km</b></div><div>Licenciamento<b>outubro</b></div></div>
   <div class="grid">
-   <div class="card mapc" data-act="drive"><div class="lab">Rota<span id="hmSt">—</span></div><canvas id="homeMap"></canvas>
-    <div class="go glass"><div><b id="hmEta">—</b><div style="font-size:13px;color:var(--mut)" id="hmDest">—</div></div><span style="color:var(--ac);font-weight:600">Dirigir ›</span></div></div>
    <div class="card medc"><div class="art" data-art></div><div class="src"><span class="dotl"></span>Spotify (celular)</div>
     <div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div><div class="tm"><span data-c>0:00</span><span data-d>0:00</span></div>
     <div class="ctl" style="margin:8px 0 0;justify-content:center;gap:18px"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
      <button class="pp" data-act="play" aria-label="Tocar ou pausar"><svg class="sv fill" viewBox="0 0 24 24"><path data-pp d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
      <button data-act="next" aria-label="Próxima"><svg class="sv fill" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button></div></div>
-   <div class="card small"><h3>Viagem atual</h3><div class="big"><span id="trip">0,0</span> <small>km</small></div>
+   <div class="duo"><div class="card small"><h3>Viagem atual</h3><div class="big"><span id="trip">0,0</span> <small>km</small></div>
     <div class="two"><span>Tempo <b id="ttime">0 min</b></span><span>Máx <b id="vmax">0</b> km/h</span></div></div>
-   <div class="card small"><h3>Vale do Paranhana</h3><div class="big">24° <small>céu limpo</small></div><div class="two"><span>Mín 17°</span><span>Máx 29°</span><span id="date"></span></div></div>
-   <div class="apps" id="appsRow"></div>
+   <div class="card small"><h3>Paranhana</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div></div>
   </div>
+  <button id="goNav" class="glass" data-act="drive"><div><b id="hmDest">Navegação</b><small id="hmEta">—</small></div><span class="cta">Abrir mapa ›</span></button>
  </div>
 
  <div class="dock">
@@ -234,6 +236,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 </div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -243,14 +247,13 @@ const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
-const CARS=[['Branco','#f3f3f1'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
+const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
  accent:store.get('accent','#e3262f'),car:store.get('car2','Branco'),pipApp:store.get('pipApp2','Mapa próprio'),s:0,trip:0,tt:0,hd:0,yaw:0.7,vmax:0,fuel:store.get('fuel',0.55),arrived:false,dest:null};
 const TR=[['Estrada de Terra','Faixa de exemplo',204,['#e3262f','#2b0507']],['Serra à Noite','Faixa de exemplo',236,['#4a5cff','#0b0d2a']],
  ['Paranhana','Faixa de exemplo',188,['#ff8a3d','#2a1205']],['Vale Escuro','Faixa de exemplo',251,['#d9e2ea','#15171c']]];
 const APPS=[['Waze','#29b6e8','W'],['Maps','#2f9e58','M'],['Spotify','#1db954','S'],['YT Music','#d81e27','Y'],['Telefone','#2c2e36','T'],['Câmera ré','#2c2e36','C'],['Rádio FM','#2c2e36','R'],['Arquivos','#2c2e36','A'],['Navegador','#2c2e36','N'],['Bluetooth','#2c2e36','B']];
 const appHTML=a=>`<button class="app" data-app="${a[0]}"><i style="background:${a[1]}">${a[2]}</i>${a[0]}</button>`;
-$('#appsRow').innerHTML=APPS.slice(0,6).map(appHTML).join('');
 $('#appsAll').innerHTML=APPS.map(appHTML).join('');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -425,11 +428,25 @@ const sh=(()=>{const c=document.createElement('canvas');c.width=c.height=128;con
  gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(0.6,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.9),new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=0.012;car.add(shadow);
 
-const show=new THREE.Group();scene.add(show);
+// modelo real do Argo (exportado do SketchUp); o desenhado por código fica até ele carregar
+const redGlass=new THREE.MeshPhysicalMaterial({color:0x7a0000,emissive:0x5a0000,roughness:0.08,clearcoat:1,transparent:true,opacity:0.92});
+const ambGlass=new THREE.MeshPhysicalMaterial({color:0xb35a00,emissive:0x3a1a00,roughness:0.08,clearcoat:1,transparent:true,opacity:0.9});
+const clearGlass=new THREE.MeshPhysicalMaterial({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
+const MATMAP={Carro_Pintura:bodyMat,Carro_Vidros:glassMat,Carro_Vidros_Vermelhos:redGlass,Carro_Vidro_Laranja:ambGlass,Carro_Vidro_Ré:clearGlass,
+ Carro_Emissive:headMat,Carro_Cromado:rimMat,Carro_Pneu:tireMat,Carro_Roda:rimDark,Carro_Plastico:blackMat,Carro_Espelhos:gloss};
+const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
+if(gl&&THREE.DRACOLoader){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:'js'});gl.setDRACOLoader(dl)}
+const loadGLB=(ok)=>fetch('argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
+if(gl)loadGLB(g=>{
+ const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
+  const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){o.material.envMapIntensity=0.8}});
+ for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
+});
+const show=new THREE.Group();scene.add(show);show.scale.set(1,1,1);
 {const f=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshBasicMaterial({color:0x020203}));f.rotation.x=-Math.PI/2;show.add(f)}
 const ringMat=new THREE.MeshBasicMaterial({color:S.accent});
-{const r1=new THREE.Mesh(new THREE.RingGeometry(3.05,3.12,128),ringMat);r1.rotation.x=-Math.PI/2;r1.position.y=0.01;show.add(r1);
- const r2=new THREE.Mesh(new THREE.RingGeometry(3.3,3.315,128),new THREE.MeshBasicMaterial({color:0x26282e}));r2.rotation.x=-Math.PI/2;r2.position.y=0.01;show.add(r2)}
+{const r1=new THREE.Mesh(new THREE.RingGeometry(2.62,2.66,128),ringMat);r1.rotation.x=-Math.PI/2;r1.position.y=0.01;show.add(r1);
+ const r2=new THREE.Mesh(new THREE.RingGeometry(2.8,2.81,128),new THREE.MeshBasicMaterial({color:0x26282e}));r2.rotation.x=-Math.PI/2;r2.position.y=0.01;show.add(r2)}
 
 const road=new THREE.Group();scene.add(road);
 const LANE=1.7,SIMK=2;
@@ -561,16 +578,14 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests()}
  const fc=frameAt(S.s);let dh=fc.h-S.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));S.hd+=dh*Math.min(1,dt*5);
  if(S.mode==='drive'){
-  for(const w of car.userData.wheels)w.rotation.x-=ms*dt*SIMK/0.31;
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
   aheadT+=dt;if(aheadT>0.12){aheadT=0;rebuildAhead()}
   pipT+=dt;if(S.pip&&pipT>0.033){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
- }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*9.4,2.9,Math.cos(S.yaw)*9.4);cam.lookAt(0,-0.35,0);car.rotation.y=0;car.position.set(0,0,0)}
+ }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
-  if(S.mode==='home')drawMap($('#homeMap'),{fit:true,cy:0.5});
   const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
   const g=gearOf(S.speed);$('#gearv').textContent=g;
   const up=(g==='2ª'&&S.speed>26)||(g==='3ª'&&S.speed>42)||(g==='4ª'&&S.speed>60);$('#gear').classList.toggle('up',up);$('#gearT').textContent=up?'Hora de subir a marcha':'Marcha sugerida';
@@ -580,7 +595,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
   $('#etaT').textContent=hm(dd);$('#etaR').textContent=mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];
-  $('#hmEta').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#hmDest').textContent='até '+RT.dest[0];$('#hmSt').textContent=RT.seg[me.i].nm;
+  $('#hmEta').textContent=S.arrived?'Você chegou':mins+' min · '+fmtD(rem)+' · '+RT.seg[me.i].nm;$('#hmDest').textContent='Rota para '+RT.dest[0];
   $('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
   $('#trip').textContent=S.trip.toFixed(1).replace('.',',');$('#today').innerHTML=S.trip.toFixed(1).replace('.',',')+'<small>km</small>';
   $('#avgS').innerHTML=(drivingT>5?Math.round(S.trip/(drivingT/3600)):0)+'<small>km/h</small>';
