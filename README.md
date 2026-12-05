@@ -37,3 +37,7 @@ Casca Android nativa (Kotlin) com uma WebView carregando `web/`:
 - ponte JS → nativo para GPS, abrir apps, tela dividida, mídia (NotificationListener / MediaSession) e volume;
 - atualização pelo GitHub: o app consulta `releases/latest`, baixa o APK e chama o instalador do Android;
 - GitHub Actions compila o APK e publica cada versão como release.
+
+## Celular (Spotify, notificações, volume)
+
+Veja [docs/celular.md](docs/celular.md).

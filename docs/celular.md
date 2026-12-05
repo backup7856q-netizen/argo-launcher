@@ -1,0 +1,94 @@
+# Conexão com o celular: Spotify, notificações e volume
+
+Como a Argo OS (rodando na central Essgoo) vai mostrar a música do Spotify que toca no celular,
+receber as notificações e abaixar o volume quando uma chega.
+
+## Resumo
+
+| O quê | Por onde | Precisa de |
+|---|---|---|
+| Áudio do Spotify | Bluetooth A2DP (já funciona hoje na central) | nada novo |
+| Nome da música, artista, tempo, play/pausa/próxima | Bluetooth AVRCP → MediaSession do Android da central | permissão "Acesso a notificações" para a launcher |
+| Capa do álbum | AVRCP 1.6 (se a central suportar) **ou** app companheiro **ou** API do Spotify pela internet do hotspot | depende da opção |
+| Notificações (WhatsApp, SMS, ligações) | **app companheiro** no celular → Wi‑Fi do hotspot → launcher | instalar o app no celular |
+| Abaixar e devolver o volume | launcher na central (AudioManager) | nada novo |
+
+## 1. Música do Spotify
+
+O celular já manda o áudio pela conexão Bluetooth A2DP. Junto com o áudio vai o perfil **AVRCP**,
+que leva os dados da faixa (título, artista, álbum, duração, posição) e aceita comandos (tocar,
+pausar, próxima, anterior).
+
+Na central, o app de Bluetooth do sistema recebe isso e normalmente publica uma **MediaSession**
+do Android. A launcher lê essa sessão assim:
+
+1. A launcher declara um `NotificationListenerService` (só para ganhar o direito de ler sessões de mídia).
+2. Na primeira abertura, o usuário libera "Acesso a notificações" para a Argo OS em Ajustes do Android.
+3. A launcher chama `MediaSessionManager.getActiveSessions(componente)` e escuta
+   `addOnActiveSessionsChangedListener`.
+4. Para a sessão ativa, `MediaController.getMetadata()` traz título, artista e duração, e
+   `getPlaybackState()` traz a posição e se está tocando.
+5. Os botões da launcher chamam `controller.getTransportControls().play() / pause() / skipToNext()`.
+
+**Risco conhecido:** algumas centrais chinesas usam um app de Bluetooth próprio que não publica
+MediaSession. Se a Essgoo for assim, as alternativas são, em ordem:
+- ler os broadcasts que esse app manda (cada fabricante tem os seus; dá para descobrir com
+  `adb logcat` tocando uma música);
+- receber os dados da faixa pelo app companheiro (seção 2), que lê a MediaSession do Spotify
+  direto no celular, com capa e tudo.
+
+**Capa do álbum:** o AVRCP só manda a capa na versão 1.6 com "Cover Art", e poucas centrais
+suportam. Opções:
+- o app companheiro manda a capa junto com a notificação da música (mais confiável);
+- ou a API do Spotify (`GET /v1/me/player/currently-playing`) usando a internet do hotspot.
+  Exige login na conta Spotify uma vez (OAuth). Para controlar a música pela API é preciso Spotify Premium.
+
+## 2. Notificações do celular
+
+O Bluetooth comum da central só repassa SMS (perfil MAP), e nem sempre. Ele **não** repassa
+WhatsApp nem outros apps. Por isso o caminho é um **app companheiro** pequeno no celular:
+
+- **Celular Android:** o app usa `NotificationListenerService` para ver cada notificação (e a
+  MediaSession do Spotify) e manda um JSON para a central.
+- **Transporte:** pelo Wi‑Fi do hotspot que o celular já cria para a central. O celular é o
+  roteador, então a launcher acha o celular no gateway da rede e abre um WebSocket local. Não
+  passa nada pela internet. Na primeira vez, um código de 4 dígitos na tela pareia os dois.
+  Plano B: Bluetooth (RFCOMM/BLE), mais lento, mas funciona sem hotspot.
+- **Filtro:** no app companheiro, o usuário escolhe quais apps avisam (por exemplo só WhatsApp e
+  Telefone). Isso evita distração.
+- **iPhone:** o iOS não deixa apps lerem notificações. Dá para usar o ANCS (o protocolo que os
+  relógios usam via BLE), mas é bem mais trabalhoso. Prioridade: Android primeiro.
+
+Formato da mensagem (exemplo):
+
+```json
+{"type":"notification","app":"WhatsApp","title":"Mãe","text":"Chegou bem?","time":1733420000}
+{"type":"media","title":"Faixa","artist":"Artista","duration":204,"position":38,"playing":true,"art":"data:image/jpeg;base64,..."}
+```
+
+## 3. Abaixar o volume e devolver
+
+Quando chega uma notificação, a launcher:
+
+1. guarda o volume atual de `STREAM_MUSIC`;
+2. baixa para cerca de 35% (`AudioManager.setStreamVolume`);
+3. mostra o aviso na tela (e opcionalmente toca um som curto ou lê a mensagem em voz);
+4. depois de cerca de 4 s sem nova notificação, volta ao volume guardado;
+5. se o motorista mexer no volume nesse meio-tempo, a launcher respeita e não devolve.
+
+O jeito "oficial" do Android seria pedir foco de áudio com `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`,
+que faz o sistema abaixar a música sozinho. Mas em muitas centrais o áudio do Bluetooth não
+responde a esse pedido. Por isso o plano usa o controle direto do volume, com o pedido de foco
+como complemento. Precisa ser testado na Essgoo, porque algumas centrais controlam o volume pelo
+microcontrolador (MCU) e não pelo Android.
+
+Isso já está simulado no artefato: em Ajustes → Celular → "Testar notificação". Durante a viagem
+simulada também chega uma notificação de exemplo a cada 80 s. O número do volume fica vermelho
+enquanto está abaixado.
+
+## O que testar primeiro na central de verdade
+
+1. Com o celular tocando Spotify pelo Bluetooth, instalar um APK de teste que só lista
+   `getActiveSessions` e mostra o que aparece. Isso responde se a Essgoo publica MediaSession.
+2. Testar se `setStreamVolume(STREAM_MUSIC)` muda o volume do Bluetooth na central.
+3. Ver o IP do celular no hotspot (gateway) a partir da central.

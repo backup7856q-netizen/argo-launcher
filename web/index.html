@@ -61,6 +61,20 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #navD{font:600 32px/1 "Barlow Semi Condensed";display:block}
 #navS{font-size:18px;color:#d7d8dd;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #navN{font-size:14px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav{transition:width .35s,padding .35s,top .35s}#navI,#navI .sv,#navD,#navS{transition:all .35s}
+#navBar{position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:#ffffff14;overflow:hidden;opacity:0;transition:opacity .3s}#navBar i{display:block;height:100%;background:var(--ac);width:0}
+#nav.far{width:380px;padding:7px 18px 7px 7px;gap:12px;top:54px}
+#nav.far #navI{width:40px;height:40px;border-radius:11px;background:#ffffff14}#nav.far #navI .sv{width:24px;height:24px}
+#nav.far #navD{font-size:20px;display:inline}#nav.far #navS{font-size:15px;color:#cfd0d6}#nav.far #navN{display:none}
+#nav.near #navBar{opacity:1}#nav.now #navI{animation:pulse 1s infinite}
+#ntf{position:absolute;right:24px;top:172px;width:360px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:7;
+ transform:translateX(420px);opacity:0;transition:transform .35s,opacity .35s;pointer-events:none}
+#stage[data-mode=home] #ntf{right:auto;left:50%;top:56px;margin-left:-180px;transform:translateY(-90px)}
+#ntf.on{transform:none!important;opacity:1;pointer-events:auto}
+#ntf i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 18px "Barlow Semi Condensed";font-style:normal;color:#fff;flex:none}
+#ntf b{display:block;font-size:15px}#ntf span{display:block;font-size:14px;color:#cfd0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ntf small{display:block;font-size:12px;color:var(--mut)}
+.vol.duck #volv{color:var(--ac)}
 #eta{position:absolute;right:24px;top:58px;padding:12px 18px;text-align:right;min-width:170px}
 #etaT{font:600 28px/1 "Barlow Semi Condensed";display:block}#eta span{color:#cfd0d6;font-size:15px;display:block}#eta small{color:var(--mut);font-size:14px}
 .player{display:flex;align-items:center;gap:14px}
@@ -166,7 +180,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <div id="spdBox"><div id="spd">0</div><div class="u">km/h</div><div id="lim"><span id="limv">60</span></div></div>
   <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
-   <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div></div>
+   <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div></div>
   <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small></div>
   <div id="mini" class="glass player"><div class="art" data-art></div>
    <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
@@ -212,7 +226,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <button class="ic" data-act="apps" aria-label="Apps"><svg class="sv" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
   <button class="ic" data-act="settings" aria-label="Ajustes"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   <span class="sp"></span>
-  <div class="vol"><button data-act="vdown" aria-label="Diminuir volume"><svg class="sv" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4"/></svg></button><span id="volv">12</span>
+  <div class="vol" id="volBox"><button data-act="vdown" aria-label="Diminuir volume"><svg class="sv" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4"/></svg></button><span id="volv">12</span>
    <button data-act="vup" aria-label="Aumentar volume"><svg class="sv" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4M19 10v4"/></svg></button></div>
  </div>
 
@@ -226,12 +240,15 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
+   <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
+    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
      <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
     <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div>
   </div></div>
+ <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
  <div id="toast"></div>
 </div></div></div>
 
@@ -547,6 +564,16 @@ function renderDests(){const here=RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
 function goTo(i){const t=TOWNS[i],here=RT?at(S.s):{x:t[2],y:t[3]};const r=makeRoute([here.x,here.y],t);
  if(!r||r.total<50){toast('Você já está em '+t[0]);return}
  RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');toast('Rota para '+t[0]+': '+fmtD(r.total))}
+function setVol(v,user){S.vol=Math.max(0,Math.min(30,v));$('#volv').textContent=S.vol;if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
+const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
+let duck=null,ntfT,ntfK=0,ntfAuto=55;
+function notify(n){n=n||NTF[ntfK++%NTF.length];$('#ntfI').textContent=n[2];$('#ntfI').style.background=n[1];$('#ntfT').textContent=n[3];$('#ntfB').textContent=n[4];
+ const on=$('#duckOn').checked&&S.vol>0;
+ $('#ntfS').textContent=n[0]+' · celular'+(on?' · volume baixado':'');$('#ntf').classList.add('on');
+ if(on){if(!duck){duck={from:S.vol};setVol(Math.max(1,Math.round(S.vol*0.35)));$('#volBox').classList.add('duck')}clearTimeout(duck.t);
+  duck.t=setTimeout(()=>{if(duck){setVol(duck.from);duck=null;$('#volBox').classList.remove('duck')}},4200)}
+ clearTimeout(ntfT);ntfT=setTimeout(()=>$('#ntf').classList.remove('on'),5000)}
+$('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
  dest:()=>{renderDests();sheet($('#destSheet').hidden?'destSheet':null)},
@@ -555,7 +582,7 @@ const ACT={
  play:()=>{S.playing=!S.playing;renderTrack()},next:()=>{S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  pipBig:()=>{S.big=!S.big;pip.classList.toggle('big',S.big);resetPip()},pipClose:()=>{S.pip=false;stage.classList.add('nopip')},pipOpen:()=>{S.pip=true;stage.classList.remove('nopip')},
  zin:()=>S.zoom=Math.min(2,S.zoom*1.3),zout:()=>S.zoom=Math.max(0.03,S.zoom/1.3),
- vup:()=>{S.vol=Math.min(30,S.vol+1);$('#volv').textContent=S.vol},vdown:()=>{S.vol=Math.max(0,S.vol-1);$('#volv').textContent=S.vol},
+ vup:()=>setVol(S.vol+1,true),vdown:()=>setVol(S.vol-1,true),ntfTest:()=>notify(),
  fuel:()=>{S.fuel=1;store.set('fuel',1);toast('Abastecimento registrado: tanque cheio')},
  upd:()=>{const bar=$('#updBar i'),st=$('#updS');st.textContent='Consultando releases no GitHub…';bar.style.width='0';let p=0;
   setTimeout(()=>{st.textContent='Nova versão v0.2.1 · baixando 6,8 MB';const iv=setInterval(()=>{p+=7;bar.style.width=Math.min(p,100)+'%';
@@ -591,7 +618,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(S.auto&&RT.total-S.s<150)target=Math.min(target,5+(RT.total-S.s)*0.25);
  if(S.arrived)target=0;
  S.speed+=(target-S.speed)*Math.min(1,dt*(target>S.speed?0.45:1.1));if(S.speed<0.3&&target===0)S.speed=0;
- const ms=S.speed/3.6;S.s=Math.min(RT.total,S.s+ms*dt*SIMK);S.trip+=ms*dt*SIMK/1000;if(S.speed>2)drivingT+=dt*SIMK;S.vmax=Math.max(S.vmax,S.speed);
+ const ms=S.speed/3.6;S.s=Math.min(RT.total,S.s+ms*dt*SIMK);S.trip+=ms*dt*SIMK/1000;if(S.speed>2)drivingT+=dt*SIMK;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);
  S.fuel=Math.max(0.03,S.fuel-ms*dt*SIMK/1000/(48*12.4));
  if(!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests()}
  const fc=frameAt(S.s);let dh=fc.h-S.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));S.hd+=dh*Math.min(1,dt*5);
@@ -609,10 +636,13 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const up=(g==='2ª'&&S.speed>26)||(g==='3ª'&&S.speed>42)||(g==='4ª'&&S.speed>60);$('#gear').classList.toggle('up',up);$('#gearT').textContent=up?'Hora de subir a marcha':'Marcha sugerida';
   const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);$('#navD').textContent=fmtD(toTurn);
   $('#navS').textContent=nxt?TURNTXT[td]+nxt.nm:'Chegada: '+RT.dest[0];
+  const real=!nxt||td!=='straight',near=real&&toTurn<400&&!S.arrived;const nav=$('#nav');
+  nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
+  $('#navBar i').style.width=near?Math.round((1-toTurn/400)*100)+'%':'0';
   $('#navN').textContent='Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h';
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  $('#etaT').textContent=hm(dd);$('#etaR').textContent=mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];
+  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];
   $('#hmEta').textContent=S.arrived?'Você chegou':mins+' min · '+fmtD(rem)+' · '+RT.seg[me.i].nm;$('#hmDest').textContent='Rota para '+RT.dest[0];
   $('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
   $('#trip').textContent=S.trip.toFixed(1).replace('.',',');$('#today').innerHTML=S.trip.toFixed(1).replace('.',',')+'<small>km</small>';
