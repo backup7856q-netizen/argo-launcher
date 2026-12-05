@@ -11,7 +11,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Procura a última versão em github.com/<repo>/releases, baixa o APK e abre o instalador.
+ * Procura a versão em dist/version.json do repositório no GitHub, baixa o APK e abre o instalador.
  * O APK novo precisa ser assinado com a mesma chave (keystore/ do projeto).
  */
 class Updater(private val act: MainActivity) {
@@ -35,26 +35,22 @@ class Updater(private val act: MainActivity) {
 
     private fun run() {
         say("Consultando o GitHub…", 0)
-        val api = URL("https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases/latest")
-        val c = api.openConnection() as HttpURLConnection
-        c.setRequestProperty("Accept", "application/vnd.github+json")
+        // dist/version.json no repositório: {"version":"0.3.1","apk":"dist/argo-os.apk"}
+        val base = "https://raw.githubusercontent.com/${BuildConfig.UPDATE_REPO}/main/"
+        val c = URL(base + "dist/version.json").openConnection() as HttpURLConnection
         c.setRequestProperty("User-Agent", "ArgoOS-Updater")
+        c.setRequestProperty("Cache-Control", "no-cache")
         c.connectTimeout = 10000; c.readTimeout = 15000
         when (c.responseCode) {
             200 -> {}
-            404 -> { say("Repositório privado ou sem versões publicadas. Torne o repositório público para atualizar pela central."); return }
+            404 -> { say("Repositório privado: torne-o público para atualizar pela central, ou baixe o APK novo pelo link."); return }
             else -> { say("GitHub respondeu ${c.responseCode}. Tente de novo mais tarde."); return }
         }
         val j = JSONObject(c.inputStream.bufferedReader().readText())
-        val tag = j.optString("tag_name").trimStart('v', 'V')
+        val tag = j.optString("version").trimStart('v', 'V')
         if (!newer(tag, BuildConfig.VERSION_NAME)) { say("Você já está na versão mais nova (v${BuildConfig.VERSION_NAME}).", 100); return }
-        val assets = j.optJSONArray("assets")
-        var url: String? = null
-        if (assets != null) for (i in 0 until assets.length()) {
-            val a = assets.getJSONObject(i)
-            if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); break }
-        }
-        if (url == null) { say("A versão v$tag não tem APK anexado."); return }
+        val apk = j.optString("apk", "dist/argo-os.apk")
+        val url = if (apk.startsWith("http")) apk else base + apk
 
         val dir = File(act.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, "argo-os-$tag.apk")

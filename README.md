@@ -1,6 +1,6 @@
 # Argo OS
 
-**Baixar o APK:** https://github.com/backup7856q-netizen/argo-launcher/releases/latest/download/argo-os.apk · [como instalar](docs/instalar.md)
+**Baixar o APK:** https://github.com/backup7856q-netizen/argo-launcher/raw/main/dist/argo-os.apk · [como instalar](docs/instalar.md)
 
 
 Launcher própria para a central Essgoo (9"/10", Android) do Fiat Argo 2022 1.0 manual, branco.

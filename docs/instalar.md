@@ -4,7 +4,7 @@
 
 Na central (navegador) ou no celular, abra:
 
-**https://github.com/backup7856q-netizen/argo-launcher/releases/latest/download/argo-os.apk**
+**https://github.com/backup7856q-netizen/argo-launcher/raw/main/dist/argo-os.apk**
 
 Enquanto o repositório for privado, o navegador precisa estar logado na sua conta do GitHub para
 baixar. Outro caminho é baixar no celular ou no computador e passar para a central por pendrive.
@@ -41,8 +41,8 @@ Para voltar à tela antiga da Essgoo: Ajustes do Android → Apps padrão → Ap
 
 ## Atualização automática pelo GitHub
 
-O botão "Verificar agora" consulta a última versão publicada em Releases, baixa o APK e abre o
-instalador. Isso só funciona com o repositório **público**, porque a central não tem login do
+O botão "Verificar agora" lê `dist/version.json` no repositório; se a versão for mais nova, baixa
+`dist/argo-os.apk` e abre o instalador. Isso só funciona com o repositório **público**, porque a central não tem login do
 GitHub. Com o repositório privado, atualize baixando o APK novo pelo link acima.
 
 ## Gerar um APK novo (para quem mexe no código)
@@ -51,6 +51,9 @@ GitHub. Com o repositório privado, atualize baixando o APK novo pelo link acima
 tools/build-apk.sh          # gera android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Antes, aumente `versionCode` e `versionName` em `android/app/build.gradle.kts` e publique o APK
-como `argo-os.apk` numa nova Release com a tag `vX.Y.Z`. A chave de assinatura fica em
-`android/keystore/`. Sem ela não dá para atualizar por cima, então não apague.
+Antes, aumente `versionCode` e `versionName` em `android/app/build.gradle.kts`. Depois copie o APK
+para `dist/argo-os.apk` e atualize a versão em `dist/version.json`.
+
+A chave de assinatura (`argo-release.jks` + `keystore.properties`) **não fica no git**. Coloque os
+dois arquivos em `android/keystore/` antes de gerar. Sem a mesma chave, o Android não aceita
+instalar a versão nova por cima da antiga. Guarde uma cópia em lugar seguro.
