@@ -310,6 +310,10 @@ class MainActivity : ComponentActivity() {
         diag = sv
     }
 
+    /** Estado de "abrir sozinha" para a tela de Ajustes. */
+    fun bridgeAuto(): String = JSONObject().put("on", AutoOpen.enabled(this)).put("overlay", AutoOpen.canOverlay(this))
+        .put("homeAlias", AutoOpen.homeEnabled(this)).put("home", isDefaultHome()).toString()
+
     fun isDefaultHome(): Boolean {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val r = packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
@@ -318,6 +322,7 @@ class MainActivity : ComponentActivity() {
 
     /** Abre o pedido do Android para escolher a Argo OS como tela inicial. */
     fun requestHome() {
+        try { AutoOpen.setHome(this, true) } catch (_: Exception) {}
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 val rm = getSystemService(RoleManager::class.java)
@@ -354,6 +359,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        AutoOpen.foreground = true
+        push("autoOpen", JSONObject(bridgeAuto()))
         ContextCompat.registerReceiver(
             this, volReceiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
             ContextCompat.RECEIVER_EXPORTED
@@ -374,6 +381,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        AutoOpen.foreground = false
         // Em segundo plano a tela 3D para de desenhar (economiza a central).
         webOrNull?.onPause()
         webOrNull?.pauseTimers()

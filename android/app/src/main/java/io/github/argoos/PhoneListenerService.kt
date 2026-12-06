@@ -91,6 +91,20 @@ class PhoneListenerService : NotificationListenerService() {
         }
     }
 
+    /** Tela apagada por mais de 20 s (carro desligado, central em espera) e acesa de novo: volta para a Argo OS. */
+    private var offAt = 0L
+    private val wakeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.action) {
+                Intent.ACTION_SCREEN_OFF -> offAt = SystemClock.elapsedRealtime()
+                else -> if (offAt > 0 && SystemClock.elapsedRealtime() - offAt > 20_000 && AutoOpen.enabled(c)) {
+                    offAt = 0
+                    handler.postDelayed({ AutoOpen.launch(applicationContext) }, 2500)
+                }
+            }
+        }
+    }
+
     private fun srcName(action: String): String {
         val p = action.substringBeforeLast('.')
         val pkg = listOf(p, p.substringBeforeLast('.')).firstOrNull { try { packageManager.getApplicationInfo(it, 0); true } catch (_: Exception) { false } }
@@ -119,6 +133,10 @@ class PhoneListenerService : NotificationListenerService() {
             val f = IntentFilter(); BC_ACTIONS.forEach { f.addAction(it) }
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(bcReceiver, f, Context.RECEIVER_EXPORTED) else registerReceiver(bcReceiver, f)
         } catch (_: Exception) {}
+        try {
+            val f = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_USER_PRESENT) }
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(wakeReceiver, f, Context.RECEIVER_EXPORTED) else registerReceiver(wakeReceiver, f)
+        } catch (_: Exception) {}
         checkLink()
         Bus.emit("mediaAccess", JSONObject().put("ok", true).put("connected", true))
         choose()
@@ -127,6 +145,7 @@ class PhoneListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         try { msm?.removeOnActiveSessionsChangedListener(sessionsListener) } catch (_: Exception) {}
         try { unregisterReceiver(bcReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(wakeReceiver) } catch (_: Exception) {}
         handler.removeCallbacks(linkTick)
         ctls.keys.toList().forEach { drop(it) }
         cur = null

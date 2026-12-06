@@ -26,11 +26,15 @@ aberto em segundo plano para voltar rápido).
 3. Em **Ajustes** (último ícone do dock) → **Celular** → **Permitir música e notificações**, ative
    a Argo OS na lista.
 
-### Depois dos testes: virar tela inicial
+### Abrir sozinha ao ligar o carro
 
-Em `android/app/src/main/AndroidManifest.xml`, troque o filtro da activity por
-`MAIN` + `HOME` + `DEFAULT` (sem `LAUNCHER`) e gere de novo. Aí, no botão Início, escolha
-**Argo OS → Sempre**. Para voltar à tela antiga: Ajustes do Android → Apps padrão → App de início.
+Em **Ajustes → Desempenho → Ao ligar o carro**:
+
+1. Deixe ligado **"Abrir a Argo OS sozinha quando a central liga ou acorda"** (vem ligado).
+2. Toque em **Permitir abrir sozinha** e ative a Argo OS em **Sobrepor a outros apps**. No Android 10 ou mais novo, sem essa permissão o sistema bloqueia a abertura automática.
+3. (Opcional, mais firme) **Usar como tela inicial** → escolha **Argo OS**. Aí ela também abre no botão Início. Para desfazer: **Voltar à tela inicial de fábrica**.
+
+Como funciona: a Argo OS abre uns 4 s depois de a central ligar (e de novo aos 9 s, caso o launcher de fábrica tenha aberto por cima). Muitas centrais não desligam de verdade: com a chave desligada elas só entram em espera. Por isso, quando a tela fica apagada por mais de 20 s e acende de novo, a Argo OS também volta para a frente. Esse retorno depende do acesso a notificações estar liberado.
 
 ## O que funciona no APK
 

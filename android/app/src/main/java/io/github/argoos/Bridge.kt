@@ -20,6 +20,19 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun isDefaultHome(): Boolean = act.isDefaultHome()
     @JavascriptInterface fun setDefaultHome() { act.runOnUiThread { act.requestHome() } }
 
+    // ---------- abrir sozinha ao ligar ----------
+    @JavascriptInterface fun autoOpenState(): String = act.bridgeAuto()
+    @JavascriptInterface fun setAutoOpen(on: Boolean) = AutoOpen.set(act, on)
+    /** Abre a permissão "Sobrepor a outros apps" (necessária no Android 10+ para abrir sozinha). */
+    @JavascriptInterface fun openOverlayPermission() {
+        act.runOnUiThread {
+            try { act.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + act.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (_: Exception) { try { act.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + act.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+        }
+    }
+    /** Deixa de ser tela inicial (volta o launcher de fábrica). */
+    @JavascriptInterface fun clearHome() { act.runOnUiThread { try { AutoOpen.setHome(act, false) } catch (_: Exception) {} ; act.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+
     // ---------- Volume ----------
     @JavascriptInterface fun getVolume(): Int = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
     @JavascriptInterface fun getMaxVolume(): Int = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
