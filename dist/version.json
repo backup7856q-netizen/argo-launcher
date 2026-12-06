@@ -1,1 +1,1 @@
-{"version": "0.9.12", "apk": "dist/argo-os.apk", "notes": "Prédios no Dirigir (regra do GPS do Cerato): no centro das cidades, caixas na beira das ruas, nunca em cima delas, sempre iguais no mesmo lugar. Na Estrada em perspectiva e no Mapa de cima, no tema claro e escuro. Liga/desliga em Ajustes → Aparência → Prédios no Dirigir."}
+{"version": "0.9.13", "apk": "dist/argo-os.apk", "notes": "A vista do cruzamento abre no lugar do mapa: por 8 s ao chegar a 300 m da conversão e de novo nos últimos 120 m. Toque nela para voltar ao mapa."}

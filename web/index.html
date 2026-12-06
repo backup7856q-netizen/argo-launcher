@@ -46,8 +46,9 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #carPh.in{animation:carFade .8s ease-out}
 @keyframes carFade{from{opacity:0}to{opacity:1}}
 /* vista do cruzamento (de cima), só no modo Leve, perto de cada conversão */
-#jx{position:absolute;left:28px;top:252px;width:300px;height:274px;overflow:hidden;padding:0;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
-#jx.on{opacity:1;transform:none}#jx canvas{display:block;width:300px;height:236px}
+#jx{position:absolute;right:24px;bottom:88px;width:420px;height:280px;overflow:hidden;padding:0;z-index:4;opacity:0;visibility:hidden;transition:opacity .25s;pointer-events:none}
+#jx.on{opacity:1;visibility:visible;pointer-events:auto}#jx canvas{display:block;width:420px;height:242px}
+#stage.jxon #pip,#stage.jxon #pipOpen{visibility:hidden}
 #jx .jh{height:38px;display:flex;align-items:baseline;gap:8px;padding:8px 14px 0;font-size:15px}
 #jxD{font:600 22px/1 "Barlow Semi Condensed";flex:none}#jxN{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v2d,#car2d{display:none;position:absolute;left:0;top:0;width:100%;height:100%}
@@ -623,7 +624,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="drv">
-  <div id="jx" class="glass" aria-hidden="true"><div class="jh"><b id="jxD"></b><span id="jxN"></span></div><canvas id="jxC" width="300" height="236"></canvas></div>
+  <div id="jx" class="glass" aria-hidden="true"><div class="jh"><b id="jxD"></b><span id="jxN"></span></div><canvas id="jxC" width="420" height="242"></canvas></div>
   <div id="spdCard" class="glass"><div id="spdBox"><div id="spd">0</div><div class="u">km/h</div><div id="lim"><span id="limv">60</span></div></div>
    <div id="stRow"><b id="stName">—</b> · máx. <span id="stLim">60</span></div>
    <div id="gear"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div></div>
@@ -742,7 +743,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <div class="card"><h3>Cor do Argo</h3><p>O carro muda na hora: no 3D, no desenho do Início e na visão Estrada.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
    <div class="card"><h3>Prédios no Dirigir</h3><p>Prédios simples no centro das cidades, na beira das ruas (como no GPS do Cerato). Aparecem na Estrada em perspectiva e no Mapa de cima. Desligue se a central ficar lenta.</p><div class="seg" id="segBld"></div></div>
-   <div class="card"><h3>Vista do cruzamento</h3><p>No modo Leve, a 300 m de cada conversão aparece o cruzamento visto de cima, com o nome das ruas e a seta de onde virar.</p><div class="seg" id="segJx"></div></div>
+   <div class="card"><h3>Vista do cruzamento</h3><p>No modo Leve, a 300 m de cada conversão o cruzamento visto de cima abre no lugar do mapa por alguns segundos (e de novo nos últimos 120 m), com o nome das ruas e a seta de onde virar. Toque nele para voltar ao mapa.</p><div class="seg" id="segJx"></div></div>
    <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div></div>
    <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -1031,11 +1032,11 @@ function carSprite(){const c=document.createElement('canvas'),W=200,H=150;c.widt
  RD.car=c;RD.carc=body}
 /* ---- vista do cruzamento: mapa de cima, girado na direção em que o carro chega, com o nome das ruas ----
    A base (ruas, rota, nomes) é desenhada uma vez por conversão; depois só o carro anda, ~5 vezes por segundo. */
-const JX={k:-1,rt:null,c:null,on:false,t:0,Z:1.45};
+const JX={k:-1,rt:null,c:null,on:false,t:0,Z:1.6,k0:-1,t0:0,skip:-1};
 function jxStep(){if(!RT||RT.free||S.arrived)return null;const k0=stepAt(at(S.s).i);
  for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td-S.s>300)return null;if(td<S.s-12)continue;if(st.turn&&st.turn!=='straight')return k}return null}
 const TURNW={right:'Vire à direita',left:'Vire à esquerda',uright:'Retorne pela direita',uleft:'Retorne pela esquerda'};
-function bakeJx(k){const st=RT.steps[k],td=RT.cum[st.i],T=at(td),A=at(Math.max(0,td-30)),h=Math.atan2(T.x-A.x,-(T.y-A.y)),Z=JX.Z,W=300,H=236,cx=W/2,cy=H*0.56;
+function bakeJx(k){const st=RT.steps[k],td=RT.cum[st.i],T=at(td),A=at(Math.max(0,td-30)),h=Math.atan2(T.x-A.x,-(T.y-A.y)),Z=JX.Z,W=420,H=242,cx=W/2,cy=H*0.56;
  let c=JX.c;if(!c){c=JX.c=document.createElement('canvas');c.width=W;c.height=H}const g=c.getContext('2d');
  g.setTransform(1,0,0,1,0,0);g.fillStyle=MP.bg;g.fillRect(0,0,W,H);
  g.save();g.translate(cx,cy);g.rotate(-h);g.scale(Z,Z);g.translate(-T.x,-T.y);g.lineCap='round';g.lineJoin='round';
@@ -1062,15 +1063,18 @@ function bakeJx(k){const st=RT.steps[k],td=RT.cum[st.i],T=at(td),A=at(Math.max(0
  if(out&&out!=='Via sem nome'){const p=at(Math.min(RT.total,td+48)),[x,y]=W2S(p.x,p.y);pill(out,x,y-16,true)}
  JX.k=k;JX.rt=RT;JX.mp=MP;JX.acc=S.accent;JX.h=h;JX.T=T;JX.W2S=W2S;
  $('#jxN').textContent=(TURNW[st.turn]||'Siga')+(out&&out!=='Via sem nome'?' · '+out:'')}
-function drawJx(me){const el=$('#jx'),k=MIN&&store.get('jx',true)?jxStep():null;
+function drawJx(me){const el=$('#jx');let k=MIN&&store.get('jx',true)?jxStep():null;
+ if(k!=null){const now=performance.now(),dd=RT.cum[RT.steps[k].i]-S.s;if(JX.k0!==k){JX.k0=k;JX.t0=now}if(JX.skip===k||(now-JX.t0>8000&&dd>120))k=null}
+ stage.classList.toggle('jxon',k!=null);
  if(k==null){if(JX.on){el.classList.remove('on');JX.on=false}return}
  const now=performance.now();if(JX.on&&JX.k===k&&now-JX.t<200)return;JX.t=now;
  if(JX.k!==k||JX.rt!==RT||JX.mp!==MP||JX.acc!==S.accent)bakeJx(k);
  if(!JX.on){el.classList.add('on');JX.on=true}
  const cv=$('#jxC'),g=cv.getContext('2d');g.drawImage(JX.c,0,0);
- const[x,y]=JX.W2S(me.x,me.y);if(x>-20&&x<320&&y>-20&&y<260){g.save();g.translate(x,y);g.rotate(me.h-JX.h);g.fillStyle=S.accent+'40';g.beginPath();g.arc(0,0,14,0,7);g.fill();
+ const[x,y]=JX.W2S(me.x,me.y);if(x>-20&&x<440&&y>-20&&y<262){g.save();g.translate(x,y);g.rotate(me.h-JX.h);g.fillStyle=S.accent+'40';g.beginPath();g.arc(0,0,14,0,7);g.fill();
   g.fillStyle='#fff';g.strokeStyle=S.accent;g.lineWidth=2.5;g.beginPath();g.moveTo(0,-10);g.lineTo(7.5,8);g.lineTo(0,4);g.lineTo(-7.5,8);g.closePath();g.fill();g.stroke();g.restore()}
  const d=RT.cum[RT.steps[k].i]-S.s;$('#jxD').textContent=d<=8?'Agora':fmtD(d)}
+$('#jx').addEventListener('click',()=>{JX.skip=JX.k0;$('#jx').classList.remove('on');JX.on=false;stage.classList.remove('jxon')});
 const RSG=new Map();
 function radSign(lim){if(RSG.has(lim))return RSG.get(lim);const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
  x.fillStyle='#9a9da6';x.beginPath();x.arc(48,48,47,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(48,48,45,0,7);x.fill();x.lineWidth=11;x.strokeStyle='#d81e27';x.beginPath();x.arc(48,48,39,0,7);x.stroke();
