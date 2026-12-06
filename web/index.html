@@ -551,7 +551,14 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('promessa: '+(r&&r.message?r.message:r))});
 })();
 </script>
-<script src="lib/three.min.js"></script>
+<script>
+/* Modo Leve (padrão) e modo seguro: nem carrega a biblioteca 3D (600 KB a menos de memória). THREE vira um "faz nada". */
+(function(){var q=null,qv=0;try{q=JSON.parse(localStorage.getItem('argoos.quality'));qv=JSON.parse(localStorage.getItem('argoos.qv'))||0}catch(e){}
+ if(qv<4)q='leve';window.ARGO_MIN=window.ARGO_SAFE||q!=='basico'&&q!=='alta';
+ if(!window.ARGO_MIN){document.write('<script src="lib/three.min.js"><\/script>');return}
+ var nop=function(){return st},st=new Proxy(nop,{get:function(t,k){if(k===Symbol.toPrimitive)return function(){return 0};if(k==='then')return undefined;return st},set:function(){return true},apply:function(){return st},construct:function(){return st}});
+ window.THREE=st})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -561,8 +568,8 @@ const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
-if(store.get('qv',0)<3){store.set('quality','basico');store.set('qv',3)} // v0.9.2: "Leve" virou o modo sem 3D; todo mundo começa no Básico
-const Q=(()=>{if(window.ARGO_SAFE)return'basico';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve';
+if(store.get('qv',0)<4){store.set('quality','leve');store.set('qv',4)} // v0.9.5: o 2D (Leve) é o padrão; o 3D fica opcional
+const Q=(()=>{if(window.ARGO_SAFE)return'leve';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve'||!!window.ARGO_MIN;
 if(MIN)document.documentElement.classList.add('min');
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
@@ -709,6 +716,36 @@ function drawMap(cv,o){
  const[px,py]=W2S(me.x,me.y);c.save();c.translate(px,py);c.rotate(S.hd-rot);
  c.fillStyle=S.accent+'38';c.beginPath();c.arc(0,0,o.fit?14:22,0,7);c.fill();
  const k=o.fit?0.7:1;c.scale(k,k);c.fillStyle='#fff';c.strokeStyle=S.accent;c.lineWidth=3;c.beginPath();c.moveTo(0,-14);c.lineTo(10,11);c.lineTo(0,6);c.lineTo(-10,11);c.closePath();c.fill();c.stroke();c.restore()}
+
+/* ============ DIRIGIR EM 2D (modo Leve) ============
+   As ruas são desenhadas uma vez numa imagem grande em volta do carro; a cada quadro só essa imagem é
+   girada e deslocada (barato). A imagem é refeita quando o carro anda ~150 m ou a rota muda. */
+const D2={c:null,x:0,y:0,rt:null,Z:0.85,M:180};
+function bake2D(x,y,W,H){const Z=D2.Z,half=Math.ceil(Math.hypot(W/2,H*0.7))+D2.M,n=half*2;
+ let c=D2.c;if(!c){c=D2.c=document.createElement('canvas')}if(c.width!==n){c.width=c.height=n}
+ const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a0b0e';g.fillRect(0,0,n,n);
+ g.setTransform(Z,0,0,Z,half-x*Z,half-y*Z);g.lineCap='round';g.lineJoin='round';const r=half/Z,vb=[x-r,y-r,x+r,y+r];
+ g.fillStyle='#0f1813';for(const p of PARK)g.fill(p);g.strokeStyle='#12263a';g.lineWidth=20;for(const p of RIV)g.stroke(p);
+ for(let k=4;k>=0;k--){const st=RSTY[k];g.strokeStyle=st[0];g.lineWidth=Math.max(st[2]/Z,st[1]);g.beginPath();
+  for(const R of ROADS){if(R.c!==k)continue;const b=R.bb;if(b[2]<vb[0]||b[0]>vb[2]||b[3]<vb[1]||b[1]>vb[3])continue;g.stroke(R.p)}}
+ if(!RT.free){const P=RT.P;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);
+  g.strokeStyle=S.accent+'55';g.lineWidth=30;g.stroke();g.strokeStyle=S.accent;g.lineWidth=11;g.stroke();
+  const E=P[P.length-1];g.fillStyle='#fff';g.beginPath();g.arc(E[0],E[1],12,0,7);g.fill();g.fillStyle=S.accent;g.beginPath();g.arc(E[0],E[1],7,0,7);g.fill()}
+ for(const q of RADARS){if(q[0]<vb[0]||q[0]>vb[2]||q[1]<vb[1]||q[1]>vb[3])continue;g.fillStyle='#0a0b0e';g.beginPath();g.arc(q[0],q[1],9,0,7);g.fill();g.fillStyle='#f5a524';g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill()}
+ for(const q of myPins()){g.fillStyle=q[1]==='saved'?'#3b82f6':'#fff';g.beginPath();g.arc(q[2],q[3],10,0,7);g.fill()}
+ D2.x=x;D2.y=y;D2.rt=RT;D2.half=half;D2.acc=S.accent}
+function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<66)return;D2.t=now; // ~15 qps
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ if(!D2.c||D2.rt!==RT||D2.acc!==S.accent||Math.hypot(me.x-D2.x,me.y-D2.y)>D2.M*0.8/D2.Z)bake2D(me.x,me.y,w,h);
+ const g=cv.getContext('2d'),Z=D2.Z,cx=w/2,cy=h*0.68,rot=S.hd;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a0b0e';g.fillRect(0,0,w,h);
+ g.save();g.translate(cx,cy);g.rotate(-rot);g.drawImage(D2.c,-D2.half-(me.x-D2.x)*Z,-D2.half-(me.y-D2.y)*Z);g.restore();
+ // nomes dos bairros e cidades (sempre de pé)
+ const cs=Math.cos(-rot),sn=Math.sin(-rot);g.textAlign='center';g.textBaseline='middle';
+ for(const p of PLACES){const dx=(p[2]-me.x)*Z,dy=(p[3]-me.y)*Z;if(Math.abs(dx)>w||Math.abs(dy)>w)continue;const sx=cx+dx*cs-dy*sn,sy=cy+dx*sn+dy*cs;if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
+  const big=p[1]==='town'||p[1]==='city';g.font=big?'600 17px Barlow':'500 13px Barlow';g.lineWidth=4;g.strokeStyle='#0a0b0e';g.strokeText(p[0],sx,sy);g.fillStyle=big?'#e6e7ea':'#8a8c95';g.fillText(p[0],sx,sy)}
+ // o carro (seta)
+ g.save();g.translate(cx,cy);g.rotate(me.h-rot);g.fillStyle=S.accent+'38';g.beginPath();g.arc(0,0,30,0,7);g.fill();
+ g.fillStyle='#fff';g.strokeStyle=S.accent;g.lineWidth=4;g.beginPath();g.moveTo(0,-20);g.lineTo(14,15);g.lineTo(0,8);g.lineTo(-14,15);g.closePath();g.fill();g.stroke();g.restore()}
 
 /* ============ 3D ============ */
 const view=$('#view');
@@ -1259,7 +1296,7 @@ const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}};
 sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h)});
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
-const QN={leve:['Leve','Sem 3D: mapa 2D no Dirigir e o carro desenhado no Início. Para centrais com só 512 MB de RAM.'],basico:['Básico','Carro simples em 3D com as ruas reais em volta, cerca de 25 qps. O ideal para 1 GB de RAM.'],alta:['Alta qualidade','Modelo completo do Argo, reflexos e pintura brilhante. Para 2 GB de RAM ou mais.']};
+const QN={leve:['Leve (recomendado)','Sem 3D: mapa 2D no Dirigir e o carro desenhado no Início. Roda até com 512 MB de RAM.'],basico:['Básico 3D','Carro simples em 3D com as ruas reais em volta. Pode travar em centrais de 1 GB.'],alta:['Alta qualidade','Modelo completo do Argo, reflexos e pintura brilhante. Para 2 GB de RAM ou mais.']};
 $('#segQ').innerHTML=Object.entries(QN).map(([k,[n,d]])=>`<button data-q="${k}" class="${k===Q?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('');
 $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
@@ -1277,7 +1314,7 @@ $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenE
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
 addEventListener('visibilitychange',()=>{if(document.hidden)store.set('dist',CAR.dist)});renderRem();
 if(window.ARGO_SAFE){const t=$('#safeTgl');if(t)t.textContent='Voltar ao modo normal (com 3D)'}
-window.argoDebug={S,CAR,R3:()=>({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.argoDebug={S,CAR,R3:()=>MIN?{min:true}:({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
@@ -1291,7 +1328,7 @@ function precompile(){try{const a=road.visible,b=show.visible,bg=scene.backgroun
  road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f}catch(e){}}
 const gearOf=v=>v<2?'N':v<16?'1ª':v<30?'2ª':v<46?'3ª':v<64?'4ª':'5ª';
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
+function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}const dt=Math.min(0.08,(now-last)/1000);last=now;S.tt+=dt;
  const me=at(S.s),k=stepAt(me.i),nxt=RT.steps[k+1],toTurn=(nxt?RT.cum[nxt.i]:RT.total)-S.s,lim=RT.lims[me.i];
  const RL=real(),K=RL?1:SIMK;let target=S.auto?lim+6*Math.sin(S.tt*0.21)-3:S.manual;
  if(S.auto&&nxt&&nxt.turn!=='straight'&&toTurn<140)target=Math.min(target,16+toTurn*0.28);
@@ -1308,7 +1345,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
-  if(MIN){pipT+=dt;if(pipT>0.2){pipT=0;drawMap($('#v2d'),{zoom:S.zoom*1.5,cy:0.66,rot:true})}}
+  if(MIN)drawDrive2D($('#v2d'),fc);
   else{aheadT+=dt;if(aheadT>(BASIC?0.35:LITE?0.25:0.12)&&Math.abs(S.s-(S.sAh||-99))>(BASIC?4:1.5)){aheadT=0;S.sAh=S.s;rebuildAhead()}
   if(Math.hypot(cx-S.r3d[0],cz-S.r3d[1])>450){buildRoads3D(cx,cz);S.r3d=[cx,cz]}
   pipT+=dt;if(S.pip&&pipT>(BASIC?0.2:LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}
@@ -1356,7 +1393,7 @@ const tq=TOWNS.find(t=>t[0]==='Taquara')||TOWNS[0],ig=TOWNS.find(t=>t[0]==='Igre
  if(NB){RT=freeRoute(tq[2],tq[3],0)||makeRoute([tq[2],tq[3]],ig);S.s=RT.s0||0}else{RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig}S.hd=at(S.s).h;startDrive();renderDests();try{precompile()}catch(e){window.argoErr&&argoErr('precompile: '+e.message)}bootDone();requestAnimationFrame(frame);
 }).catch(e=>{bootFail('Não consegui carregar o mapa ('+e.message+').')});
 function bootDone(){const l=$('#load');if(l)l.remove();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
- if(window.ARGO_SAFE||(window.NO3D&&!MIN)){const c=document.createElement('button');c.id='safeBtn';c.textContent=window.ARGO_SAFE?'Modo seguro: 3D desligado · toque para voltar ao normal':'3D indisponível nesta central';stage.appendChild(c);
+ if((window.ARGO_SAFE&&store.get('quality','leve')!=='leve')||(window.NO3D&&!MIN)){const c=document.createElement('button');c.id='safeBtn';c.textContent=window.ARGO_SAFE?'Modo seguro: mapa 2D · toque para voltar ao 3D':'3D indisponível nesta central';stage.appendChild(c);
   c.onclick=()=>{if(window.ARGO_SAFE&&NB&&NB.safeOff)NB.safeOff();else if(window.ARGO_SAFE)location.href=location.pathname}}}
 function bootFail(m){const l=$('#load');if(l)l.textContent=m;window.argoErr&&argoErr(m);try{NB&&NB.bootFailed&&NB.bootFailed(m)}catch(e){}}
 }

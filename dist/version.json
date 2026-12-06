@@ -1,1 +1,1 @@
-{"version": "0.9.4", "apk": "dist/argo-os.apk", "notes": "Abrir sozinha ao ligar: a Argo OS abre quando a central liga ou acorda do modo de espera (Ajustes → Desempenho → Ao ligar o carro), com opção de virar a tela inicial. Spotify continua com prioridade na música."}
+{"version": "0.9.5", "apk": "dist/argo-os.apk", "notes": "Modo Leve (2D) agora é o padrão: Dirigir com mapa 2D que gira com o carro, sem carregar a biblioteca 3D (bem menos memória e processamento). O modo seguro também mostra o mapa. O 3D continua opcional em Ajustes → Desempenho."}
