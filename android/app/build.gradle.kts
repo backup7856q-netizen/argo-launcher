@@ -56,7 +56,10 @@ android {
 }
 
 val copyWeb by tasks.registering(Sync::class) {
-    from(rootProject.file("../web"))
+    from(rootProject.file("../web")) {
+        // o mapa completo do RS (web/mapa, só para testes no simulador) não vai dentro do APK
+        exclude("mapa", "mapa/**", "mapa.off/**")
+    }
     into(layout.buildDirectory.dir("generated/webassets/web"))
 }
 tasks.named("preBuild") { dependsOn(copyWeb) }

@@ -74,6 +74,11 @@ class Bridge(private val act: MainActivity) {
         act.runOnUiThread { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    // ---------- Mapa do RS ----------
+    @JavascriptInterface fun mapaInfo(): String = act.mapPack.info()
+    @JavascriptInterface fun mapaImportar() { act.runOnUiThread { act.pickMapFile() } }
+    @JavascriptInterface fun mapaBaixar(url: String) = act.mapPack.download(url)
+
     // ---------- Atualização pelo GitHub ----------
     @JavascriptInterface fun checkUpdate() = updater.check()
 }

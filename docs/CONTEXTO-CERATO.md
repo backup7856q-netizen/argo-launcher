@@ -9,9 +9,10 @@ continuar o trabalho em qualquer sessão nova sem perder o histórico.
 | | Argo OS (original) | **Cerato OS (este branch)** |
 |---|---|---|
 | Carro | Fiat Argo 2022 1.0 Firefly, manual, branco | **Kia Cerato 2012 SX3, preto** |
-| Placa | RNH0F33 (Mercosul) | *a definir* |
-| Central | Essgoo 9"/10", Android, **1 GB de RAM** (fraca) | **York K1000, Android 15, octa-core** |
-| Região do mapa | Vale do Paranhana (Taquara, Parobé, Igrejinha, Três Coroas) | *a confirmar (por ora a mesma)* |
+| Placa | RNH0F33 (Mercosul) | **PFD3G95** (Mercosul) |
+| Câmbio | manual 5 marchas | **automático** |
+| Central | Essgoo 9"/10", Android, **1 GB de RAM** (fraca) | **York K1000, Android 15, octa-core, 2 GB de RAM** |
+| Região do mapa | Vale do Paranhana (Taquara, Parobé, Igrejinha, Três Coroas) | **Rio Grande do Sul inteiro**, base em Três Coroas |
 | Pacote Android | `io.github.argoos` | `io.github.ceratoos` (instala ao lado, não substitui) |
 | Onde fica o código | `argo-launcher`, branch `main` | `argo-launcher`, branch **`cerato`** |
 
@@ -106,20 +107,41 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Versão reiniciada em 0.1.0 (versionCode 1). `dist/` sem APK até o primeiro build.
 - Documentação: Essgoo → York K1000.
 
-## 6. O que ainda é do Argo (falta fazer)
+## 5b. Feito na segunda rodada (6/12/2026)
 
-1. **Carro 3D**: `web/argo-model*.json` ainda é o Argo. Precisa de um modelo do Cerato 2012
-   (2ª geração, sedã). Caminhos: o dono manda um arquivo (SketchUp/.dae/.glb/.obj), ou se busca um
-   modelo de uso livre, ou se faz um low poly estilizado do sedã. Depois: renomear para
-   `cerato-model*.json`, ajustar a escala, a posição das placas e os nomes de material.
-2. **Placa**: `PLATE='RNH0F33'` em `web/index.html` → placa do Cerato.
-3. **Câmbio e marcha sugerida**: `gearOf()` e o aviso "Hora de subir a marcha" foram feitos para o
-   Argo manual de 5 marchas. Se o Cerato for automático, trocar por indicador de modo (P/R/N/D) ou
-   tirar; se for manual, ajustar as faixas de velocidade para o motor dele.
-4. **Consumo, tanque e autonomia**: valores do Argo 1.0 → tanque e médias do Cerato.
-5. **Lembretes**: óleo/rodízio/licenciamento do Argo → do Cerato.
-6. **Região do mapa**, se o Cerato rodar em outra cidade (`tools/mkregion.py`).
-7. **Tela da York K1000**: confirmar resolução (1280x720? 1024x600? 2000x1200?) e testar o layout.
-8. **Chave de assinatura nova** (`android/keystore/cerato-release.jks`, fora do git) e primeiro APK.
-9. Testar na York K1000: sessão de mídia do Bluetooth, volume pelo botão físico, tela dividida.
-10. Ícone do app (hoje igual ao da Argo).
+- **Placa PFD3G95** no carro 3D.
+- **Câmbio automático**: o quadro "Marcha sugerida" virou **Rumo** (bússola pelo GPS: N, NE, L, SE, S,
+  SO, O, NO e graus). Sem ligação com o carro não dá para saber P/R/N/D.
+- **Mapa do RS inteiro, offline** (OpenStreetMap, extrato de openstreetmap.fr):
+  - `tools/mkstate.py` gera o pacote: tiles de desenho em 3 níveis (estado / 64 km / 8 km),
+    `graph.bin` com 577 mil cruzamentos e 783 mil trechos de rua, 11 mil lugares e 94 mil ruas
+    para a busca. Zip: ~56 MB (`dist/mapa-rs.zip`); descompactado: ~125 MB.
+  - Rota: A* num Web Worker (não trava a tela). Medido no computador: Três Coroas → Porto Alegre
+    92,6 km / 78 min; → Uruguaiana 715 km; cada uma em ~0,6 s.
+  - Tempo de viagem pela velocidade da via (placa `maxspeed` do OSM ou padrão por tipo de via).
+  - O mapa da tela carrega só os tiles visíveis (no máximo ~80 na memória); a estrada 3D é montada
+    com as ruas num raio de ~1 km do carro e refeita a cada 600 m.
+  - Busca de destino com teclado: cidades, vilas, bairros, localidades e ruas ("Rua Tal, Cidade"),
+    mais os destinos recentes.
+  - O APK traz embutido só um mapa pequeno do Vale do Paranhana (`web/mapa-base/`, 2 MB). O pacote
+    do RS é instalado uma vez em Ajustes → Mapa do RS (importar o zip ou baixar), fica em
+    `files/mapa/` e a página lê em `/mapa/` (`MapPack.kt`, `WebViewAssetLoader`).
+  - Simulador: crie `web/mapa/` com o pacote descompactado (fica fora do git).
+- APK v0.1.0 (pacote `io.github.ceratoos`), assinado com chave nova (`android/keystore/`, fora do git).
+- Modo de desempenho padrão: **Básico** (bom para 2 GB). Dá para testar Leve em Ajustes → Desempenho.
+
+## 6. O que ainda falta
+
+1. **Carro 3D**: `web/argo-model*.json` ainda é o Argo (pintado de preto). Escolhido: "Kia Forte
+   2008" (sedã TD = Cerato 2ª geração) no Sketchfab, de teenlin3, licença CC BY (precisa dar o
+   crédito), uid `e8222efaf11c48caa4cf59857b46a97a`. Tem 1,5 milhão de faces e textura única
+   (pintura branca), gerado por IA. Para baixar, o Sketchfab exige uma conta (token de API).
+   Plano: reduzir para ~17 mil triângulos, escurecer a pintura para preto na textura, pôr a placa
+   e a escala, e gerar `cerato-model-basic.json`.
+2. **Consumo, tanque e autonomia**: valores do Argo 1.0 → tanque e médias do Cerato.
+3. **Lembretes**: óleo/rodízio/licenciamento do Argo → do Cerato.
+4. **Tela da York K1000**: confirmar resolução (1280x720? 1024x600? 2000x1200?) e testar o layout.
+5. Testar na York K1000: mapa do RS, rotas longas, sessão de mídia do Bluetooth, volume pelo botão
+   físico, tela dividida.
+6. Ícone do app (hoje igual ao da Argo).
+7. Mover para um repositório só do Cerato (pedido do dono; precisa ser criado no GitHub).

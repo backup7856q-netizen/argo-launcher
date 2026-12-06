@@ -1,1 +1,1 @@
-{"version":"0.0.0","apk":"dist/cerato-os.apk","notes":"Ainda sem APK do Cerato"}
+{"version":"0.1.0","apk":"dist/cerato-os.apk","notes":"Primeira versão do Cerato: mapa do RS inteiro, busca de destino, câmbio automático, placa PFD3G95","mapa":"dist/mapa-rs.zip","mapaVersao":"20261206"}

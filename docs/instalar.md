@@ -32,11 +32,25 @@ Em `android/app/src/main/AndroidManifest.xml`, troque o filtro da activity por
 `MAIN` + `HOME` + `DEFAULT` (sem `LAUNCHER`) e gere de novo. Aí, no botão Início, escolha
 **Cerato OS → Sempre**. Para voltar à tela antiga: Ajustes do Android → Apps padrão → App de início.
 
+## 4. Mapa do Rio Grande do Sul (uma vez só)
+
+O APK já vem com um mapa pequeno do Vale do Paranhana. Para navegar no **estado inteiro**, instale o
+pacote do mapa (cerca de 56 MB, OpenStreetMap):
+
+1. Passe o arquivo **`mapa-rs.zip`** para a central: Bluetooth do celular, pendrive ou download.
+   O arquivo está em `dist/mapa-rs.zip` no repositório.
+2. Na Cerato OS: **Ajustes → Mapa do RS → Importar arquivo mapa-rs.zip** e escolha o arquivo.
+3. Espere chegar a 100% (descompacta cerca de 125 MB na memória da central). A tela recarrega sozinha.
+
+Com o repositório público, também dá para tocar em **Baixar pela internet** (pelo hotspot do celular).
+O mapa não precisa ser reinstalado a cada versão do app, só quando houver mapa novo.
+
 ## O que funciona no APK
 
 - **GPS real:** velocidade, satélites, altitude, posição no mapa offline e recálculo de rota quando
   sai do caminho.
-- **Navegação offline** por Taquara, Parobé, Igrejinha, Três Coroas e as estradas entre elas.
+- **Navegação offline no RS inteiro** (com o mapa instalado): busca por cidade, bairro ou rua
+  ("Rua Tal, Gramado"), rota calculada na central em menos de 1 s, recálculo ao sair do caminho.
 - **Música:** nome, artista, tempo, capa (se a central repassar) e os botões tocar/pausar/próxima.
 - **Notificações** que chegam na central: aviso na tela e volume abaixado por 4 s.
 - **Volume** sincronizado com o botão físico da central.

@@ -10,22 +10,23 @@ adaptada para este carro. Visual escuro com detalhes em vermelho, inspirado no p
 **Baixar o APK (quando houver):** https://github.com/backup7856q-netizen/argo-launcher/raw/cerato/dist/cerato-os.apk · [como instalar](docs/instalar.md)
 
 - `web/index.html`: a interface completa (simulador). É o mesmo código que vai dentro do APK.
-- `web/region.json`: mapa OpenStreetMap de Taquara, Parobé, Igrejinha e Três Coroas, com as rodovias entre elas (ERS-115, ERS-239, ERS-020). Dados © colaboradores do OpenStreetMap (ODbL).
+- **Mapa do RS inteiro, offline**: `dist/mapa-rs.zip` (~56 MB), instalado uma vez em Ajustes → Mapa do RS. O APK traz só um mapa pequeno do Vale do Paranhana (`web/mapa-base/`). Dados © colaboradores do OpenStreetMap (ODbL).
 - `web/argo-model*.json`: **ainda o modelo 3D do Argo**. Precisa ser trocado por um Cerato (veja o contexto).
-- `tools/mkregion.py`: gera o `region.json` a partir de exportações do Overpass.
+- `tools/mkstate.py`: gera o pacote do mapa (tiles, grafo de rotas, busca) a partir do extrato .osm.pbf do RS.
 - `android/`: casca Kotlin com WebView (pacote `io.github.ceratoos`).
 
 ## Telas
 
 1. **Início**: carro 3D girando, tanque e autonomia estimados, km do dia, média, lembretes (óleo, rodízio, licenciamento), música, clima e apps.
-2. **Dirigir**: estrada 3D estilo Tesla com o carro por trás, velocidade, placa de limite, marcha sugerida, próxima manobra, previsão de chegada, música e mapa em PiP.
+2. **Dirigir**: estrada 3D estilo Tesla com o carro por trás, velocidade, placa de limite, rumo (bússola), próxima manobra, previsão de chegada, música e mapa em PiP.
+3. **Para onde?**: busca por cidade, bairro ou rua em todo o RS; rota calculada na central, sem internet.
 
 ## De onde vêm os dados (sem ligação com o carro)
 
 | Dado | Fonte |
 |---|---|
 | Velocidade, rumo, altitude, km rodados | GPS da própria central (`LocationManager`) |
-| Marcha sugerida | calculada pela velocidade do GPS |
+| Rumo (bússola) | GPS da central (câmbio automático: sem marcha sugerida) |
 | Tanque e autonomia | estimados: registra-se o abastecimento e desconta-se pela média de consumo |
 | Óleo, rodízio, licenciamento | lembretes por km/data, preenchidos pelo dono |
 | Música | Spotify no celular, pelo Bluetooth (AVRCP / sessão de mídia) |

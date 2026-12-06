@@ -26,12 +26,14 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
+import java.io.File
 
 class MainActivity : ComponentActivity() {
 
@@ -40,6 +42,16 @@ class MainActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private var pageReady = false
     private var locStarted = false
+
+    /** Pacote de mapa do RS (files/mapa/). */
+    val mapPack by lazy { MapPack(this) }
+    private val pickMap = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) mapPack.importFrom(uri)
+    }
+    fun pickMapFile() {
+        try { pickMap.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "*/*")) }
+        catch (e: Exception) { Bus.emit("mapa", JSONObject().put("msg", "Não consegui abrir o seletor de arquivos.")) }
+    }
 
     private val volReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) = sendVolume()
@@ -86,6 +98,7 @@ class MainActivity : ComponentActivity() {
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/mapa/", WebViewAssetLoader.InternalStoragePathHandler(this, File(filesDir, "mapa").apply { mkdirs() }))
             .build()
         web.settings.apply {
             javaScriptEnabled = true
