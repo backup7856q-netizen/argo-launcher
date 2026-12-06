@@ -1,1 +1,1 @@
-{"version": "0.9.10", "apk": "dist/argo-os.apk", "notes": "Corrige o Início: a imagem do carro aparece sempre (o fade não a deixa mais invisível se a central travar) e a troca do Dirigir para o Início ficou mais leve (sem fade de tela cheia). Recorte do carro sem borda clara. Se uma troca de tela demorar mais de 0,7 s, aparece um aviso com o tempo."}
+{"version": "0.9.11", "apk": "dist/argo-os.apk", "notes": "Imagem do carro embutida no app (não depende mais de arquivo separado) e volta a ser o padrão do Início. Corrige a estrada do Dirigir que aparecia atrás do Início."}
