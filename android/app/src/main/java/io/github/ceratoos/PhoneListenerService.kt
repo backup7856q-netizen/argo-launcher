@@ -9,6 +9,8 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -28,6 +30,7 @@ class PhoneListenerService : NotificationListenerService() {
     private var ctl: MediaController? = null
     private var lastArtKey = ""
     private var lastArt: String? = null
+    private val handler = Handler(Looper.getMainLooper())
     private val recent = HashMap<String, Long>()
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list -> pick(list) }
@@ -86,10 +89,17 @@ class PhoneListenerService : NotificationListenerService() {
         o.put("playing", st?.state == PlaybackState.STATE_PLAYING)
         o.put("app", c.packageName)
         val key = o.optString("title") + "|" + o.optString("artist")
-        if (key != lastArtKey) {
-            lastArtKey = key
+        if (key != lastArtKey) { lastArtKey = key; lastArt = null }
+        if (lastArt == null) {
+            // 1) capa que veio pelo Bluetooth (pode chegar depois do nome da música)
             val bmp = m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-            lastArt = bmp?.let { toDataUri(it) }
+                ?: m?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            // 2) capa buscada na internet pelo nome da música
+                ?: Covers.cached(key)
+            if (bmp != null) lastArt = toDataUri(bmp)
+            else if (!Covers.tried(key)) Covers.fetch(o.optString("title"), o.optString("artist"), o.optString("album")) { got ->
+                if (got != null) handler.post { if (lastArtKey == key) publish() }
+            }
         }
         lastArt?.let { o.put("art", it) }
         Bus.emit("media", o)

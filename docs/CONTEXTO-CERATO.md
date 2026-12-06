@@ -150,6 +150,14 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
   no cartão da rota no Início. Os radares também aparecem no mapa (PiP).
 - Corrigido: a barra de status do topo ficava espremida (conflito de nome de estilo `.bar`).
 
+## 5d. Quarta rodada (v0.3.0)
+
+- **Km pelo GPS** (nada de OBD): o evento nativo `loc` soma distância só com precisão < 35 m, salto entre 4 e 400 m e velocidade > 1,2 m/s (ignora GPS "andando" com o carro parado). O modo simulação não soma no hodômetro.
+- **Hodômetro** salvo em `store 'carm'` (`odo, oilAt, oilEv, oilDt, oilNt, tirAt, tirEv, lic`), gravado a cada 10 s e ao sair da tela.
+- **Km do dia** em `store 'dia' {d:'AAAA-MM-DD', km}` vira à meia-noite; os últimos 7 dias ficam em `store 'hist'`. O card "Hoje" da Home mostra esse valor.
+- **Tela Manutenção e km** (`#carSheet`): abre tocando nos lembretes da Home ou pelo card em Ajustes. Campos: km atual (acerta o hodômetro com o painel), km da última troca de óleo, intervalo (padrão 5.000), data, observação; rodízio (padrão 10.000) e mês do licenciamento. Os botões "Troquei agora" e "Fiz rodízio agora" gravam o km atual. Os lembretes ficam vermelhos quando faltam < 300 km ou quando estão atrasados.
+- **Capas do Spotify**: o `PhoneListenerService` tenta ALBUM_ART, ART e DISPLAY_ICON da sessão de mídia; se nenhum vier, `Covers.kt` busca a capa no iTunes Search (600×600) e, como reserva, no Deezer. Fica em cache de 40 capas na memória. Precisa de internet, ou seja, do hotspot do celular.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

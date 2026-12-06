@@ -1,1 +1,1 @@
-{"version": "0.2.0", "apk": "dist/cerato-os.apk", "notes": "Carro 3D do Cerato 2012 SX3, alertas de radar, barra de progresso da viagem", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.3.0", "apk": "dist/cerato-os.apk", "notes": "Hodômetro e km do dia pelo GPS, tela de manutenção (troca de óleo, rodízio, licenciamento), capas das músicas do Spotify", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
