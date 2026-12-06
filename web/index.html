@@ -40,10 +40,10 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #view{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:1;touch-action:none}
 /* Início: foto do Argo chegando (animação CSS, só transform/opacity: leve até em central fraca) */
 /* Início: imagem do Argo, aparece com um fade (só opacidade: leve até em central fraca) */
-#carPh{display:none;position:absolute;left:375px;top:140px;width:530px;height:312px;z-index:1;pointer-events:none}
+#carPh{display:none;position:absolute;left:375px;top:150px;width:530px;height:295px;z-index:1;pointer-events:none}
 .photo #stage[data-mode=home] #carPh{display:block}.photo #stage[data-mode=home] #view{visibility:hidden}
 #carPh img{width:100%;height:100%;display:block}
-.photo.arrive #carPh{animation:carFade .9s ease-out both}
+#carPh.in{animation:carFade .8s ease-out}
 @keyframes carFade{from{opacity:0}to{opacity:1}}
 /* vista do cruzamento (de cima), só no modo Leve, perto de cada conversão */
 #jx{position:absolute;left:28px;top:252px;width:300px;height:274px;overflow:hidden;padding:0;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -66,9 +66,9 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .vol{display:flex;align-items:center;gap:6px;color:#cfd0d6;font:600 18px "Barlow Semi Condensed"}
 .vol button{width:48px;height:48px;border-radius:12px;display:grid;place-items:center}.vol button:active{background:#ffffff14}
 #volv{width:28px;text-align:center}
-.drv,.hm{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;transition:opacity .2s}
+.drv,.hm{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none}
 .drv>*,.hm>*{pointer-events:auto}
-#stage[data-mode=home] .drv,#stage[data-mode=drive] .hm{opacity:0;visibility:hidden}
+#stage[data-mode=home] .drv,#stage[data-mode=drive] .hm{display:none}
 #spdBox{position:absolute;left:28px;top:56px;display:flex;align-items:flex-end;gap:16px}
 #spd{font:300 104px/0.85 "Barlow Semi Condensed";letter-spacing:-2px;color:#fff;transition:color .2s}
 #spdBox .u{font:500 18px "Barlow Semi Condensed";color:var(--mut);padding-bottom:8px}
@@ -603,7 +603,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 <body>
 <div id="unit"><div id="wrap"><div id="stage" data-mode="home">
  <div id="load">Carregando mapa e 3D…</div>
- <div id="carPh" aria-label="Argo 2022 RNH0F33"><img src="img/argo.webp" alt="" width="640" height="377" decoding="async"></div>
+ <div id="carPh" aria-label="Argo 2022 RNH0F33"><img src="img/argo.webp" alt="" width="640" height="356" onerror="document.documentElement.classList.remove('photo');window.argoErr&&argoErr('imagem do carro não carregou')"></div>
  <div id="view"><canvas id="v2d"></canvas><div id="car2d"><svg viewBox="-2.3 -1.75 4.6 1.9" aria-label="Argo 2022"><g transform="scale(-1,-1)">
   <ellipse cx="0" cy="0.02" rx="2.25" ry="0.1" fill="#000" opacity=".6"/>
   <polygon class="bd" points="-1.98,0.32 1.96,0.32 2.0,0.5 1.95,0.68 1.55,0.81 0.78,0.93 -1.72,0.98 -1.97,0.93 -2.0,0.6"/>
@@ -806,7 +806,7 @@ if(store.get('qv',0)<4){store.set('quality','leve');store.set('qv',4)} // v0.9.5
 const Q=(()=>{if(window.ARGO_SAFE)return'leve';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve'||!!window.ARGO_MIN;
 const V2=()=>store.get('v2d','estrada'),PHOTO=()=>store.get('homeCar','foto')==='foto';if(PHOTO())document.documentElement.classList.add('photo');
 /* toca a chegada do carro (ao abrir e sempre que volta para o Início vindo de outra tela) */
-function carArrive(){const d=document.documentElement;if(!PHOTO())return;d.classList.remove('arrive');void d.offsetWidth;d.classList.add('arrive')}if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
+function carArrive(){const e=document.getElementById('carPh');if(!e||!PHOTO())return;e.classList.remove('in');requestAnimationFrame(()=>e.classList.add('in'))}if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Rosa','#e8457f'],['Laranja','#ff6a1a'],['Âmbar','#f5a524'],['Verde','#1fb85a'],['Turquesa','#12a5a0'],['Ciano','#0ea5d8'],['Azul','#3b6ff5'],['Roxo','#8b5cf6'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Branco pérola','#efece4'],['Prata','#a3a7ad'],['Cinza','#4a4d53'],['Grafite','#2b2d33'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Vinho','#4a0d16'],['Laranja','#c9501c'],['Amarelo','#d9a921'],['Verde','#1f4d3a'],['Azul','#1f4fa0'],['Azul-marinho','#14213d'],['Bronze','#86684a']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -1299,7 +1299,7 @@ function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidde
  const a={destSheet:'dest',carSheet:'car',musSheet:'mus',appsSheet:'apps',setSheet:'settings'}[id]||(S.mode==='home'?'home':'drive');$$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===a))}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
-function setMode(m){if(m==='home'&&S.mode!=='home')carArrive();S.mode=m;if(!MIN)applyTheme();S.dirty=true;stage.dataset.mode=m;sheet(null);
+function setMode(m){if(m!==S.mode){const t0=performance.now(),from=S.mode;requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=performance.now()-t0;if(d>700){const L=store.get('slowLog',[]);L.unshift([new Date().toLocaleTimeString('pt-BR'),from+'→'+m,Math.round(d)]);store.set('slowLog',L.slice(0,10));toast('A troca de tela levou '+(d/1000).toFixed(1).replace('.',',')+' s')}}))}if(m==='home'&&S.mode!=='home')carArrive();S.mode=m;if(!MIN)applyTheme();S.dirty=true;stage.dataset.mode=m;sheet(null);
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
