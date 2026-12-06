@@ -1,1 +1,1 @@
-{"version": "0.3.0", "apk": "dist/cerato-os.apk", "notes": "Hodômetro e km do dia pelo GPS, tela de manutenção (troca de óleo, rodízio, licenciamento), capas das músicas do Spotify", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.3.1", "apk": "dist/cerato-os.apk", "notes": "Spotify pela sessão de mídia e pela notificação do Android: capa, música, controles e avanço na barra, sem depender do Bluetooth", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

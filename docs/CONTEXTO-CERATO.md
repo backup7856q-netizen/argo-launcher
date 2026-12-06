@@ -158,6 +158,13 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Tela Manutenção e km** (`#carSheet`): abre tocando nos lembretes da Home ou pelo card em Ajustes. Campos: km atual (acerta o hodômetro com o painel), km da última troca de óleo, intervalo (padrão 5.000), data, observação; rodízio (padrão 10.000) e mês do licenciamento. Os botões "Troquei agora" e "Fiz rodízio agora" gravam o km atual. Os lembretes ficam vermelhos quando faltam < 300 km ou quando estão atrasados.
 - **Capas do Spotify**: o `PhoneListenerService` tenta ALBUM_ART, ART e DISPLAY_ICON da sessão de mídia; se nenhum vier, `Covers.kt` busca a capa no iTunes Search (600×600) e, como reserva, no Deezer. Fica em cache de 40 capas na memória. Precisa de internet, ou seja, do hotspot do celular.
 
+## 5e. v0.3.1: Spotify pela notificação de mídia
+
+- O `PhoneListenerService` (precisa de Acesso a notificações) pega a sessão de mídia de duas formas: pela lista de sessões ativas e pelo token `Notification.EXTRA_MEDIA_SESSION` da notificação MediaStyle do Spotify. Funciona com o Spotify instalado na central, sem Bluetooth.
+- A escolha da sessão dá prioridade a quem está tocando e depois ao Spotify (`com.spotify.music`).
+- Ordem da capa: bitmap da sessão, depois `ALBUM_ART_URI`/`ART_URI` (content:// ou https, via `Covers.fromUri`), depois o ícone grande da notificação (quando bate título e artista) e, por último, iTunes/Deezer.
+- Controles: play/pausa/próxima/anterior pelo `transportControls`. Tocar na barra de progresso avança a música (`CeratoNative.mediaSeek(seg)`, só quando o app aceita ACTION_SEEK_TO). O cartão mostra o nome do app que está tocando. O botão Música abre o Spotify da central.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

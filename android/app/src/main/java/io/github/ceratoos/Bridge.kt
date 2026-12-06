@@ -29,6 +29,10 @@ class Bridge(private val act: MainActivity) {
     }
 
     // ---------- Música (Spotify do celular pelo Bluetooth) ----------
+    @JavascriptInterface fun mediaSeek(sec: Double) {
+        act.runOnUiThread { PhoneListenerService.seek(sec) }
+    }
+
     @JavascriptInterface fun mediaCmd(cmd: String) {
         act.runOnUiThread { PhoneListenerService.command(act, cmd) }
     }

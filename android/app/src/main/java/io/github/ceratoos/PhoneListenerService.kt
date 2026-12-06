@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
@@ -21,7 +22,10 @@ import java.io.ByteArrayOutputStream
 
 /**
  * Com o "Acesso a notificações" liberado, este serviço:
- *  - lê a música que toca (Spotify do celular via Bluetooth/AVRCP aparece como sessão de mídia);
+ *  - lê a música que toca pela sessão de mídia do Android (a mesma que alimenta a notificação de
+ *    mídia e a tela de bloqueio): Spotify instalado na central, Spotify Connect ou o celular via Bluetooth;
+ *  - pega a sessão também pela própria notificação do Spotify (EXTRA_MEDIA_SESSION), para centrais
+ *    em que a lista de sessões ativas vem vazia;
  *  - repassa as notificações que chegam na central para a tela.
  */
 class PhoneListenerService : NotificationListenerService() {
@@ -32,6 +36,8 @@ class PhoneListenerService : NotificationListenerService() {
     private var lastArt: String? = null
     private val handler = Handler(Looper.getMainLooper())
     private val recent = HashMap<String, Long>()
+    /** Capa (ícone grande) da última notificação de mídia de cada app. */
+    private val notifArt = HashMap<String, Bitmap>()
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list -> pick(list) }
 
@@ -54,6 +60,7 @@ class PhoneListenerService : NotificationListenerService() {
             pick(msm?.getActiveSessions(component()))
         } catch (_: SecurityException) {
         }
+        try { activeNotifications?.forEach { fromMediaNotif(it) } } catch (_: Exception) {}
     }
 
     override fun onListenerDisconnected() {
@@ -63,9 +70,22 @@ class PhoneListenerService : NotificationListenerService() {
         if (instance === this) instance = null
     }
 
+    private fun score(c: MediaController): Int {
+        var s = 0
+        if (c.playbackState?.state == PlaybackState.STATE_PLAYING) s += 10
+        if (c.packageName == SPOTIFY) s += 3
+        if (c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()) s -= 2
+        return s
+    }
+
     private fun pick(list: List<MediaController>?) {
-        val best = list?.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: list?.firstOrNull()
-        if (best?.sessionToken == ctl?.sessionToken) return
+        val all = (list ?: emptyList()) + listOfNotNull(ctl)
+        val best = all.maxByOrNull { score(it) }
+        if (best == null || best.sessionToken == ctl?.sessionToken) return
+        setCtl(best)
+    }
+
+    private fun setCtl(best: MediaController) {
         ctl?.unregisterCallback(cb)
         ctl = best
         best?.registerCallback(cb)
@@ -88,18 +108,25 @@ class PhoneListenerService : NotificationListenerService() {
         o.put("pos", pos / 1000.0)
         o.put("playing", st?.state == PlaybackState.STATE_PLAYING)
         o.put("app", c.packageName)
+        o.put("seek", (st?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO != 0L)
         val key = o.optString("title") + "|" + o.optString("artist")
         if (key != lastArtKey) { lastArtKey = key; lastArt = null }
         if (lastArt == null) {
-            // 1) capa que veio pelo Bluetooth (pode chegar depois do nome da música)
+            val again = { got: Bitmap? -> if (got != null) handler.post { if (lastArtKey == key) publish() } ; Unit }
+            // 1) capa que o app coloca na sessão de mídia (Spotify manda aqui, a mesma da notificação)
             val bmp = m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: m?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-            // 2) capa buscada na internet pelo nome da música
+            // 2) capa em alta pela URI da sessão (content:// do Spotify)
+            val uri = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI)
+                .mapNotNull { m?.getString(it) }.firstOrNull { it.isNotBlank() }
+            val got = bmp ?: uri?.let { Covers.cached("u:$it") }
+                // 3) ícone grande da notificação de mídia
+                ?: notifArt[c.packageName]?.takeIf { notifArtKey[c.packageName] == key }
+                // 4) busca na internet pelo nome da música
                 ?: Covers.cached(key)
-            if (bmp != null) lastArt = toDataUri(bmp)
-            else if (!Covers.tried(key)) Covers.fetch(o.optString("title"), o.optString("artist"), o.optString("album")) { got ->
-                if (got != null) handler.post { if (lastArtKey == key) publish() }
-            }
+            if (got != null) lastArt = toDataUri(got)
+            else if (uri != null && !Covers.tried("u:$uri")) Covers.fromUri(this, uri, "u:$uri", again)
+            else if (!Covers.tried(key)) Covers.fetch(o.optString("title"), o.optString("artist"), o.optString("album"), again)
         }
         lastArt?.let { o.put("art", it) }
         Bus.emit("media", o)
@@ -113,8 +140,34 @@ class PhoneListenerService : NotificationListenerService() {
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 
+    private val notifArtKey = HashMap<String, String>()
+
+    /** Notificação de mídia (MediaStyle): traz o token da sessão e a capa no ícone grande. */
+    private fun fromMediaNotif(sbn: StatusBarNotification): Boolean {
+        val ex = sbn.notification.extras
+        @Suppress("DEPRECATION")
+        val tok = (if (android.os.Build.VERSION.SDK_INT >= 33) ex.getParcelable(Notification.EXTRA_MEDIA_SESSION, MediaSession.Token::class.java)
+                   else ex.getParcelable(Notification.EXTRA_MEDIA_SESSION)) ?: return false
+        try {
+            val icon = sbn.notification.getLargeIcon()?.loadDrawable(this)
+            val bmp = (icon as? android.graphics.drawable.BitmapDrawable)?.bitmap
+            if (bmp != null) {
+                notifArt[sbn.packageName] = bmp
+                notifArtKey[sbn.packageName] = (ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: "") + "|" +
+                    (ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: "")
+            }
+            val mc = MediaController(this, tok)
+            if (mc.sessionToken != ctl?.sessionToken) {
+                if (ctl == null || score(mc) > score(ctl!!)) setCtl(mc)
+            } else if (lastArt == null) publish()
+        } catch (_: Exception) {}
+        return true
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName == packageName || sbn.isOngoing) return
+        if (sbn.packageName == packageName) return
+        if (fromMediaNotif(sbn)) return
+        if (sbn.isOngoing) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         if (n.category == Notification.CATEGORY_TRANSPORT || n.category == Notification.CATEGORY_PROGRESS) return
@@ -134,6 +187,9 @@ class PhoneListenerService : NotificationListenerService() {
 
     companion object {
         @Volatile var instance: PhoneListenerService? = null
+        const val SPOTIFY = "com.spotify.music"
+
+        fun seek(sec: Double) { instance?.ctl?.transportControls?.seekTo((sec * 1000).toLong()) }
 
         /** play/pausa/próxima/anterior. Sem sessão ativa, manda tecla de mídia (o Bluetooth repassa ao celular). */
         fun command(ctx: Context, cmd: String) {
@@ -144,6 +200,8 @@ class PhoneListenerService : NotificationListenerService() {
                     "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
                     "next" -> t.skipToNext()
                     "prev" -> t.skipToPrevious()
+                    "play" -> t.play()
+                    "pause" -> t.pause()
                 }
                 return
             }

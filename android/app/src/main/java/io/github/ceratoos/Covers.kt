@@ -32,6 +32,22 @@ object Covers {
         }.start()
     }
 
+    /** Capa pela URI que o próprio app (Spotify) coloca na sessão de mídia: content://, android.resource:// ou https://. */
+    fun fromUri(ctx: android.content.Context, uri: String, key: String, done: (Bitmap?) -> Unit) {
+        synchronized(cache) { if (cache.containsKey(key) || !pending.add(key)) return }
+        Thread {
+            val bmp = try {
+                val u = android.net.Uri.parse(uri)
+                when (u.scheme) {
+                    "http", "https" -> image(uri)
+                    else -> ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it) }
+                }
+            } catch (_: Exception) { null }
+            synchronized(cache) { pending.remove(key); cache[key] = bmp }
+            done(bmp)
+        }.start()
+    }
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     private fun get(url: String): ByteArray? {
