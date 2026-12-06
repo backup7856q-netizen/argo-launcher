@@ -118,6 +118,45 @@ class Bridge(private val act: MainActivity) {
         act.runOnUiThread { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    // ---------- Maximizar a central ----------
+    @JavascriptInterface fun sysInfo(): String {
+        val am = act.getSystemService(android.app.ActivityManager::class.java)
+        val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
+        val st = android.os.StatFs(android.os.Environment.getDataDirectory().path)
+        return JSONObject().put("ramFree", mi.availMem / 1048576).put("ramTotal", mi.totalMem / 1048576).put("low", mi.lowMemory)
+            .put("storFree", st.availableBytes / 1048576).put("storTotal", st.totalBytes / 1048576).toString()
+    }
+
+    /** Apps que nunca fecha: Bluetooth/telefone (música e ligações do celular), teclado, sistema, rádio, GPS. */
+    private val keep = listOf("bluetooth", "phone", "dialer", "telecom", "inputmethod", "keyboard", "systemui",
+        "launcher", "settings", "mcu", "radio", "gps", "carservice", "android.car", "music", "player")
+
+    /** Fecha os apps parados em segundo plano (os que estão tocando ou em uso não são afetados). */
+    @JavascriptInterface fun boost() {
+        Thread {
+            val am = act.getSystemService(android.app.ActivityManager::class.java)
+            val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
+            val before = mi.availMem
+            val pkgs = act.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .map { it.activityInfo.packageName }.distinct()
+                .filter { p -> p != act.packageName && keep.none { p.lowercase().contains(it) } }
+            var n = 0
+            for (p in pkgs) try { am.killBackgroundProcesses(p); n++ } catch (_: Exception) {}
+            try { Thread.sleep(900) } catch (_: Exception) {}
+            am.getMemoryInfo(mi)
+            Bus.emit("boost", JSONObject().put("freed", maxOf(0L, (mi.availMem - before) / 1048576)).put("apps", n))
+        }.start()
+    }
+
+    @JavascriptInterface fun openDevOptions() = open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+    @JavascriptInterface fun openAppList() = open(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
+    private fun open(action: String) {
+        act.runOnUiThread {
+            try { act.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (_: Exception) { try { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+        }
+    }
+
     // ---------- Atualização pelo GitHub ----------
     @JavascriptInterface fun checkUpdate() = updater.check()
 }

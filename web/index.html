@@ -114,7 +114,13 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #arrive{width:600px;left:44%}#arrive .dest{min-height:64px}#arrive .dest i,#arrive .dest span{display:none}#arrive .dest b{white-space:nowrap}#stage.arrived #pip,#stage.arrived #pipOpen{visibility:hidden}
 .dests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dest{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:78px}
-.dest:active{background:#ffffff14}.dest b{display:block;font-size:18px}.dest span{color:var(--mut);font-size:14px}
+.dest:active{background:#ffffff14}
+.srch{display:flex;align-items:center;gap:10px;height:60px;padding:0 8px 0 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;color:var(--mut)}
+.srch:focus-within{border-color:var(--ac)}
+.srch input{flex:1;height:100%;background:none;border:0;outline:none;color:var(--ink);font:500 19px Barlow;user-select:text;-webkit-user-select:text}
+.srch input::placeholder{color:var(--mut)}.srch input::-webkit-search-cancel-button{display:none}
+.srch button{width:46px;height:46px;border-radius:10px;display:grid;place-items:center}
+.sec{color:var(--mut);font-size:14px;font-weight:600;margin:6px 0 10px}#recent .dests{margin-bottom:16px}.dest b{display:block;font-size:18px}.dest span{color:var(--mut);font-size:14px}
 .dest i{width:46px;height:46px;border-radius:12px;background:#ffffff0d;color:var(--ac);display:grid;place-items:center;flex:none}
 .dest em{margin-left:auto;font:600 21px/1.1 "Barlow Semi Condensed";font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dest em small{display:block;font:500 14px Barlow;color:var(--mut)}
@@ -169,6 +175,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{padding:10px 16px;border-radius:12px;background:#ffffff0d;min-height:44px}.seg button.on{background:var(--ac);color:#fff}
 .upd{display:flex;align-items:center;gap:14px}.btn{padding:10px 18px;border-radius:12px;background:var(--ac);font-weight:600;min-height:44px;color:#fff}
+#ramBar{height:8px;border-radius:8px;background:#ffffff14;margin-top:4px;overflow:hidden}#ramBar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}#ramBar.hi i{background:var(--warn)}
 #updBar{height:6px;border-radius:6px;background:#ffffff14;margin-top:12px;overflow:hidden}#updBar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
 #toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;z-index:9;padding:12px 20px;border-radius:14px;background:#1b1c22;border:1px solid #ffffff14;transition:.25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -251,14 +258,21 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="sheet" id="destSheet" hidden><h2>Para onde?</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <p style="color:var(--mut);margin:-8px 0 16px">Rota calculada na própria central sobre as ruas do OpenStreetMap, sem internet.</p><div class="dests" data-dests></div></div>
+  <p style="color:var(--mut);margin:-8px 0 16px">Rota calculada na própria central sobre as ruas do OpenStreetMap, sem internet.</p>
+  <div class="srch"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Buscar rua, bairro ou cidade" autocomplete="off" spellcheck="false" enterkeyhint="search">
+   <button data-act="qClear" aria-label="Limpar busca"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="qRes" class="dests" hidden></div><div id="qHome"><div id="recent"></div><div class="dests" data-dests></div></div></div>
  <div class="sheet" id="appsSheet" hidden><h2>Aplicativos</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="appsAll" id="appsAll"></div></div>
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="set">
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
-   <div class="card"><h3>Desempenho</h3><p>Básico: 3D a 30 qps e resolução reduzida, para centrais com 1–2 GB. Leve: mais fluido. Alta: tudo no máximo.</p><div class="seg" id="segQ"></div></div>
+   <div class="card"><h3>Desempenho</h3><p>Básico: carro simples, para centrais com 1–2 GB. Leve: carro detalhado com resolução reduzida. Alta qualidade: modelo completo do Argo, reflexos e pintura brilhante, tudo no máximo.</p><div class="seg" id="segQ"></div></div>
+   <div class="card" style="grid-column:1/-1"><h3>Maximizar a central</h3><p id="sysTxt">Memória livre: —</p><div id="ramBar"><i></i></div>
+    <div class="ctrls" style="margin-top:12px"><button class="btn" data-act="boost">Liberar memória agora</button><label><input type="checkbox" id="autoBoost"> Otimizar sempre que abrir a Argo OS</label>
+     <button class="pbtn" data-act="devOpts">Animações do Android</button><button class="pbtn" data-act="appList">Desativar apps parados</button></div>
+    <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -284,7 +298,8 @@ const fit=()=>{const W=wrap.clientWidth,H=wrap.clientHeight;SC=Math.min(W/1280,H
 const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('argoos.'+k,JSON.stringify(v))}catch(e){}}};
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
-const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.ArgoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
+if(store.get('qv',0)<2){store.set('quality','basico');store.set('qv',2)} // tudo no modo mais leve
+const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q==='basico';
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -297,7 +312,8 @@ $('#appsAll').innerHTML=APPS.map(appHTML).join('');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ============ MAPA (OpenStreetMap) + ROTEAMENTO ============ */
-let M=null;const ROADS=[],RIV=[],PARK=[];let PLACES=[],TOWNS=[];
+let M=null;const ROADS=[],RIV=[],PARK=[];let PLACES=[],TOWNS=[],STREETS=[];
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NX=[],NY=[],ADJ=[];const KEY=new Map();
 let RT=null;
 const LIMC=[80,60,60,40,30];
@@ -313,6 +329,14 @@ function buildMap(d){M=d;
  for(const[n,f]of d.rivers){const p=new Path2D();for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],f[i+1]):p.moveTo(f[i],f[i+1]);RIV.push(p)}
  for(const f of d.parks){const p=new Path2D();for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],f[i+1]):p.moveTo(f[i],f[i+1]);p.closePath();PARK.push(p)}
  PLACES=d.places;TOWNS=d.places.filter(p=>p[1]==='town'||p[1]==='city');
+ // índice de ruas para a busca: um ponto por rua e cidade (o trecho mais longo)
+ const sub=PLACES.filter(p=>p[1]==='suburb'),by=new Map();
+ for(const[c,n,ow,f]of d.roads){const nm=d.names[n];if(!n||!nm||nm==='Rua lateral')continue;
+  const k=(f.length>>1)&~1,x=f[k],y=f[k+1];let L=0;for(let i=2;i<f.length;i+=2)L+=Math.abs(f[i]-f[i-2])+Math.abs(f[i+1]-f[i-1]);
+  let tn='',bd=1e18;for(const t of TOWNS){const q=(t[2]-x)**2+(t[3]-y)**2;if(q<bd){bd=q;tn=t[0]}}
+  const key=nm+'|'+tn,o=by.get(key);if(!o||L>o.L)by.set(key,{nm,tn,x,y,L})}
+ STREETS=[...by.values()].map(o=>{let sb='',bd=1200**2;for(const p of sub){const q=(p[2]-o.x)**2+(p[3]-o.y)**2;if(q<bd){bd=q;sb=p[0]}}
+  const lab=(sb&&sb!==o.tn?sb+', ':'')+o.tn;return{nm:o.nm,x:o.x,y:o.y,sub:lab,k:norm(o.nm+' '+lab),kn:norm(o.nm)}})
 }
 function nearest(x,y){let b=-1,bd=1e18;for(let i=0;i<NX.length;i++){if(!ADJ[i].length)continue;const d=(NX[i]-x)**2+(NY[i]-y)**2;if(d<bd){bd=d;b=i}}return b}
 const FAC=[1.9,1.7,1.5,1.25,1];
@@ -393,6 +417,11 @@ const rim=new THREE.DirectionalLight(0xc8d2ff,0.5);rim.position.set(-6,3,-6);sce
 
 const bodyMat=PM({color:0xf3f3f1,metalness:0.05,roughness:0.28,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:1.1});
 const tireMat=SM({color:0x101011,roughness:0.85});
+// Materiais do modelo detalhado (modos Leve e Alta)
+const glassMat=PM({color:0x0b0f15,metalness:0.6,roughness:0.03,clearcoat:1,envMapIntensity:1.8});
+const gloss=PM({color:0x050506,roughness:0.15,metalness:0.2,clearcoat:1});
+const rimDark=SM({color:0x2a2c31,metalness:0.8,roughness:0.35});
+const blackMat=SM({color:0x0a0a0b,roughness:0.6,metalness:0.1});
 const rimMat=SM({color:0x9aa0a8,metalness:0.95,roughness:0.22});
 const headMat=PM({color:0xdfe6ee,emissive:0xeaf2ff,emissiveIntensity:0.9,roughness:0.1,clearcoat:1});
 const tailMat=PM({color:0x6a0000,emissive:0xff1010,emissiveIntensity:1.2,roughness:0.15,clearcoat:1});
@@ -438,6 +467,27 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 {const pm=SM({map:plateTex(PLATE)});const f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);f.position.set(0,0.46,-2.075);f.rotation.y=Math.PI;car.add(f);
  const r=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);r.position.set(0,0.55,2.085);car.add(r)}
+// Modelo real do Argo (exportado do SketchUp) nos modos Leve e Alta qualidade.
+// O hatch simples aparece até o modelo carregar; no Básico nada disso é baixado.
+if(!BASIC){
+ const redGlass=PM({color:0x7a0000,emissive:0x5a0000,roughness:0.08,clearcoat:1,transparent:true,opacity:0.92});
+ const ambGlass=PM({color:0xb35a00,emissive:0x3a1a00,roughness:0.08,clearcoat:1,transparent:true,opacity:0.9});
+ const clearGlass=PM({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
+ const MATMAP={Carro_Pintura:bodyMat,Carro_Vidros:glassMat,Carro_Vidros_Vermelhos:redGlass,Carro_Vidro_Laranja:ambGlass,Carro_Vidro_Ré:clearGlass,
+  Carro_Emissive:headMat,Carro_Cromado:rimMat,Carro_Pneu:tireMat,Carro_Roda:rimDark,Carro_Plastico:blackMat,Carro_Espelhos:gloss};
+ const js=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+ js('lib/GLTFLoader.js').then(()=>js('lib/DRACOLoader.js')).then(()=>{
+  const gl=new THREE.GLTFLoader(),dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl);
+  return fetch(LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+   gl.parse(u.buffer,'',g=>{
+    const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
+     const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material)o.material.envMapIntensity=0.8;
+     if(o.material&&/asdf|Bandeira|barras/.test(o.material.name))o.visible=false});
+    const pm=SM({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
+    const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pf.position.set(0,0.464,-2.066);pf.rotation.y=Math.PI;m.add(pf);
+    const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pr.position.set(0,0.465,2.031);pr.rotation.x=-0.314;m.add(pr);
+    for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);
+    for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);S.dirty=true;setTimeout(precompile,50)},()=>{})})}).catch(()=>{})}
 const show=new THREE.Group();scene.add(show);show.scale.set(1,1,1);
 {const f=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshBasicMaterial({color:0x020203}));f.rotation.x=-Math.PI/2;show.add(f)}
 const ringMat=new THREE.MeshBasicMaterial({color:S.accent});
@@ -535,9 +585,29 @@ function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWN
   const me=d<600;return`<button class="dest${me?' here':''}" data-dest="${i}"><i><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i>`+
    `<div><b>${esc(t[0])}</b><span>${me?'Você está aqui':'Centro da cidade'}</span></div><em>${me?'':'~'+fmtD(d)+'<small>~'+etaMin(d)+' min</small>'}</em></button>`}).join('');
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
-function goTo(i){const t=TOWNS[i],here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:t[2],y:t[3]};const r=makeRoute([here.x,here.y],t);
- if(!r||r.total<50){toast('Você já está em '+t[0]);return}
- RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');toast('Rota para '+t[0]+': '+fmtD(r.total))}
+const hereXY=()=>real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
+let RES=[];
+const PIN='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',ROADI='<path d="M6 21L10 3M18 21L14 3M12 5v2M12 10v3M12 16v3"/>';
+function placeBtn(p,i,here){const d=Math.hypot(p[2]-here.x,p[3]-here.y)*1.25;
+ return`<button class="dest" data-place="${i}"><i><svg class="sv" viewBox="0 0 24 24">${p[1]==='street'?ROADI:PIN}</svg></i><div><b>${esc(p[0])}</b><span>${esc(p[4]||'')}</span></div><em>~${fmtD(d)}<small>~${etaMin(d)} min</small></em></button>`}
+function renderRecent(){const L=store.get('recent',[]),here=hereXY();RES=L;
+ $('#recent').innerHTML=L.length?'<p class="sec">Recentes</p><div class="dests">'+L.map((p,i)=>placeBtn(p,i,here)).join('')+'</div><p class="sec">Cidades</p>':''}
+function search(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean),el=$('#qRes'),home=$('#qHome');
+ if(!t.length){el.hidden=true;home.hidden=false;renderRecent();return}
+ const ok=k=>t.every(w=>k.includes(w)),hits=[];
+ for(const p of PLACES){const kn=norm(p[0]),tp=p[1]==='town'?'Cidade':'Bairro';if(ok(kn+' '+norm(tp)))hits.push([p[0],p[1],p[2],p[3],tp,kn.startsWith(t[0])?0:1])}
+ for(const s of STREETS)if(ok(s.k))hits.push([s.nm,'street',s.x,s.y,s.sub,s.kn.startsWith(t[0])||s.kn.includes(' '+t[0])?2:3]);
+ hits.sort((a,b)=>a[5]-b[5]||a[0].length-b[0].length);RES=hits.slice(0,12);const here=hereXY();
+ el.innerHTML=RES.length?RES.map((p,i)=>placeBtn(p,i,here)).join(''):'<p class="note" style="grid-column:1/-1">Nada encontrado no mapa offline. Tente só o nome da rua ou do bairro.</p>';
+ el.hidden=false;home.hidden=true}
+function goPlace(p){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=makeRoute([here.x,here.y],t);
+ if(!r||r.total<50){toast('Você já está em '+p[0]);return}
+ if(p[1]!=='town'){const L=store.get('recent',[]).filter(x=>x[0]!==p[0]||x[4]!==p[4]);L.unshift([p[0],p[1],p[2],p[3],p[4]||'']);store.set('recent',L.slice(0,4))}
+ $('#q').value='';$('#q').blur();search('');
+ RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');toast('Rota para '+p[0]+': '+fmtD(r.total))}
+function goTo(i){goPlace(TOWNS[i])}
+$('#q').addEventListener('input',e=>search(e.target.value));
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()&&RES.length)goPlace(RES[0])});
 // ---- Ponte com o APK (window.ArgoNative). No navegador fica tudo simulado. ----
 const NB=window.ArgoNative||null;S.native=!!NB;S.volMax=30;
 const G={fix:false,t:0,x:0,y:0,spd:0,last:null};
@@ -556,6 +626,7 @@ window.argoNativeEvent=(type,d)=>{try{
  else if(type==='mediaAccess'){S.mediaOk=!!d.ok;renderTrack();renderSources()}
  else if(type==='notif'){notify([d.app||'Celular',NCOL[d.pkg]||'#2c2e36',(d.app||'?')[0].toUpperCase(),d.title||d.app,d.text||''])}
  else if(type==='vol'){S.volMax=d.max||S.volMax;if(!NB&&duck&&d.v!==S.vol){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}S.vol=d.v;$('#volv').textContent=S.vol}
+ else if(type==='boost'){renderSys();toast(d.freed>0?'Central otimizada: '+d.freed+' MB liberados':'Central otimizada: memória já estava livre')}
  else if(type==='update'){$('#updS').textContent=d.msg||'';if(d.progress!=null)$('#updBar i').style.width=d.progress+'%'}
 }catch(e){}};
 function idxAt(s){const c=RT.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;c[m]<=s?lo=m:hi=m}return lo}
@@ -567,6 +638,10 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
  if(best<45){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*4)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
 window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
+function renderSys(){let d=null;if(NB&&NB.sysInfo)try{d=JSON.parse(NB.sysInfo())}catch(e){}
+ if(!d){$('#sysTxt').textContent='No APK mostra a memória da central e fecha os apps parados em segundo plano.';return}
+ const pct=Math.round((1-d.ramFree/d.ramTotal)*100);$('#ramBar i').style.width=pct+'%';$('#ramBar').classList.toggle('hi',pct>80);
+ $('#sysTxt').textContent='Memória livre: '+d.ramFree+' MB de '+d.ramTotal+' MB · armazenamento livre: '+(d.storFree/1024).toFixed(1).replace('.',',')+' GB'+(d.low?' · memória baixa':'')}
 function volStep(d){if(duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}if(NB){try{NB.volumeStep(d)}catch(e){}}else setVol(S.vol+d,true)}
 function renderSources(){const el=$('#srcList');if(!el)return;
  if(!NB){el.innerHTML='<span class="note">No APK aparece aqui de onde vem a música (Bluetooth, rádio…). Toque numa fonte para fixar.</span>';return}
@@ -585,14 +660,17 @@ function notify(n){n=n||NTF[ntfK++%NTF.length];$('#ntfI').textContent=n[2];$('#n
 $('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
- dest:()=>{renderDests();sheet($('#destSheet').hidden?'destSheet':null)},
+ dest:()=>{renderDests();search($('#q').value);sheet($('#destSheet').hidden?'destSheet':null)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
  music:()=>{setMode('home');toast('Spotify toca no celular e sai pelo Bluetooth da central')},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();renderSys();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
  pipBig:()=>{S.big=!S.big;pip.classList.toggle('big',S.big);resetPip()},pipClose:()=>{S.pip=false;stage.classList.add('nopip')},pipOpen:()=>{S.pip=true;stage.classList.remove('nopip')},
  zin:()=>S.zoom=Math.min(2,S.zoom*1.3),zout:()=>S.zoom=Math.max(0.03,S.zoom/1.3),
+ boost:()=>{if(NB&&NB.boost){NB.boost();toast('Liberando memória…')}else toast('No APK: fecha os apps parados em segundo plano')},
+ devOpts:()=>{if(NB&&NB.openDevOptions)NB.openDevOptions();else toast('No APK: abre as opções do desenvolvedor')},
+ appList:()=>{if(NB&&NB.openAppList)NB.openAppList();else toast('No APK: abre a lista de apps do Android')},
  vup:()=>volStep(1),vdown:()=>volStep(-1),srcRefresh:()=>renderSources(),ntfTest:()=>notify(),
  fuel:()=>{S.fuel=1;store.set('fuel',1);toast('Abastecimento registrado: tanque cheio')},
  upd:()=>{if(NB){$('#updS').textContent='Consultando o GitHub…';NB.checkUpdate();return}const bar=$('#updBar i'),st=$('#updS');st.textContent='Consultando releases no GitHub…';bar.style.width='0';let p=0;
@@ -603,6 +681,7 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&
  const sr=e.target.closest('[data-src]');if(sr){if(NB){NB.setMediaSource(sr.dataset.src);setTimeout(renderSources,300)}return}
  const mt=e.target.closest('.medc .pt,.medc .pa,#mini .pt,#mini .pa');if(mt&&NB&&S.mediaOk===false){NB.openNotifAccess();return}
  const pk=e.target.closest('[data-pkg]');if(pk&&NB){pk.dataset.pkg==='__settings'?NB.openSettings():NB.launchApp(pk.dataset.pkg);return}
+ const pl=e.target.closest('[data-place]');if(pl){goPlace(RES[+pl.dataset.place]);return}
  const d=e.target.closest('[data-dest]');if(d){goTo(+d.dataset.dest);return}
  const a=e.target.closest('[data-app]');if(a){const n=a.dataset.app;
   if(NB&&PKG[n]){NB.launchApp(PKG[n]);return}
@@ -619,6 +698,8 @@ $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipAp
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix)reroute()};
 if(NB){S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
+$('#autoBoost').checked=store.get('autoBoost',true);$('#autoBoost').onchange=e=>store.set('autoBoost',e.target.checked);
+if(NB&&NB.boost&&store.get('autoBoost',true))setTimeout(()=>{try{NB.boost()}catch(e){}},4000);
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};
 $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():u.requestFullscreen()).catch(()=>toast('Tela cheia indisponível aqui'))}catch(e){toast('Tela cheia indisponível aqui')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
@@ -655,7 +736,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   pipT+=dt;if(S.pip&&pipT>(BASIC?0.2:LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
  }else{if(!drag&&!BASIC)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing&&!S.native){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
- acc+=dt;if(acc>0.1){acc=0;
+ acc+=dt;if(acc>(BASIC?0.2:0.1)){acc=0;
   const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
   const g=gearOf(S.speed);$('#gearv').textContent=g;
   const up=(g==='2ª'&&S.speed>26)||(g==='3ª'&&S.speed>42)||(g==='4ª'&&S.speed>60);$('#gear').classList.toggle('up',up);$('#gearT').textContent=up?'Hora de subir a marcha':'Marcha sugerida';

@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
         web.setBackgroundColor(0xFF000000.toInt())
         web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
         web.settings.offscreenPreRaster = false
+        // A página da Argo OS tem prioridade na memória (o Android mata outras coisas antes)
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
