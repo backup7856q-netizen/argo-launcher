@@ -17,7 +17,7 @@
 @font-face{font-family:"Barlow Semi Condensed";font-weight:300;font-display:swap;src:url(fonts/barlow-sc-300.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-sc-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-sc-600.woff2) format("woff2")}
-:root{color-scheme:dark;--bg:#060607;--ink:#f1f1f3;--mut:#9a9ca6;--ac:#e3262f;--card:#101115;--line:#ffffff10}
+:root{color-scheme:dark;--bg:#060607;--ink:#f1f1f3;--mut:#9a9ca6;--ac:#e3262f;--card:#101115;--line:#ffffff10;--ok:#3ccf6e;--warn:#f5a524}
 ::selection{background:var(--ac);color:#fff}
 #spd,#clock,#etaT,#navD,#volv,.st b,.small .big,.tm,#hmTurnD,#hmEta{font-variant-numeric:tabular-nums}
 *{box-sizing:border-box;min-width:0}
@@ -85,7 +85,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #ntf small{display:block;font-size:12px;color:var(--mut)}
 .vol.duck #volv{color:var(--ac)}
 #eta{position:absolute;right:24px;top:58px;padding:12px 18px;text-align:right;min-width:170px}
-#etaT{font:600 28px/1 "Barlow Semi Condensed";display:block}#eta span{color:#cfd0d6;font-size:15px;display:block}#eta small{color:var(--mut);font-size:14px}
+#etaT{font:600 28px/1 "Barlow Semi Condensed";display:block}
+#etaBar{height:4px;border-radius:4px;background:#ffffff14;margin-top:10px;overflow:hidden}#etaBar i{display:block;height:100%;width:0;background:var(--ac)}#eta span{color:#cfd0d6;font-size:15px;display:block}#eta small{color:var(--mut);font-size:14px}
 .player{display:flex;align-items:center;gap:14px}
 .art{border-radius:12px;flex:none;position:relative;overflow:hidden}
 .pt{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -109,11 +110,15 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #stage.nopip #pip{display:none}#stage.nopip #pipOpen{display:flex}
 #arrive{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:24px 28px;width:560px;text-align:center;display:none}
 #arrive h3{margin:0 0 4px;font:600 30px "Barlow Semi Condensed"}#arrive p{margin:0 0 16px;color:var(--mut)}
-#stage.arrived #arrive{display:block}
+#stage.arrived #arrive{display:block;z-index:7}
+#arrive{width:600px;left:44%}#arrive .dest{min-height:64px}#arrive .dest i,#arrive .dest span{display:none}#arrive .dest b{white-space:nowrap}#stage.arrived #pip,#stage.arrived #pipOpen{visibility:hidden}
 .dests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.dest{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#ffffff0a;text-align:left;min-height:64px}
+.dest{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:78px}
 .dest:active{background:#ffffff14}.dest b{display:block;font-size:18px}.dest span{color:var(--mut);font-size:14px}
-.dest i{width:40px;height:40px;border-radius:12px;background:var(--ac);display:grid;place-items:center;flex:none;font-style:normal;font-weight:700}
+.dest i{width:46px;height:46px;border-radius:12px;background:#ffffff0d;color:var(--ac);display:grid;place-items:center;flex:none}
+.dest em{margin-left:auto;font:600 21px/1.1 "Barlow Semi Condensed";font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dest em small{display:block;font:500 14px Barlow;color:var(--mut)}
+.dest.here{background:transparent}.dest.here i{color:var(--ok)}.dest.here b{color:var(--mut)}
 #carHead{position:absolute;left:30px;top:62px}
 #carHead h2{margin:0;font:600 40px/1 "Barlow Semi Condensed"}
 #carHead span{color:var(--mut);font-size:16px}
@@ -127,7 +132,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .st span{font-size:13px;color:var(--mut)}
 .st .m{height:3px;border-radius:3px;background:#ffffff14;margin-top:8px}.st .m i{display:block;height:100%;border-radius:3px;background:var(--ac)}
 #rem{position:absolute;left:24px;top:400px;width:300px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
-#rem div{padding:8px 12px;border-radius:12px;background:#ffffff06;display:flex;justify-content:space-between;gap:10px}#rem b{color:#e8e8ec;font-weight:600}
+#rem div{padding:8px 12px;border-radius:12px;background:#ffffff06;display:flex;justify-content:space-between;gap:10px}#rem b{color:#e8e8ec;font-weight:600}#rem b.warn{color:var(--warn)}
 .grid{position:absolute;right:24px;top:56px;width:320px;height:576px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #goNav{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:12px;width:540px;text-align:left}
@@ -152,11 +157,12 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .apps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:center;padding:0 2px}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#cfd0d6;padding:6px 0;border-radius:14px}
 .app:active{background:#ffffff0d}
+.app img{width:56px;height:56px;object-fit:contain}
 .app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:600 22px "Barlow Semi Condensed";font-style:normal;color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
 .sheet{position:absolute;left:0;right:0;top:44px;bottom:72px;z-index:8;background:#08080a;padding:26px 40px;overflow:auto}
 .sheet h2{margin:0 0 18px;font:600 30px "Barlow Semi Condensed"}
 .sheet .x{position:absolute;right:24px;top:20px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#ffffff0d}
-.appsAll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 10px}
+.appsAll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 10px}.appsAll .app{font-size:14px;min-height:96px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .set .card{padding:18px 20px}.set h3{margin:0 0 4px;font-size:18px}.set p{margin:0 0 12px;color:var(--mut);font-size:14px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px #ffffff26}
@@ -195,7 +201,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div></div>
-  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small></div>
+  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small><div id="etaBar"><i></i></div></div>
   <div id="mini" class="glass player"><div class="art" data-art></div>
    <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
    <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
@@ -336,7 +342,7 @@ function at(s){const R=RT;let lo=0,hi=R.cum.length-1;while(hi-lo>1){const m=(lo+
  const a=R.P[lo],b=R.P[Math.min(lo+1,R.P.length-1)],L=(R.cum[lo+1]-R.cum[lo])||1,t=Math.min(1,(s-R.cum[lo])/L);
  return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,i:Math.min(lo,R.seg.length-1),h:Math.atan2(b[0]-a[0],-(b[1]-a[1]))}}
 function stepAt(i){let k=0;while(k<RT.steps.length-1&&RT.steps[k+1].i<=i)k++;return k}
-const RSTY=[['#5b4a50',26,3.2],['#4a4c56',22,2.8],['#3a3c46',18,2.4],['#2c2e36',14,1.8],['#1f2128',10,1.2]];
+const RSTY=[['#5a5e69',26,3.2],['#4a4d58',22,2.8],['#3a3d47',18,2.4],['#2c2f37',14,1.8],['#202329',10,1.2]];
 function drawMap(cv,o){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const dpr=Math.min(devicePixelRatio,2);
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
@@ -458,7 +464,7 @@ function buildRoads3D(){const cell=350,set=new Set();
  roadMesh=swapMesh(roadMesh,geoOf(pos,{color:[col,3]}),new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}))}
 // faixa da rota à frente (como o caminho azul da Tesla), tracejado central e linhas de borda
 const pathTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
- g.addColorStop(0,'rgba(255,255,255,.42)');g.addColorStop(0.55,'rgba(255,255,255,.26)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
+ g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(0.55,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
 const pathMat=new THREE.MeshBasicMaterial({color:S.accent,map:pathTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
 const lineMat=new THREE.MeshBasicMaterial({color:0x8a8c94,side:THREE.DoubleSide}),dashMat=new THREE.MeshBasicMaterial({color:0x6a6c74,side:THREE.DoubleSide});
 let glowMesh=null,lineMesh=null,dashMesh=null;
@@ -525,8 +531,9 @@ function renderTrack(){if(S.native&&(!S.media||S.media.none)){
  $$('[data-pp]').forEach(p=>p.setAttribute('d',S.playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z'))}
 const etaMin=len=>Math.max(1,Math.round(len/1000/45*60));
 function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
- const html=TOWNS.map((t,i)=>{const d=Math.hypot(t[2]-here.x,t[3]-here.y)*1.25;const sub=d<600?'você está aqui':'centro · ~'+fmtD(d)+' · ~'+etaMin(d)+' min';
-  return`<button class="dest" data-dest="${i}"><i>${esc(t[0][0])}</i><div><b>${esc(t[0])}</b><span>${sub}</span></div></button>`}).join('');
+ const html=TOWNS.map((t,i)=>{const d=Math.hypot(t[2]-here.x,t[3]-here.y)*1.25;
+  const me=d<600;return`<button class="dest${me?' here':''}" data-dest="${i}"><i><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i>`+
+   `<div><b>${esc(t[0])}</b><span>${me?'Você está aqui':'Centro da cidade'}</span></div><em>${me?'':'~'+fmtD(d)+'<small>~'+etaMin(d)+' min</small>'}</em></button>`}).join('');
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
 function goTo(i){const t=TOWNS[i],here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:t[2],y:t[3]};const r=makeRoute([here.x,here.y],t);
  if(!r||r.total<50){toast('Você já está em '+t[0]);return}
@@ -580,7 +587,7 @@ const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
  dest:()=>{renderDests();sheet($('#destSheet').hidden?'destSheet':null)},
  music:()=>{setMode('home');toast('Spotify toca no celular e sai pelo Bluetooth da central')},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}"><i style="background:#2c2e36">${esc((l||'?')[0])}</i>${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
@@ -660,7 +667,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#navN').textContent='Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h';
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];
+  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];$('#etaBar i').style.width=Math.min(100,S.s/RT.total*100)+'%';
   $('#hmTurnP').setAttribute('d',ICON[td]);$('#hmTurnD').textContent=S.arrived?'Destino':'Em '+fmtD(toTurn);$('#hmTurn').textContent=S.arrived?'Você chegou em '+RT.dest[0]:nxt?TURNTXT[td]+nxt.nm:'Chegada: '+RT.dest[0];
   $('#hmEta').textContent=RT.dest[0]+' · chega '+hm(dd)+' · '+(S.arrived?'0 min':mins+' min · '+fmtD(rem));
   if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
@@ -668,7 +675,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#avgS').innerHTML=(drivingT>5?Math.round(S.trip/(drivingT/3600)):0)+'<small>km/h</small>';
   $('#ttime').textContent=Math.round(drivingT/60)+' min';$('#vmax').textContent=Math.round(S.vmax);
   const fp=Math.round(S.fuel*100);$('#fuel').innerHTML=fp+'<small>%</small>';$('#fuelM').style.width=fp+'%';$('#aut').innerHTML=Math.round(S.fuel*48*12.4)+'<small>km</small>';
-  $('#oil').textContent='em '+Math.max(0,Math.round(1840-S.trip)).toLocaleString('pt-BR')+' km';
+  {const ok=Math.max(0,Math.round(1840-S.trip));$('#oil').textContent=ok?'em '+ok.toLocaleString('pt-BR')+' km':'agora';$('#oil').classList.toggle('warn',ok<500)}
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }

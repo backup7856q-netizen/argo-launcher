@@ -87,11 +87,24 @@ class Bridge(private val act: MainActivity) {
         val arr = JSONArray()
         pm.queryIntentActivities(i, 0)
             .filter { it.activityInfo.packageName != act.packageName }
-            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
-            .distinctBy { it.second }
-            .sortedBy { it.first.lowercase() }
-            .forEach { arr.put(JSONObject().put("label", it.first).put("pkg", it.second)) }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+            .forEach {
+                val o = JSONObject().put("label", it.loadLabel(pm).toString()).put("pkg", it.activityInfo.packageName)
+                try { o.put("icon", iconData(it.loadIcon(pm))) } catch (_: Exception) {}
+                arr.put(o)
+            }
         return arr.toString()
+    }
+
+    /** Ícone do app como imagem pequena (PNG em base64) para a grade de apps. */
+    private fun iconData(d: android.graphics.drawable.Drawable): String {
+        val n = 96
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, n, n); d.draw(android.graphics.Canvas(bmp))
+        val out = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out); bmp.recycle()
+        return "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
     }
 
     @JavascriptInterface fun launchApp(pkg: String): Boolean {
