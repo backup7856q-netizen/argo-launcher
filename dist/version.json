@@ -1,1 +1,1 @@
-{"version": "0.9.11", "apk": "dist/argo-os.apk", "notes": "Imagem do carro embutida no app (não depende mais de arquivo separado) e volta a ser o padrão do Início. Corrige a estrada do Dirigir que aparecia atrás do Início."}
+{"version": "0.9.12", "apk": "dist/argo-os.apk", "notes": "Prédios no Dirigir (regra do GPS do Cerato): no centro das cidades, caixas na beira das ruas, nunca em cima delas, sempre iguais no mesmo lugar. Na Estrada em perspectiva e no Mapa de cima, no tema claro e escuro. Liga/desliga em Ajustes → Aparência → Prédios no Dirigir."}
