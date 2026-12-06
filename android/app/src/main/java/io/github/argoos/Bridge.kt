@@ -148,7 +148,13 @@ class Bridge(private val act: MainActivity) {
     /** CarPlay/CarLink conectado agora: pacote ou "". */
     @JavascriptInterface fun linkState(): String = PhoneListenerService.linkState() ?: ""
 
-    @JavascriptInterface fun phoneNav(): String = PhoneListenerService.lastNav ?: ""
+    @JavascriptInterface fun phoneNav(): String = NavWidget.lastNav ?: PhoneListenerService.lastNav ?: ""
+
+    /** Widget de navegação do CarLink: "none", "off", "wait" ou "on". */
+    @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
+    @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""
+    @JavascriptInterface fun navWidgetConnect() { act.runOnUiThread { NavWidget.connect(act) } }
+    @JavascriptInterface fun navWidgetOff() { act.runOnUiThread { NavWidget.stop(act) } }
 
     /** Tudo que os apps de CarLink publicam na central (sessões de mídia e notificações), para ajustar a leitura. */
     @JavascriptInterface fun linkInfo(): String {
@@ -159,7 +165,8 @@ class Bridge(private val act: MainActivity) {
         o.put("notifs", CarLink.recorded())
         o.put("broadcasts", CarLink.broadcasts())
         o.put("linkOn", PhoneListenerService.linkState() ?: "")
-        PhoneListenerService.lastNav?.let { o.put("nav", JSONObject(it)) }
+        (NavWidget.lastNav ?: PhoneListenerService.lastNav)?.let { o.put("nav", JSONObject(it)) }
+        o.put("widget", JSONObject().put("state", NavWidget.state(act)).put("error", NavWidget.error ?: "").put("read", NavWidget.raw ?: JSONObject()))
         return o.toString()
     }
 

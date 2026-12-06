@@ -17,6 +17,11 @@
 
     <!-- Para listar os apps instalados na gaveta de Aplicativos (Android 11+). -->
     <queries>
+        <!-- CarLink/DiPlay: o widget de navegação do CarPlay (Apple Maps) -->
+        <package android:name="com.carlink.app" />
+        <package android:name="com.carlink.app.x86" />
+        <package android:name="com.carlink.app.hudtest" />
+        <package android:name="com.shihab.diplay" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

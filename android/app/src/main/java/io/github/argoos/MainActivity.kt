@@ -121,6 +121,7 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         Bus.sink = { type, data -> push(type, data) }
+        try { NavWidget.start(this) } catch (_: Exception) {}
 
         // a última abertura não chegou ao fim: abre no modo seguro desta vez
         val failedBoots = prefs.getInt("failedBoots", 0)
@@ -395,6 +396,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Bus.sink = null
+        NavWidget.destroy()
         stopLocation()
         webOrNull?.destroy()
         super.onDestroy()
@@ -424,6 +426,12 @@ class MainActivity : ComponentActivity() {
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 7
             )
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(req, res, data)
+        if (req == NavWidget.REQ_BIND) NavWidget.onResult(this, res == RESULT_OK)
     }
 
     @Deprecated("Deprecated in Java")

@@ -1,1 +1,1 @@
-{"version": "0.9.14", "apk": "dist/argo-os.apk", "notes": "Modo leve aliviado ao máximo: mapa de cima sem girar a imagem a cada quadro, desenho em resolução menor e ajuste automático que desliga os extras se a central não aguentar."}
+{"version": "0.9.15", "apk": "dist/argo-os.apk", "notes": "Rota do Apple Maps pelo CarLink: a Argo OS lê a seta, a distância e a rua do widget de navegação do CarLink (Ajustes → Som e celular)."}
