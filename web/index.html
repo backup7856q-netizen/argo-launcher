@@ -38,8 +38,24 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #clock{font-weight:600;color:#fff;font-size:19px}
 .gps{display:flex;align-items:center;gap:6px}.gps i{width:7px;height:7px;border-radius:50%;background:#3ccf6e}
 #view{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:1;touch-action:none}
+/* Início: foto do Argo chegando (animação CSS, só transform/opacity: leve até em central fraca) */
+#carPh{display:none;position:absolute;left:370px;top:96px;width:540px;height:400px;z-index:1;pointer-events:none}
+.photo #stage[data-mode=home] #carPh{display:block}.photo #stage[data-mode=home] #view{visibility:hidden}
+#carPh .car{position:absolute;left:0;top:0;width:540px;height:395px;transform-origin:50% 100%}
+#carPh img{width:100%;height:100%;display:block}
+#carPh .flr{position:absolute;left:20px;right:20px;bottom:-6px;height:70px;border-radius:50%;background:radial-gradient(closest-side,#000e,#0000);box-shadow:0 0 0 2px var(--ac),0 0 0 9px #26282e;opacity:.85;transform:scale(1.15,1)}
+#carPh .hl{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fffbeaee,#dfeaff55 45%,#0000);opacity:0;mix-blend-mode:screen}
+#carPh .hl.l{left:-14px;top:186px;width:90px;height:56px}#carPh .hl.r{left:240px;top:170px;width:150px;height:70px}
+#carPh .pl{position:absolute;left:84px;top:252px;width:76px;height:27px;background:#f4f4f2;border-radius:3px;border:1px solid #222;font:600 14px/1 "Barlow Semi Condensed",Arial;color:#111;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;overflow:hidden;letter-spacing:.5px}
+#carPh .pl s{position:absolute;left:0;right:0;top:0;height:6px;background:#1f3f8f;color:#fff;font:700 4px/6px Arial;text-decoration:none;text-align:center}
+.photo.arrive #carPh .car{animation:carIn 2.6s cubic-bezier(.12,.62,.25,1) both}
+.photo.arrive #carPh .flr{animation:flrIn 2.6s cubic-bezier(.12,.62,.25,1) both}
+.photo.arrive #carPh .hl{animation:hlOn 3.2s ease-out both}
+@keyframes carIn{0%{transform:translate(150px,-150px) scale(.16);opacity:0}12%{opacity:1}82%{transform:translate(0,4px) scale(1.005,.985)}90%{transform:translate(0,-2px) scale(1,1.006)}100%{transform:none;opacity:1}}
+@keyframes flrIn{0%{opacity:0;transform:scale(.3,.3) translateY(-260px)}70%{opacity:.85}100%{opacity:.85;transform:scale(1.15,1)}}
+@keyframes hlOn{0%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
 #v2d,#car2d{display:none;position:absolute;left:0;top:0;width:100%;height:100%}
-.min #stage[data-mode=drive] #v2d{display:block}.min #stage[data-mode=home] #car2d{display:grid;place-items:center}
+.min #stage[data-mode=drive] #v2d{display:block}.min:not(.photo) #stage[data-mode=home] #car2d{display:grid;place-items:center}
 .min.v2map #pip,.min.v2map #pipOpen{display:none!important}
 #car2d svg{width:640px;max-width:60%;overflow:visible}#car2d .bd{fill:var(--carc,#d9dbde)}
 #view canvas{display:block;width:100%!important;height:100%!important}
@@ -375,6 +391,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 <body>
 <div id="unit"><div id="wrap"><div id="stage" data-mode="home">
  <div id="load">Carregando mapa e 3D…</div>
+ <div id="carPh" aria-label="Argo 2022 RNH0F33"><div class="flr"></div><div class="car"><img src="img/argo.webp" alt="" width="560" height="410" decoding="async">
+  <i class="hl l"></i><i class="hl r"></i><b class="pl"><s>BRASIL</s>RNH0F33</b></div></div>
  <div id="view"><canvas id="v2d"></canvas><div id="car2d"><svg viewBox="-2.3 -1.75 4.6 1.9" aria-label="Argo 2022"><g transform="scale(-1,-1)">
   <ellipse cx="0" cy="0.02" rx="2.25" ry="0.1" fill="#000" opacity=".6"/>
   <polygon class="bd" points="-1.98,0.32 1.96,0.32 2.0,0.5 1.95,0.68 1.55,0.81 0.78,0.93 -1.72,0.98 -1.97,0.93 -2.0,0.6"/>
@@ -507,6 +525,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
      <button class="pbtn" data-act="devOpts">Animações do Android</button><button class="pbtn" data-act="appList">Desativar apps parados</button></div>
     <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div></div>
    <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div><p class="swn" id="swAcN"></p></div>
+    <div class="card"><h3>Carro no Início</h3><p>Foto do seu Argo chegando e parando, ou o carro desenhado/3D (que muda de cor).</p><div class="seg" id="segHC"></div></div>
     <div class="card"><h3>Cor do Argo</h3><p>O carro muda na hora: no 3D, no desenho do Início e na visão Estrada.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
    <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
@@ -571,7 +590,9 @@ const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==nu
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
 if(store.get('qv',0)<4){store.set('quality','leve');store.set('qv',4)} // v0.9.5: o 2D (Leve) é o padrão; o 3D fica opcional
 const Q=(()=>{if(window.ARGO_SAFE)return'leve';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve'||!!window.ARGO_MIN;
-const V2=()=>store.get('v2d','estrada');if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
+const V2=()=>store.get('v2d','estrada'),PHOTO=()=>store.get('homeCar','foto')==='foto';if(PHOTO())document.documentElement.classList.add('photo');
+/* toca a chegada do carro (ao abrir e sempre que volta para o Início vindo de outra tela) */
+function carArrive(){const d=document.documentElement;if(!PHOTO())return;d.classList.remove('arrive');void d.offsetWidth;d.classList.add('arrive')}if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Rosa','#e8457f'],['Laranja','#ff6a1a'],['Âmbar','#f5a524'],['Verde','#1fb85a'],['Turquesa','#12a5a0'],['Ciano','#0ea5d8'],['Azul','#3b6ff5'],['Roxo','#8b5cf6'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Branco pérola','#efece4'],['Prata','#a3a7ad'],['Cinza','#4a4d53'],['Grafite','#2b2d33'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Vinho','#4a0d16'],['Laranja','#c9501c'],['Amarelo','#d9a921'],['Verde','#1f4d3a'],['Azul','#1f4fa0'],['Azul-marinho','#14213d'],['Bronze','#86684a']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -972,7 +993,7 @@ function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidde
  const a={destSheet:'dest',carSheet:'car',musSheet:'mus',appsSheet:'apps',setSheet:'settings'}[id]||(S.mode==='home'?'home':'drive');$$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===a))}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
-function setMode(m){S.mode=m;S.dirty=true;stage.dataset.mode=m;sheet(null);
+function setMode(m){if(m==='home'&&S.mode!=='home')carArrive();S.mode=m;S.dirty=true;stage.dataset.mode=m;sheet(null);
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1346,6 +1367,8 @@ sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
 const QN={leve:['Leve (recomendado)','Sem 3D: mapa 2D no Dirigir e o carro desenhado no Início. Roda até com 512 MB de RAM.'],basico:['Básico 3D','Carro simples em 3D com as ruas reais em volta. Pode travar em centrais de 1 GB.'],alta:['Alta qualidade','Modelo completo do Argo, reflexos e pintura brilhante. Para 2 GB de RAM ou mais.']};
 $('#segQ').innerHTML=Object.entries(QN).map(([k,[n,d]])=>`<button data-q="${k}" class="${k===Q?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('');
 $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
+$('#segHC').innerHTML=[['foto','Foto do meu Argo'],['3d','Desenho / 3D']].map(([k,n])=>`<button data-v="${k}" class="${k===store.get('homeCar','foto')?'on':''}">${n}</button>`).join('');
+$('#segHC').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('homeCar',b.dataset.v);$$('#segHC button').forEach(x=>x.classList.toggle('on',x===b));document.documentElement.classList.toggle('photo',PHOTO());S.dirty=true;carArrive()};
 $('#segV2').innerHTML=[['estrada','Estrada'],['mapa','Mapa']].map(([k,n])=>`<button data-v="${k}" class="${k===V2()?'on':''}">${n}</button>`).join('');
 $('#segV2').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('v2d',b.dataset.v);$$('#segV2 button').forEach(x=>x.classList.toggle('on',x===b));document.documentElement.classList.toggle('v2map',V2()==='mapa');D2.t=0};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
@@ -1430,7 +1453,7 @@ function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}con
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
  rf++;let skip=LITE&&(S.sheetOpen||(BASIC?(S.mode==='drive'&&now-(S.lr||0)<38):(S.mode==='home'&&rf%2)));
- if(BASIC&&S.mode==='home'&&!S.sheetOpen){skip=!(S.dirty||S.yaw!==S.lastYaw||rf<6);S.lastYaw=S.yaw}
+ if(S.mode==='home'&&PHOTO())skip=true;else if(BASIC&&S.mode==='home'&&!S.sheetOpen){skip=!(S.dirty||S.yaw!==S.lastYaw||rf<6);S.lastYaw=S.yaw}
  if(!skip){R.render(scene,cam);S.dirty=false;S.lr=now}
  requestAnimationFrame(frame)}
 
@@ -1441,7 +1464,7 @@ Promise.all([fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);re
 const tq=TOWNS.find(t=>t[0]==='Taquara')||TOWNS[0],ig=TOWNS.find(t=>t[0]==='Igrejinha')||TOWNS[1];
  if(NB){RT=freeRoute(tq[2],tq[3],0)||makeRoute([tq[2],tq[3]],ig);S.s=RT.s0||0}else{RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig}S.hd=at(S.s).h;startDrive();renderDests();try{precompile()}catch(e){window.argoErr&&argoErr('precompile: '+e.message)}bootDone();requestAnimationFrame(frame);
 }).catch(e=>{bootFail('Não consegui carregar o mapa ('+e.message+').')});
-function bootDone(){const l=$('#load');if(l)l.remove();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
+function bootDone(){const l=$('#load');if(l)l.remove();carArrive();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
  if((window.ARGO_SAFE&&store.get('quality','leve')!=='leve')||(window.NO3D&&!MIN)){const c=document.createElement('button');c.id='safeBtn';c.textContent=window.ARGO_SAFE?'Modo seguro: mapa 2D · toque para voltar ao 3D':'3D indisponível nesta central';stage.appendChild(c);
   c.onclick=()=>{if(window.ARGO_SAFE&&NB&&NB.safeOff)NB.safeOff();else if(window.ARGO_SAFE)location.href=location.pathname}}}
 function bootFail(m){const l=$('#load');if(l)l.textContent=m;window.argoErr&&argoErr(m);try{NB&&NB.bootFailed&&NB.bootFailed(m)}catch(e){}}
