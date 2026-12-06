@@ -1,1 +1,1 @@
-{"version": "0.9.13", "apk": "dist/argo-os.apk", "notes": "A vista do cruzamento abre no lugar do mapa: por 8 s ao chegar a 300 m da conversão e de novo nos últimos 120 m. Toque nela para voltar ao mapa."}
+{"version": "0.9.14", "apk": "dist/argo-os.apk", "notes": "Modo leve aliviado ao máximo: mapa de cima sem girar a imagem a cada quadro, desenho em resolução menor e ajuste automático que desliga os extras se a central não aguentar."}

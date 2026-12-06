@@ -924,7 +924,7 @@ function at(s){const R=RT;let lo=0,hi=R.cum.length-1;while(hi-lo>1){const m=(lo+
 function stepAt(i){let k=0;while(k<RT.steps.length-1&&RT.steps[k+1].i<=i)k++;return k}
 const RSTY=[['#5a5e69',26,3.2],['#4a4d58',22,2.8],['#3a3d47',18,2.4],['#2c2f37',14,1.8],['#202329',10,1.2]];
 function drawMap(cv,o){
- const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const dpr=MIN?1:Math.min(devicePixelRatio,2);
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const dpr=MIN?RK():Math.min(devicePixelRatio,2);
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=MP.bg;c.fillRect(0,0,w,h);
  const me=S.gp&&gpsFree()?{x:S.gp.x,y:S.gp.y,i:at(S.s).i}:at(S.s);let z=o.zoom,cx=w/2,cy=h*o.cy,mx=me.x,my=me.y,rot=o.rot?S.hd:0;
@@ -959,42 +959,56 @@ function drawMap(cv,o){
 /* ============ DIRIGIR EM 2D (modo Leve) ============
    As ruas são desenhadas uma vez numa imagem grande em volta do carro; a cada quadro só essa imagem é
    girada e deslocada (barato). A imagem é refeita quando o carro anda ~150 m ou a rota muda. */
-const D2={c:null,x:0,y:0,rt:null,Z:0.85,M:180};
-function bake2D(x,y,W,H){const Z=D2.Z,half=Math.ceil(Math.hypot(W/2,H*0.7))+D2.M,n=half*2;
- let c=D2.c;if(!c){c=D2.c=document.createElement('canvas')}if(c.width!==n){c.width=c.height=n}
- const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=MP.bg;g.fillRect(0,0,n,n);
- g.setTransform(Z,0,0,Z,half-x*Z,half-y*Z);g.lineCap='round';g.lineJoin='round';const r=half/Z,vb=[x-r,y-r,x+r,y+r];
+const D2={c:null,x:0,y:0,rt:null,Z:0.85,M:150};
+/* Mapa de cima: a imagem é desenhada JÁ GIRADA na direção do carro (ruas, rota, prédios, nomes).
+   A cada quadro ela só é deslocada (cópia simples, barata). Refaz quando o carro gira ~7° ou anda até a borda. */
+function bake2D(x,y,W,H,rot,k){const Z=D2.Z,M=D2.M,cw=Math.round((W+2*M)*k),ch=Math.round((H+2*M)*k),cx=M+W/2,cy=M+H*0.68;
+ let c=D2.c;if(!c){c=D2.c=document.createElement('canvas')}if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}
+ const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle=MP.bg;g.fillRect(0,0,cw,ch);
+ g.setTransform(k,0,0,k,0,0);g.translate(cx,cy);g.rotate(-rot);g.scale(Z,Z);g.translate(-x,-y);g.lineCap='round';g.lineJoin='round';
+ const r=Math.hypot(W+2*M,H+2*M)/Z/1.5,vb=[x-r,y-r,x+r,y+r];
  g.fillStyle=MP.park;for(const p of PARK)g.fill(p);g.strokeStyle=MP.riv;g.lineWidth=20;for(const p of RIV)g.stroke(p);
- for(let k=4;k>=0;k--){const st=RSTY[k];g.strokeStyle=MP.road[k];g.lineWidth=Math.max(st[2]/Z,st[1]);g.beginPath();
-  for(const R of ROADS){if(R.c!==k)continue;const b=R.bb;if(b[2]<vb[0]||b[0]>vb[2]||b[3]<vb[1]||b[1]>vb[3])continue;g.stroke(R.p)}}
+ for(let q=4;q>=0;q--){const st=RSTY[q];g.strokeStyle=MP.road[q];g.lineWidth=Math.max(st[2]/Z,st[1]);g.beginPath();
+  for(const R of ROADS){if(R.c!==q)continue;const b=R.bb;if(b[2]<vb[0]||b[0]>vb[2]||b[3]<vb[1]||b[1]>vb[3])continue;g.stroke(R.p)}}
+ if(BLDON()){needBld(x,y);g.fillStyle=MP.bldTop;g.beginPath();for(const b of BLD.L){const c2=b.c;g.moveTo(c2[0],c2[1]);g.lineTo(c2[2],c2[3]);g.lineTo(c2[4],c2[5]);g.lineTo(c2[6],c2[7]);g.closePath()}g.fill()}
  if(!RT.free){const P=RT.P;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);
   g.strokeStyle=S.accent+'55';g.lineWidth=30;g.stroke();g.strokeStyle=S.accent;g.lineWidth=11;g.stroke();
   const E=P[P.length-1];g.fillStyle='#fff';g.beginPath();g.arc(E[0],E[1],12,0,7);g.fill();g.fillStyle=S.accent;g.beginPath();g.arc(E[0],E[1],7,0,7);g.fill()}
  for(const q of RADARS){if(q[0]<vb[0]||q[0]>vb[2]||q[1]<vb[1]||q[1]>vb[3])continue;g.fillStyle=MP.pinO;g.beginPath();g.arc(q[0],q[1],9,0,7);g.fill();g.fillStyle='#f5a524';g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill()}
- if(BLDON()){needBld(x,y);g.fillStyle=MP.bldTop;for(const b of BLD.L){const c=b.c;g.beginPath();g.moveTo(c[0],c[1]);g.lineTo(c[2],c[3]);g.lineTo(c[4],c[5]);g.lineTo(c[6],c[7]);g.closePath();g.fill()}}
  for(const q of myPins()){g.fillStyle=q[1]==='saved'?'#3b82f6':'#fff';g.beginPath();g.arc(q[2],q[3],10,0,7);g.fill()}
- D2.x=x;D2.y=y;D2.rt=RT;D2.half=half;D2.acc=S.accent}
-function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<66)return;D2.t=now; // ~15 qps
- if(BLDON()&&BLD.rt===RT&&Math.hypot(me.x-BLD.x,me.y-BLD.y)>200)D2.c=null; // prédios novos: refaz a imagem
- const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- if(!D2.c||D2.rt!==RT||D2.acc!==S.accent||Math.hypot(me.x-D2.x,me.y-D2.y)>D2.M*0.8/D2.Z)bake2D(me.x,me.y,w,h);
- const g=cv.getContext('2d'),Z=D2.Z,cx=w/2,cy=h*0.68,rot=S.hd;g.setTransform(1,0,0,1,0,0);g.fillStyle=MP.bg;g.fillRect(0,0,w,h);
- g.save();g.translate(cx,cy);g.rotate(-rot);g.drawImage(D2.c,-D2.half-(me.x-D2.x)*Z,-D2.half-(me.y-D2.y)*Z);g.restore();
- // nomes dos bairros e cidades (sempre de pé)
- const cs=Math.cos(-rot),sn=Math.sin(-rot);g.textAlign='center';g.textBaseline='middle';
- for(const p of PLACES){const dx=(p[2]-me.x)*Z,dy=(p[3]-me.y)*Z;if(Math.abs(dx)>w||Math.abs(dy)>w)continue;const sx=cx+dx*cs-dy*sn,sy=cy+dx*sn+dy*cs;if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
+ // nomes (de pé), já na imagem
+ g.setTransform(k,0,0,k,0,0);const cs=Math.cos(-rot),sn=Math.sin(-rot);g.textAlign='center';g.textBaseline='middle';
+ for(const p of PLACES){const dx=(p[2]-x)*Z,dy=(p[3]-y)*Z;if(Math.abs(dx)>W+2*M||Math.abs(dy)>W+2*M)continue;const sx=cx+dx*cs-dy*sn,sy=cy+dx*sn+dy*cs;if(sx<-60||sx>W+2*M+60||sy<-20||sy>H+2*M+20)continue;
   const big=p[1]==='town'||p[1]==='city';g.font=big?'600 17px Barlow':'500 13px Barlow';g.lineWidth=4;g.strokeStyle=MP.halo;g.strokeText(p[0],sx,sy);g.fillStyle=big?MP.big:MP.small;g.fillText(p[0],sx,sy)}
- // o carro (seta)
- g.save();g.translate(cx,cy);g.rotate(me.h-rot);g.fillStyle=S.accent+'38';g.beginPath();g.arc(0,0,30,0,7);g.fill();
+ Object.assign(D2,{x,y,rot,k,rt:RT,acc:S.accent,mp:MP,W,H,bld:BLD.x})}
+function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<LQS.ms)return;D2.t=now;
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const k=RK(),pw=Math.round(w*k),ph=Math.round(h*k);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+ const Z=D2.Z,rot=S.hd;let da=rot-D2.rot;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));
+ // deslocamento do carro desde a imagem pronta, já no sentido da imagem
+ const c0=Math.cos(-D2.rot||0),s0=Math.sin(-D2.rot||0),ex=(me.x-D2.x)*Z,ey=(me.y-D2.y)*Z,ox=ex*c0-ey*s0,oy=ex*s0+ey*c0;
+ if(!D2.c||D2.rt!==RT||D2.acc!==S.accent||D2.mp!==MP||D2.k!==k||D2.W!==w||da>0.12||Math.abs(ox)>D2.M*0.85||Math.abs(oy)>D2.M*0.85||(BLDON()&&BLD.rt===RT&&Math.hypot(me.x-BLD.x,me.y-BLD.y)>200)){bake2D(me.x,me.y,w,h,rot,k);return drawDrive2D2(cv,me,0,0,k,w,h)}
+ drawDrive2D2(cv,me,ox,oy,k,w,h)}
+function drawDrive2D2(cv,me,ox,oy,k,w,h){const g=cv.getContext('2d'),M2=D2.M;g.setTransform(1,0,0,1,0,0);
+ g.drawImage(D2.c,Math.round((-M2-ox)*k),Math.round((-M2-oy)*k));
+ // o carro (seta), girado só pelo que falta entre a imagem e a direção real
+ g.setTransform(k,0,0,k,0,0);g.save();g.translate(w/2,h*0.68);g.rotate(me.h-D2.rot);g.fillStyle=S.accent+'38';g.beginPath();g.arc(0,0,30,0,7);g.fill();
  g.fillStyle='#fff';g.strokeStyle=S.accent;g.lineWidth=4;g.beginPath();g.moveTo(0,-20);g.lineTo(14,15);g.lineTo(0,8);g.lineTo(-14,15);g.closePath();g.fill();g.stroke();g.restore()}
 
 /* ============ ESTRADA EM PERSPECTIVA (modo Leve, visão "Estrada") ============
    Mesmo enquadramento da câmera 3D (atrás e acima do carro), mas desenhado com Canvas 2D:
    só as ruas a até ~450 m, como faixas planas projetadas; o carro é uma imagem pronta. */
 const RD={near:null,nx:0,ny:0,car:null,F:1108,H:5.2,D:12.5,hy:150};
+/* Qualidade automática do Dirigir 2D (central fraca): mede o tempo entre quadros e, se a central não acompanhar,
+   baixa um nível e guarda. 0: normal · 1: resolução 75%, sem prédios · 2: resolução 60%, sem prédios/bordas, 10 qps. */
+const LQL=[{k:1,ms:66},{k:0.75,ms:80},{k:0.6,ms:100}];let LQ=Math.min(2,store.get('lq',0)),LQS=LQL[LQ];
+const RK=()=>Math.min(1,SC||1)*LQS.k;
+const LQM={n:0,sum:0,t0:0};
+function lqTick(dt){if(S.mode!=='drive'||S.sheetOpen||document.hidden){LQM.n=0;LQM.sum=0;return}LQM.n++;LQM.sum+=dt;
+ if(LQM.n>=150){const avg=LQM.sum/LQM.n;LQM.n=0;LQM.sum=0; // ~6 s de amostra
+  if(avg>0.075&&LQ<2){LQ++;LQS=LQL[LQ];store.set('lq',LQ);D2.c=null;RD.t=0;toast(LQ===1?'Central lenta: Dirigir em modo econômico (sem prédios)':'Central muito lenta: Dirigir no modo mais econômico')}}}
 /* ---- prédios (regra do GPS do Cerato): nas quadras com muita rua (centro das cidades), caixas na beira das ruas,
    nunca em cima delas, sempre iguais no mesmo lugar. Calculados só quando o carro anda ~200 m. ---- */
-const BLD={L:[],x:1e12,y:1e12,rt:null};const BLDON=()=>store.get('bld',true);
+const BLD={L:[],x:1e12,y:1e12,rt:null};const BLDON=()=>store.get('bld',true)&&(typeof LQ==='undefined'||LQ<1);
 const hash2=(x,y)=>{let h=Math.imul((x|0)^0x9e3779b1,0x85ebca6b)^Math.imul((y|0)^0xc2b2ae35,0x27d4eb2f);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296};
 function genBld(x,y){BLD.x=x;BLD.y=y;BLD.rt=RT;BLD.L=[];if(!BLDON()||!M)return;
  const RAD=420,RW=[13,11,9,7.5,6.5],CG=new Map(),DG=new Map(),gk=(a,b,z)=>Math.floor(a/z)+','+Math.floor(b/z),near=[];
@@ -1067,7 +1081,7 @@ function drawJx(me){const el=$('#jx');let k=MIN&&store.get('jx',true)?jxStep():n
  if(k!=null){const now=performance.now(),dd=RT.cum[RT.steps[k].i]-S.s;if(JX.k0!==k){JX.k0=k;JX.t0=now}if(JX.skip===k||(now-JX.t0>8000&&dd>120))k=null}
  stage.classList.toggle('jxon',k!=null);
  if(k==null){if(JX.on){el.classList.remove('on');JX.on=false}return}
- const now=performance.now();if(JX.on&&JX.k===k&&now-JX.t<200)return;JX.t=now;
+ const now=performance.now();if(JX.on&&JX.k===k&&now-JX.t<(LQ?500:300))return;JX.t=now;
  if(JX.k!==k||JX.rt!==RT||JX.mp!==MP||JX.acc!==S.accent)bakeJx(k);
  if(!JX.on){el.classList.add('on');JX.on=true}
  const cv=$('#jxC'),g=cv.getContext('2d');g.drawImage(JX.c,0,0);
@@ -1079,8 +1093,9 @@ const RSG=new Map();
 function radSign(lim){if(RSG.has(lim))return RSG.get(lim);const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
  x.fillStyle='#9a9da6';x.beginPath();x.arc(48,48,47,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(48,48,45,0,7);x.fill();x.lineWidth=11;x.strokeStyle='#d81e27';x.beginPath();x.arc(48,48,39,0,7);x.stroke();
  x.fillStyle='#111';x.font='700 '+(lim>=100?36:44)+'px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lim?String(lim):'!',48,51);RSG.set(lim,c);return c}
-function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<66)return;RD.t=now; // ~15 qps
- const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<LQS.ms)return;RD.t=now; // 10–15 qps
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const kk=RK(),pw=Math.round(w*kk),ph=Math.round(h*kk);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+ cv.getContext('2d').setTransform(kk,0,0,kk,0,0);
  if(!RD.near||Math.hypot(carX-RD.nx,carY-RD.ny)>200)nearRoads(carX,carY);
  const g=cv.getContext('2d'),F=RD.F,H=RD.H,D=RD.D,hy=RD.hy,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
  // céu e chão
@@ -1100,7 +1115,7 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<6
  // linhas de borda (contínuas) nas ruas maiores, como no GPS do Cerato
  const off=(a,b,o)=>{const df=b[0]-a[0],dr=b[1]-a[1],L=Math.hypot(df,dr)||1,nf=-dr/L*o,nr=df/L*o;return[[a[0]+nf,a[1]+nr],[b[0]+nf,b[1]+nr]]};
  g.fillStyle=MP.edge;g.beginPath();
- for(const[c,f]of RD.near){if(c>2)continue;const o=HW[c]-0.55;let prev=P(f[0],f[1]);
+ if(LQ<2)for(const[c,f]of RD.near){if(c>2)continue;const o=HW[c]-0.55;let prev=P(f[0],f[1]);
   for(let i=2;i<f.length;i+=2){const cur=P(f[i],f[i+1]);if((prev[0]>NEAR||cur[0]>NEAR)&&(prev[0]<220||cur[0]<220)){let[a,b]=off(prev,cur,o);quad(a,b,0.09);[a,b]=off(prev,cur,-o);quad(a,b,0.09)}prev=cur}}
  g.fill()
  // rota à frente (faixa da cor de destaque) e tracejado central
@@ -1757,7 +1772,7 @@ function precompile(){try{const a=road.visible,b=show.visible,bg=scene.backgroun
  road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f}catch(e){}}
 const gearOf=v=>v<2?'N':v<16?'1ª':v<30?'2ª':v<46?'3ª':v<64?'4ª':'5ª';
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
-function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}const dt=Math.min(0.08,(now-last)/1000);last=now;S.tt+=dt;
+function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}if(MIN)lqTick((now-last)/1000);const dt=Math.min(0.08,(now-last)/1000);last=now;S.tt+=dt;
  const me=at(S.s),k=stepAt(me.i),nxt=RT.steps[k+1],toTurn=(nxt?RT.cum[nxt.i]:RT.total)-S.s,lim=RT.lims[me.i];
  const RL=real(),K=RL?1:SIMK;let target=S.auto?lim+6*Math.sin(S.tt*0.21)-3:S.manual;
  if(S.auto&&nxt&&nxt.turn!=='straight'&&toTurn<140)target=Math.min(target,16+toTurn*0.28);
@@ -1774,7 +1789,7 @@ function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}con
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   if(!isFinite(S.ch))S.ch=S.hd;let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
-  if(MIN){drawJx(fc);if(V2()==='mapa')drawDrive2D($('#v2d'),fc);else{drawRoad2D($('#v2d'),cx,cz);pipT+=dt;if(S.pip&&pipT>0.5){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}}
+  if(MIN){drawJx(fc);if(V2()==='mapa')drawDrive2D($('#v2d'),fc);else{drawRoad2D($('#v2d'),cx,cz);pipT+=dt;if(S.pip&&!JX.on&&pipT>0.5){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}}
   else{aheadT+=dt;if(aheadT>(BASIC?0.35:LITE?0.25:0.12)&&Math.abs(S.s-(S.sAh||-99))>(BASIC?4:1.5)){aheadT=0;S.sAh=S.s;rebuildAhead()}
   if(Math.hypot(cx-S.r3d[0],cz-S.r3d[1])>450){buildRoads3D(cx,cz);S.r3d=[cx,cz]}
   pipT+=dt;if(S.pip&&pipT>(BASIC?0.2:LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}
