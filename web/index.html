@@ -205,7 +205,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .appsAll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 10px}.appsAll .app{font-size:14px;min-height:96px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .set .card{padding:18px 20px}.set h3{margin:0 0 4px;font-size:18px}.set p{margin:0 0 12px;color:var(--mut);font-size:14px}
-.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px #ffffff26}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.swn{margin:12px 0 0;color:var(--mut);font-size:14px}.swn b{color:var(--ink)}.sw button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px #ffffff26}
 .sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{padding:10px 16px;border-radius:12px;background:#ffffff0d;min-height:44px}.seg button.on{background:var(--ac);color:#fff}
 .upd{display:flex;align-items:center;gap:14px}.btn{padding:10px 18px;border-radius:12px;background:var(--ac);font-weight:600;min-height:44px;color:#fff}
@@ -506,8 +506,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <label class="trow">Otimizar sempre que abrir a Argo OS<input type="checkbox" class="tg" id="autoBoost"></label><div class="ctrls" style="margin-top:14px"><button class="btn" data-act="boost">Liberar memória agora</button>
      <button class="pbtn" data-act="devOpts">Animações do Android</button><button class="pbtn" data-act="appList">Desativar apps parados</button></div>
     <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div></div>
-   <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
-    <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div></div>
+   <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div><p class="swn" id="swAcN"></p></div>
+    <div class="card"><h3>Cor do Argo</h3><p>O carro muda na hora: no 3D, no desenho do Início e na visão Estrada.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
    <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div></div>
@@ -572,8 +572,8 @@ const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==nu
 if(store.get('qv',0)<4){store.set('quality','leve');store.set('qv',4)} // v0.9.5: o 2D (Leve) é o padrão; o 3D fica opcional
 const Q=(()=>{if(window.ARGO_SAFE)return'leve';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve'||!!window.ARGO_MIN;
 const V2=()=>store.get('v2d','estrada');if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
-const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
-const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
+const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Rosa','#e8457f'],['Laranja','#ff6a1a'],['Âmbar','#f5a524'],['Verde','#1fb85a'],['Turquesa','#12a5a0'],['Ciano','#0ea5d8'],['Azul','#3b6ff5'],['Roxo','#8b5cf6'],['Gelo','#d9e2ea']];
+const CARS=[['Branco','#d9dbde'],['Branco pérola','#efece4'],['Prata','#a3a7ad'],['Cinza','#4a4d53'],['Grafite','#2b2d33'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Vinho','#4a0d16'],['Laranja','#c9501c'],['Amarelo','#d9a921'],['Verde','#1f4d3a'],['Azul','#1f4fa0'],['Azul-marinho','#14213d'],['Bronze','#86684a']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
  accent:store.get('accent','#e3262f'),car:store.get('car2','Branco'),pipApp:store.get('pipApp2','Mapa próprio'),s:0,trip:0,tt:0,hd:0,yaw:2.25,vmax:0,fuel:store.get('fuel',0.55),arrived:false,dest:null};
 const TR=[['Estrada de Terra','Faixa de exemplo',204,['#e3262f','#2b0507']],['Serra à Noite','Faixa de exemplo',236,['#4a5cff','#0b0d2a']],
@@ -949,7 +949,7 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
  const gf=gpsFree();lineMesh.visible=dashMesh.visible=chevMesh.visible=!gf}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
 function startDrive(keep){if(MIN){if(!keep||!isFinite(S.ch))S.ch=S.hd;stage.classList.toggle('free',!!RT.free);renderTripDots();return}const p=gpsFree()?{x:G.x,y:G.y}:at(S.s);if(!keep||!S.r3d||Math.hypot(p.x-S.r3d[0],p.y-S.r3d[1])>450){buildRoads3D(p.x,p.y);S.r3d=[p.x,p.y]}rebuildAhead();if(!keep)S.ch=S.hd;stage.classList.toggle('free',!!RT.free);renderTripDots()}
-function setCarColor(name){S.dirty=true;const c=CARS.find(c=>c[0]===name)||CARS[0];document.documentElement.style.setProperty('--carc',c[1]);bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
+function setCarColor(name){S.dirty=true;const c=CARS.find(c=>c[0]===name)||CARS[0];document.documentElement.style.setProperty('--carc',c[1]);bodyMat.color.set(c[1]);bodyMat.metalness=/^Branco/.test(name)?0.05:0.5;$('#carCol').textContent=c[0]}
 function setAccent(hex){S.dirty=true;S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex)}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
 let drag=null;
@@ -1339,8 +1339,9 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&
   if(n==='Waze'||n==='Maps')toast('No APK: '+(n==='Maps'?'Google Maps':'Waze')+' abre em tela dividida ao lado da launcher');
   else if(n==='Spotify'||n==='YT Music')toast(n+' controlado pelo Bluetooth do celular');else toast('No APK: abre '+n)}});
 const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="${n}" data-v="${n}" style="background:${c}" class="${n===cur||c===cur?'on':''}"></button>`).join('');
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}};
-sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h)});
+ const nm=$('#'+el.id+'N'),lab=v=>{if(nm)nm.innerHTML='Escolhida: <b>'+esc(v)+'</b>'};const o=list.find(([n,c])=>n===cur||c===cur);if(o)lab(o[0]);
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));lab(b.dataset.v);fn(b.dataset.v)}};
+sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h);$('#snA').textContent=n});
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
 const QN={leve:['Leve (recomendado)','Sem 3D: mapa 2D no Dirigir e o carro desenhado no Início. Roda até com 512 MB de RAM.'],basico:['Básico 3D','Carro simples em 3D com as ruas reais em volta. Pode travar em centrais de 1 GB.'],alta:['Alta qualidade','Modelo completo do Argo, reflexos e pintura brilhante. Para 2 GB de RAM ou mais.']};
 $('#segQ').innerHTML=Object.entries(QN).map(([k,[n,d]])=>`<button data-q="${k}" class="${k===Q?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('');
