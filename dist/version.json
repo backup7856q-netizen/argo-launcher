@@ -1,1 +1,1 @@
-{"version":"0.6.0","apk":"dist/argo-os.apk","notes":"Telas refeitas: Início, Dirigir (próxima manobra), Meu carro com abas e gráfico, Destinos com prévia da rota e Casa/Trabalho, Ajustes com menu lateral"}
+{"version":"0.7.0","apk":"dist/argo-os.apk","notes":"Navegação: aviso de radares, rotas mais rápida/mais curta/sem pedágio, encerrar rota e modo sem destino, barra de progresso, nome da rua, salvar local segurando no mapa"}
