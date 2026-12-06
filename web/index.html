@@ -161,7 +161,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ctrls label{display:flex;align-items:center;gap:8px;min-height:44px}
 .ctrls input[type=range]{width:min(260px,60vw);accent-color:var(--ac)}
 .ctrls input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
-.pbtn{padding:10px 16px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff14;min-height:44px}
+.pbtn{padding:10px 16px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff14;min-height:44px}.pbtn.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .note{color:#6d6f78;font-size:13px;margin:6px 0 0}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -247,7 +247,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
-    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div></div>
+    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
+    <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
@@ -361,7 +362,7 @@ const LAMB=o=>{const c={};for(const k of ['color','emissive','emissiveIntensity'
 const SM=o=>BASIC?LAMB(o):new THREE.MeshStandardMaterial(o);
 const PM=o=>{if(BASIC)return LAMB(o);if(!LITE)return new THREE.MeshPhysicalMaterial(o);const c=Object.assign({},o);delete c.clearcoat;delete c.clearcoatRoughness;return SM(c)};
 const R=new THREE.WebGLRenderer({antialias:!BASIC,alpha:true,powerPreference:'high-performance'});
-const setPR=()=>R.setPixelRatio(LITE?Math.min(1,(devicePixelRatio||1)*SC):Math.min(devicePixelRatio,2));setPR();new ResizeObserver(()=>{setPR();const w=view.clientWidth,h=view.clientHeight;if(w&&h)R.setSize(w,h,false)}).observe(wrap);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const setPR=()=>{R.setPixelRatio(LITE?Math.max(0.85,Math.min(1,(devicePixelRatio||1)*SC)):Math.min(devicePixelRatio,2));S.dirty=true};setPR();new ResizeObserver(()=>{setPR();const w=view.clientWidth,h=view.clientHeight;if(w&&h)R.setSize(w,h,false)}).observe(wrap);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 view.appendChild(R.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(36,1,0.1,800);
@@ -451,7 +452,28 @@ function buildCar(lite,mat){
   g.add(box(0.03,0.08,0.12,blackMat,0,1.5,1.3));
  }
  g.userData.wheels=wheels;return g}
-const car=buildCar(false,bodyMat);scene.add(car);
+// Carro "quadrado" do modo básico: poucas caixas, quase nada de processamento.
+const BOXG=new THREE.BoxGeometry(1,1,1),glassBox=SM({color:0x1c2634}),darkBox=SM({color:0x141416});
+function buildBoxCar(mat){const g=new THREE.Group();
+ const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(BOXG,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o};
+ B(1.74,0.50,3.96,mat,0,0.56,0);            // carroceria
+ B(1.66,0.10,1.10,mat,0,0.86,-1.30);         // capô
+ B(1.50,0.48,2.10,glassBox,0,1.05,0.32);     // cabine de vidro
+ B(1.56,0.07,1.96,mat,0,1.32,0.36);          // teto
+ B(1.54,0.48,0.10,mat,0,1.05,-0.15);         // coluna central (dos dois lados)
+ B(1.80,0.20,0.14,darkBox,0,0.37,-1.99);     // para-choque dianteiro
+ B(1.80,0.20,0.14,darkBox,0,0.37,1.99);      // para-choque traseiro
+ B(0.74,0.12,0.04,darkBox,0,0.62,-1.995);    // grade
+ for(const s of[-1,1]){
+  B(0.38,0.10,0.05,headMat,s*0.60,0.72,-1.99);   // farol
+  B(0.32,0.11,0.05,tailMat,s*0.60,0.74,1.99);    // lanterna
+  B(0.14,0.09,0.16,mat,s*0.92,0.96,-0.62);       // retrovisor
+  B(0.02,0.07,3.00,darkBox,s*0.875,0.36,0);      // saia lateral
+ }
+ const WG=new THREE.CylinderGeometry(0.31,0.31,0.22,10).rotateZ(Math.PI/2),HG=new THREE.CylinderGeometry(0.17,0.17,0.23,10).rotateZ(Math.PI/2);
+ for(const z of[-1.26,1.27])for(const s of[-1,1]){const t=new THREE.Mesh(WG,tireMat);t.position.set(s*0.8,0.31,z);g.add(t);const h=new THREE.Mesh(HG,rimMat);h.position.set(s*0.8,0.31,z);g.add(h)}
+ g.userData.wheels=[];return g}
+const car=BASIC?buildBoxCar(bodyMat):buildCar(false,bodyMat);scene.add(car);
 const sh=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,6,64,64,64);
  gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(0.6,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.9),new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=0.012;car.add(shadow);
@@ -475,10 +497,12 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  x.save();x.translate(400,226);const w=x.measureText(txt).width;x.scale(Math.min(1,700/w),1);x.fillText(txt,0,0);x.restore();
  x.fillStyle='#555';x.font='600 13px Arial,sans-serif';x.textAlign='left';x.fillText('BR',30,236);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+if(BASIC){const pm=SM({map:plateTex(PLATE)});const f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);f.position.set(0,0.46,-2.067);f.rotation.y=Math.PI;car.add(f);
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);r.position.set(0,0.52,2.067);car.add(r)}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
 if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.ArgoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
 const loadGLB=(ok)=>fetch(BASIC?'argo-model-basic.json':LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
-if(gl)loadGLB(g=>{
+if(gl&&!BASIC)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
   const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){if(BASIC)o.material=new THREE.MeshLambertMaterial({color:o.material.color});else o.material.envMapIntensity=0.8}});
 
@@ -536,8 +560,8 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
  glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat)}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
 function startDrive(){buildRoads3D();rebuildAhead();S.ch=S.hd}
-function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
-function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex)}
+function setCarColor(name){S.dirty=true;const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
+function setAccent(hex){S.dirty=true;S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex)}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
 let drag=null;
 view.addEventListener('pointerdown',e=>{if(S.mode!=='home')return;drag={x:e.clientX,y:S.yaw};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});
@@ -555,17 +579,23 @@ const resetPip=()=>Object.assign(pip.style,{left:'',top:'',right:'',bottom:''});
 
 const toastEl=$('#toast');let tT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2400)}
-function sheet(id){S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
+function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
-function setMode(m){S.mode=m;stage.dataset.mode=m;sheet(null);
+function setMode(m){S.mode=m;S.dirty=true;stage.dataset.mode=m;sheet(null);
  $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const hm=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');
-function renderTrack(){if(S.media){const m=S.media;
+function renderTrack(){if(S.native&&(!S.media||S.media.none)){
+ $$('[data-art]').forEach(a=>a.style.background='linear-gradient(135deg,#1a1b20,#0b0b0e)');
+ $$('[data-t]').forEach(e=>e.textContent=S.mediaOk===false?'Permitir acesso à música':'Nada tocando');
+ $$('[data-a]').forEach(e=>e.textContent=S.mediaOk===false?'Toque aqui e ative a Argo OS na lista':'Dê play no Spotify do celular (Bluetooth)');
+ $$('[data-d]').forEach(e=>e.textContent='0:00');$$('[data-c]').forEach(e=>e.textContent='0:00');$$('[data-p]').forEach(p=>p.style.width='0');
+ $$('[data-pp]').forEach(p=>p.setAttribute('d','M8 5v14l11-7z'));$$('.src').forEach(e=>e.lastChild.textContent='Música do celular');return}
+ if(S.media){const m=S.media;$$('.src').forEach(e=>e.lastChild.textContent=m.src||'Bluetooth');
  $$('[data-art]').forEach(a=>a.style.background=m.art?`center/cover url("${m.art}")`:'linear-gradient(135deg,#2b0507,#000)');
  $$('[data-t]').forEach(e=>e.textContent=m.title||'Nada tocando');$$('[data-a]').forEach(e=>e.textContent=m.artist||'');$$('[data-d]').forEach(e=>e.textContent=fmtT(m.dur||0));
  $$('[data-pp]').forEach(p=>p.setAttribute('d',m.playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z'));return}
@@ -596,8 +626,9 @@ window.argoNativeEvent=(type,d)=>{try{
   if(d.alt!=null)$('#alt').textContent=Math.round(d.alt)+' m'}
  else if(type==='sats'){$('.gps').lastChild.textContent='GPS · '+d.used+' sat.'}
  else if(type==='media'){S.media=d;S.media.t=performance.now();renderTrack()}
+ else if(type==='mediaAccess'){S.mediaOk=!!d.ok;renderTrack();renderSources()}
  else if(type==='notif'){notify([d.app||'Celular',NCOL[d.pkg]||'#2c2e36',(d.app||'?')[0].toUpperCase(),d.title||d.app,d.text||''])}
- else if(type==='vol'){S.volMax=d.max||S.volMax;if(duck&&d.v!==S.vol){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}S.vol=d.v;$('#volv').textContent=S.vol}
+ else if(type==='vol'){S.volMax=d.max||S.volMax;if(!NB&&duck&&d.v!==S.vol){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}S.vol=d.v;$('#volv').textContent=S.vol}
  else if(type==='update'){$('#updS').textContent=d.msg||'';if(d.progress!=null)$('#updBar i').style.width=d.progress+'%'}
 }catch(e){}};
 function idxAt(s){const c=RT.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;c[m]<=s?lo=m:hi=m}return lo}
@@ -609,33 +640,41 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
  if(best<45){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*4)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
 window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
+function volStep(d){if(duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}if(NB){try{NB.volumeStep(d)}catch(e){}}else setVol(S.vol+d,true)}
+function renderSources(){const el=$('#srcList');if(!el)return;
+ if(!NB){el.innerHTML='<span class="note">No APK aparece aqui de onde vem a música (Bluetooth, rádio…). Toque numa fonte para fixar.</span>';return}
+ if(S.mediaOk===false){el.innerHTML='<span class="note">Libere o acesso no botão acima para ver as fontes.</span>';return}
+ let L=[];try{L=JSON.parse(NB.mediaSources())}catch(e){}
+ el.innerHTML=`<button class="pbtn${L.some(x=>x.pinned)?'':' on'}" data-src="">Automático</button>`+L.map(x=>`<button class="pbtn${x.pinned?' on':''}" data-src="${esc(x.pkg)}">${esc(x.label)}${x.playing?' · tocando':''}${x.current?' ✓':''}</button>`).join('')||'<span class="note">Nenhuma fonte de música ativa. Dê play no celular e toque em Atualizar.</span>'}
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
 const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
 let duck=null,ntfT,ntfK=0,ntfAuto=55;
 function notify(n){n=n||NTF[ntfK++%NTF.length];$('#ntfI').textContent=n[2];$('#ntfI').style.background=n[1];$('#ntfT').textContent=n[3];$('#ntfB').textContent=n[4];
  const on=$('#duckOn').checked&&S.vol>0;
  $('#ntfS').textContent=n[0]+' · celular'+(on?' · volume baixado':'');$('#ntf').classList.add('on');
- if(on){if(!duck){duck={from:S.vol};setVol(Math.max(1,Math.round(S.vol*0.35)));$('#volBox').classList.add('duck')}clearTimeout(duck.t);
-  duck.t=setTimeout(()=>{if(duck){setVol(duck.from);duck=null;$('#volBox').classList.remove('duck')}},4200)}
+ if(on){if(!duck){duck={from:S.vol};if(NB)NB.duck(true);else setVol(Math.max(1,Math.round(S.vol*0.35)));$('#volBox').classList.add('duck')}clearTimeout(duck.t);
+  duck.t=setTimeout(()=>{if(duck){if(NB)NB.duck(false);else setVol(duck.from);duck=null;$('#volBox').classList.remove('duck')}},4200)}
  clearTimeout(ntfT);ntfT=setTimeout(()=>$('#ntf').classList.remove('on'),5000)}
 $('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
  dest:()=>{renderDests();sheet($('#destSheet').hidden?'destSheet':null)},
  music:()=>{setMode('home');toast('Spotify toca no celular e sai pelo Bluetooth da central')},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}"><i style="background:#2c2e36">${esc((l||'?')[0])}</i>${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>sheet($('#setSheet').hidden?'setSheet':null),closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}"><i style="background:#2c2e36">${esc((l||'?')[0])}</i>${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
  pipBig:()=>{S.big=!S.big;pip.classList.toggle('big',S.big);resetPip()},pipClose:()=>{S.pip=false;stage.classList.add('nopip')},pipOpen:()=>{S.pip=true;stage.classList.remove('nopip')},
  zin:()=>S.zoom=Math.min(2,S.zoom*1.3),zout:()=>S.zoom=Math.max(0.03,S.zoom/1.3),
- vup:()=>setVol(S.vol+1,true),vdown:()=>setVol(S.vol-1,true),ntfTest:()=>notify(),
+ vup:()=>volStep(1),vdown:()=>volStep(-1),srcRefresh:()=>renderSources(),ntfTest:()=>notify(),
  fuel:()=>{S.fuel=1;store.set('fuel',1);toast('Abastecimento registrado: tanque cheio')},
  upd:()=>{if(NB){$('#updS').textContent='Consultando o GitHub…';NB.checkUpdate();return}const bar=$('#updBar i'),st=$('#updS');st.textContent='Consultando releases no GitHub…';bar.style.width='0';let p=0;
   setTimeout(()=>{st.textContent='Nova versão v0.2.1 · baixando 6,8 MB';const iv=setInterval(()=>{p+=7;bar.style.width=Math.min(p,100)+'%';
    if(p>=100){clearInterval(iv);st.textContent='Pronto. Toque para instalar (simulado)';$('#updTxt').textContent='Baixada: v0.2.1 · canal estável'}},120)},900)}
 };
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){ACT[b.dataset.act]();return}
+ const sr=e.target.closest('[data-src]');if(sr){if(NB){NB.setMediaSource(sr.dataset.src);setTimeout(renderSources,300)}return}
+ const mt=e.target.closest('.medc .pt,.medc .pa,#mini .pt,#mini .pa');if(mt&&NB&&S.mediaOk===false){NB.openNotifAccess();return}
  const pk=e.target.closest('[data-pkg]');if(pk&&NB){pk.dataset.pkg==='__settings'?NB.openSettings():NB.launchApp(pk.dataset.pkg);return}
  const d=e.target.closest('[data-dest]');if(d){goTo(+d.dataset.dest);return}
  const a=e.target.closest('[data-app]');if(a){const n=a.dataset.app;
@@ -685,10 +724,10 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
-  aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead()}
-  pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
- }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
- if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
+  aheadT+=dt;if(aheadT>(BASIC?0.35:LITE?0.25:0.12)){aheadT=0;rebuildAhead()}
+  pipT+=dt;if(S.pip&&pipT>(BASIC?0.2:LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
+ }else{if(!drag&&!BASIC)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
+ if(S.playing&&!S.native){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
   const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
   const g=gearOf(S.speed);$('#gearv').textContent=g;
@@ -712,7 +751,9 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
- rf++;const skip=LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
+ rf++;let skip=LITE&&(S.sheetOpen||(BASIC?(S.mode==='drive'&&rf%2):(S.mode==='home'&&rf%2)));
+ if(BASIC&&S.mode==='home'&&!S.sheetOpen){skip=!(S.dirty||S.yaw!==S.lastYaw||rf<6);S.lastYaw=S.yaw}
+ if(!skip){R.render(scene,cam);S.dirty=false}
  requestAnimationFrame(frame)}
 
 fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{

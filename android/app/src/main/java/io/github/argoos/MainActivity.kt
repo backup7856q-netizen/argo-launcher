@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageFinished(v: WebView, url: String) {
                 pageReady = true
+                onResumeState()
                 Bus.lastMedia?.let { push("media", it) }
                 sendVolume()
             }
@@ -151,6 +152,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun onResumeState() {
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        val ok = flat.split(":").any { it == android.content.ComponentName(this, PhoneListenerService::class.java).flattenToString() }
+        push("mediaAccess", JSONObject().put("ok", ok))
+    }
+
     private fun immersive() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -174,6 +181,14 @@ class MainActivity : ComponentActivity() {
         startLocation()
         web.onResume()
         web.resumeTimers()
+        // Estado do acesso à música/notificações (a tela mostra o aviso se faltar)
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        val cn = android.content.ComponentName(this, PhoneListenerService::class.java)
+        val ok = flat.split(":").any { it == cn.flattenToString() }
+        push("mediaAccess", JSONObject().put("ok", ok))
+        if (ok && PhoneListenerService.instance == null && Build.VERSION.SDK_INT >= 24) {
+            try { android.service.notification.NotificationListenerService.requestRebind(cn) } catch (_: Exception) {}
+        }
     }
 
     override fun onPause() {
