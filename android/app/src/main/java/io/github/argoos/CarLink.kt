@@ -69,5 +69,14 @@ object CarLink {
         }
     }
 
+    private val bcs = ArrayDeque<JSONObject>()
+    /** Guarda os broadcasts de música recebidos (ação e extras) para o diagnóstico. */
+    fun recordBroadcast(action: String, ex: Bundle) {
+        val f = JSONObject()
+        ex.keySet().forEach { k -> val v = try { @Suppress("DEPRECATION") ex.get(k) } catch (_: Exception) { null }; if (v != null) f.put(k, v.toString().take(120)) }
+        synchronized(bcs) { bcs.removeAll { it.optString("action") == action }; bcs.addFirst(JSONObject().put("action", action).put("t", System.currentTimeMillis()).put("extras", f)); while (bcs.size > 6) bcs.removeLast() }
+    }
+    fun broadcasts(): JSONArray = synchronized(bcs) { JSONArray().also { a -> bcs.forEach { a.put(it) } } }
+
     fun recorded(): JSONArray = synchronized(seen) { JSONArray().also { a -> seen.forEach { a.put(it) } } }
 }

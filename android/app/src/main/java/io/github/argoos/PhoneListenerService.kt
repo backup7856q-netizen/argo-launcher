@@ -1,7 +1,10 @@
 package io.github.argoos
 
 import android.app.Notification
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -56,6 +59,49 @@ class PhoneListenerService : NotificationListenerService() {
     private class NInfo(val title: String, val text: String, val sub: String, val art: Bitmap?)
     private val nInfo = HashMap<String, NInfo>()
 
+    /** Música avisada por broadcast (padrão "metachanged" que players e apps de central mandam para o painel/MCU). */
+    private var bc: JSONObject? = null
+    private var bcT = 0L
+    /** CarPlay/CarLink conectado (app de CarLink com notificação fixa ou sessão de mídia). */
+    private var linkOn: String? = null
+    /** Última publicação veio do broadcast ou do CarPlay sem sessão: os botões vão como teclas de mídia. */
+    private var altMode = false
+
+    private val bcReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val ex = i.extras ?: return
+            CarLink.recordBroadcast(i.action ?: "", ex)
+            fun str(vararg k: String) = k.firstNotNullOfOrNull { key -> ex.get(key)?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != "null" } } ?: ""
+            val title = str("track", "title", "TRACK", "TITLE", "name", "songName", "song")
+            val old = bc
+            if (title.isEmpty() && old == null) return
+            val o = old?.let { JSONObject(it.toString()) } ?: JSONObject()
+            if (title.isNotEmpty()) {
+                if (o.optString("title") != title) { o.remove("dur"); o.remove("pos") }
+                o.put("title", title).put("artist", str("artist", "ARTIST", "singer", "artistName")).put("album", str("album", "ALBUM", "albumName"))
+            }
+            val pl = ex.get("playing") ?: ex.get("isPlaying") ?: ex.get("playstate") ?: ex.get("state")
+            if (pl is Boolean) o.put("playing", pl) else if (pl is Number) o.put("playing", pl.toInt() == 1 || pl.toInt() == 3)
+            (ex.get("duration") as? Number)?.toLong()?.let { if (it > 0) o.put("dur", if (it > 36000) it / 1000.0 else it.toDouble()) }
+            (ex.get("position") as? Number)?.toLong()?.let { o.put("pos", if (it > 36000 || o.optDouble("dur", 0.0) > 0 && it > o.optDouble("dur") * 2) it / 1000.0 else it.toDouble()) }
+            val act = i.action ?: ""
+            o.put("app", act.substringBeforeLast('.')).put("src", srcName(act))
+            bc = o; bcT = SystemClock.elapsedRealtime()
+            publish()
+        }
+    }
+
+    private fun srcName(action: String): String {
+        val p = action.substringBeforeLast('.')
+        val pkg = listOf(p, p.substringBeforeLast('.')).firstOrNull { try { packageManager.getApplicationInfo(it, 0); true } catch (_: Exception) { false } }
+        return when {
+            pkg != null && linkLike(pkg) -> "CarPlay"
+            pkg != null -> label(pkg)
+            linkOn != null -> "CarPlay"
+            else -> "Player da central"
+        }
+    }
+
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list -> sync(list) }
 
     private fun component() = ComponentName(this, PhoneListenerService::class.java)
@@ -69,12 +115,19 @@ class PhoneListenerService : NotificationListenerService() {
         } catch (_: SecurityException) {
         }
         try { activeNotifications?.forEach { fromNotification(it) || navFrom(it) } } catch (_: Exception) {}
+        try {
+            val f = IntentFilter(); BC_ACTIONS.forEach { f.addAction(it) }
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(bcReceiver, f, Context.RECEIVER_EXPORTED) else registerReceiver(bcReceiver, f)
+        } catch (_: Exception) {}
+        checkLink()
         Bus.emit("mediaAccess", JSONObject().put("ok", true).put("connected", true))
         choose()
     }
 
     override fun onListenerDisconnected() {
         try { msm?.removeOnActiveSessionsChangedListener(sessionsListener) } catch (_: Exception) {}
+        try { unregisterReceiver(bcReceiver) } catch (_: Exception) {}
+        handler.removeCallbacks(linkTick)
         ctls.keys.toList().forEach { drop(it) }
         cur = null
         srcJson = "[]"
@@ -112,6 +165,7 @@ class PhoneListenerService : NotificationListenerService() {
         // sessões vindas de notificação ficam até serem destruídas
         ctls.keys.filter { it !in keep && it !in fromNotif }.forEach { drop(it) }
         choose()
+        checkLink()
     }
 
     private fun btLike(pkg: String) = pkg.contains("bluetooth", true) || pkg.contains(".bt", true) ||
@@ -186,8 +240,67 @@ class PhoneListenerService : NotificationListenerService() {
         return ""
     }
 
+    // ---------- CarPlay pelo CarLink ----------
+    /** Vê se algum app de CarLink está com notificação fixa (conectado) ou com sessão; avisa a tela quando muda. */
+    private fun checkLink() {
+        var on: String? = ctls.values.firstOrNull { linkLike(it.packageName) }?.packageName
+        if (on == null) try { on = activeNotifications?.firstOrNull { it.isOngoing && linkLike(it.packageName) }?.packageName } catch (_: Exception) {}
+        if (on != linkOn) {
+            linkOn = on
+            Bus.emit("link", JSONObject().put("on", on != null).put("app", on ?: "").put("label", on?.let { label(it) } ?: ""))
+            handler.removeCallbacks(linkTick)
+            if (on != null) handler.postDelayed(linkTick, 3000)
+            publish()
+        }
+    }
+
+    private var lastMusic: Boolean? = null
+    /** Com o CarPlay ligado, confere a cada 3 s se está saindo som (para o play/pausa quando não há sessão). */
+    private val linkTick = object : Runnable {
+        override fun run() {
+            val m = try { getSystemService(AudioManager::class.java).isMusicActive } catch (_: Exception) { false }
+            if (m != lastMusic) { lastMusic = m; if (altMode) publish() }
+            if (linkOn != null) handler.postDelayed(this, 3000)
+        }
+    }
+
+    /** Fonte "sem sessão": broadcast recente ou, com o CarPlay conectado, o próprio CarPlay. */
+    private fun altMedia(): JSONObject? {
+        val music = try { getSystemService(AudioManager::class.java).isMusicActive } catch (_: Exception) { false }
+        val b = bc
+        if (b != null && SystemClock.elapsedRealtime() - bcT < 30 * 60_000L) {
+            val o = JSONObject(b.toString())
+            if (!o.has("playing")) o.put("playing", music)
+            if (o.optBoolean("playing") && o.has("pos")) o.put("pos", o.optDouble("pos") + (SystemClock.elapsedRealtime() - bcT) / 1000.0)
+            o.put("dur", o.optDouble("dur", 0.0)).put("pos", o.optDouble("pos", 0.0)).put("seek", false).put("canNext", true).put("canPrev", true)
+                .put("bt", false).put("link", linkOn != null).put("alt", true)
+            return o
+        }
+        val l = linkOn ?: return null
+        val ni = nInfo[l]
+        return JSONObject().put("title", ni?.title ?: "").put("artist", ni?.text ?: "").put("album", "")
+            .put("dur", 0).put("pos", 0).put("playing", music).put("seek", false).put("canNext", true).put("canPrev", true)
+            .put("app", l).put("src", "CarPlay").put("bt", false).put("link", true).put("alt", true).put("carplay", true)
+    }
+
+    private fun publishAlt(o: JSONObject) {
+        altMode = true
+        val title = o.optString("title"); val artist = o.optString("artist")
+        if (title.isNotBlank() && !o.optBoolean("carplay")) {
+            val key = "$title|$artist"
+            val got = Covers.cached(key)
+            if (got != null) o.put("art", toDataUri(got))
+            else if (!Covers.tried(key)) Covers.fetch(title, artist, o.optString("album")) { b -> if (b != null) handler.post { publish() } }
+        }
+        cacheSources()
+        Bus.emit("media", o)
+    }
+
     private fun publish() {
         val c = cur
+        val alt = if (c == null || !active(c)) altMedia() else null
+        if (alt != null && (c == null || alt.optBoolean("playing") || linkOn != null && !linkLike(c.packageName))) { publishAlt(alt); return }
+        altMode = false
         if (c == null) { cacheSources(); Bus.emit("media", fallback ?: JSONObject().put("none", true)); return }
         val m = c.metadata
         val st = c.playbackState
@@ -333,6 +446,7 @@ class PhoneListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (linkLike(sbn.packageName)) handler.post { checkLink() }
         if (sbn.key == navKey) {
             navKey = null; lastNav = null
             Bus.emit("phoneNav", JSONObject().put("none", true))
@@ -345,7 +459,7 @@ class PhoneListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
-        if (linkLike(sbn.packageName)) CarLink.record(sbn.packageName, sbn.isOngoing, sbn.notification.category, sbn.notification.extras)
+        if (linkLike(sbn.packageName)) { CarLink.record(sbn.packageName, sbn.isOngoing, sbn.notification.category, sbn.notification.extras); checkLink() }
         if (fromNotification(sbn)) return
         if (navFrom(sbn)) return
         if (sbn.isOngoing) return
@@ -370,6 +484,16 @@ class PhoneListenerService : NotificationListenerService() {
         val NAV_PKGS = setOf("com.google.android.apps.maps", "com.waze", "com.google.android.apps.mapslite", "ru.yandex.yandexnavi")
         /** Última rota vinda do celular (JSON) ou null. */
         @Volatile var lastNav: String? = null
+        /** Avisos de música por broadcast que players e apps de central costumam mandar. */
+        val BC_ACTIONS = listOf("com.android.music.metachanged", "com.android.music.playstatechanged", "com.android.music.playbackcomplete",
+            "com.android.music.queuechanged", "com.spotify.music.metadatachanged", "com.spotify.music.playbackstatechanged",
+            "com.zjinnova.zlink.metachanged", "com.zjinnova.zlink.playstatechanged", "com.zjinnova.zlink.action.MEDIA_INFO",
+            "com.android.carplay.metachanged", "com.carlink.metachanged", "com.ts.music.metachanged", "com.syu.music.metachanged",
+            "com.fyt.music.metachanged", "android.intent.action.MEDIA_INFO", "com.microntek.music.metachanged",
+            "com.htc.music.metachanged", "com.sec.android.app.music.metachanged", "com.miui.player.metachanged",
+            "com.amazon.mp3.metachanged", "com.andrew.apollo.metachanged", "com.maxmpz.audioplayer.TRACK_CHANGED")
+        /** CarPlay/CarLink conectado agora? (pacote ou null) */
+        fun linkState(): String? = instance?.linkOn
 
         /** Lista de fontes pronta (pode ser lida pela thread da tela). */
         fun sources(): String = if (instance == null) "[]" else srcJson
@@ -407,7 +531,7 @@ class PhoneListenerService : NotificationListenerService() {
         /** play/pausa/próxima/anterior na fonte escolhida. Sem sessão, manda tecla de mídia. Chamar na thread principal. */
         fun command(ctx: Context, cmd: String) {
             val s = instance
-            val c = s?.cur
+            val c = if (s?.altMode == true) null else s?.cur
             if (c != null) {
                 val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
                 val actions = c.playbackState?.actions ?: 0L

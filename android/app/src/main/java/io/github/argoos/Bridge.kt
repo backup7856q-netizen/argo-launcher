@@ -132,6 +132,9 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun linkApps(): String = try { CarLink.installed(act).toString() } catch (_: Exception) { "[]" }
 
     /** Última rota vinda do celular (Maps/Waze/CarLink) ou "". */
+    /** CarPlay/CarLink conectado agora: pacote ou "". */
+    @JavascriptInterface fun linkState(): String = PhoneListenerService.linkState() ?: ""
+
     @JavascriptInterface fun phoneNav(): String = PhoneListenerService.lastNav ?: ""
 
     /** Tudo que os apps de CarLink publicam na central (sessões de mídia e notificações), para ajustar a leitura. */
@@ -141,6 +144,8 @@ class Bridge(private val act: MainActivity) {
         o.put("access", PhoneListenerService.status(act))
         o.put("sessions", JSONArray(PhoneListenerService.sources()))
         o.put("notifs", CarLink.recorded())
+        o.put("broadcasts", CarLink.broadcasts())
+        o.put("linkOn", PhoneListenerService.linkState() ?: "")
         PhoneListenerService.lastNav?.let { o.put("nav", JSONObject(it)) }
         return o.toString()
     }
