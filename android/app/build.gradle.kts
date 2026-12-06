@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.argoos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "0.3.5"
+        versionCode = 9
+        versionName = "0.3.6"
         buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/argo-launcher\"")
     }
 
@@ -57,6 +57,8 @@ android {
 val copyWeb by tasks.registering(Sync::class) {
     from(rootProject.file("../web"))
     into(layout.buildDirectory.dir("generated/webassets/web"))
+    // Modelos detalhados e decodificador Draco não são mais usados (carro é feito de caixas)
+    exclude("argo-model*.json", "draco/**", "lib/GLTFLoader.js", "lib/DRACOLoader.js")
 }
 tasks.named("preBuild") { dependsOn(copyWeb) }
 
