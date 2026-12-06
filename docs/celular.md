@@ -99,6 +99,17 @@ Isso já está simulado no artefato: em Ajustes → Celular → "Testar notifica
 simulada também chega uma notificação de exemplo a cada 80 s. O número do volume fica vermelho
 enquanto está abaixado.
 
+## 4. CarLink (CarPlay ou Android Auto sem fio)
+
+O CarLink manda a tela do celular por Wi-Fi como vídeo, então a Argo OS não consegue ler o que aparece dentro dele. Ela lê o que o app do CarLink publica no Android da central:
+
+- **Música:** se o app do CarLink cria uma sessão de mídia, ela vira uma fonte como o Spotify e o Bluetooth, e ganha prioridade quando está tocando. Os botões vão para o CarLink, que os repassa ao celular. A capa segue a mesma ordem de sempre (sessão → notificação → busca na internet).
+- **Rota:** notificações de navegação (categoria de navegação, Google Maps ou Waze, ou uma notificação do CarLink com distância e instrução) aparecem como um painel com seta no Dirigir e no card de navegação do Início quando a Argo OS não tem rota própria. Tocar no painel abre o CarLink. Dá para desligar em Ajustes → Som e celular → CarLink.
+- **Como o app é reconhecido:** pelo pacote ou pelo nome (CarLink, ZLink, Autokit, Carlinkit, CarPlay, Android Auto, EasyConnection…). Ele ganha um botão no dock, e o "Liberar memória" não o fecha.
+- **Diagnóstico:** em Ajustes → Som e celular → CarLink → "Ver o que o CarLink envia" aparecem as sessões de mídia (com os campos que mandam) e as últimas notificações do CarLink. Se a música ou a rota não aparecerem, abra o CarLink, toque uma música, inicie uma rota no celular e tire uma foto dessa tela: com ela dá para ajustar a leitura para o seu modelo.
+
+Limites: se o CarLink da central não publicar sessão nem notificação, não existe outro caminho para ler os dados (o vídeo do CarPlay/Android Auto não traz texto). Nesse caso a música continua vindo pelo Bluetooth (AVRCP), quando o celular manda.
+
 ## O que testar primeiro na central de verdade
 
 1. Com o celular tocando Spotify pelo Bluetooth, instalar um APK de teste que só lista

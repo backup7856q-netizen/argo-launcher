@@ -127,6 +127,24 @@ class Bridge(private val act: MainActivity) {
         return true
     }
 
+    // ---------- CarLink ----------
+    /** Apps de CarLink instalados: [{pkg,label}]. */
+    @JavascriptInterface fun linkApps(): String = try { CarLink.installed(act).toString() } catch (_: Exception) { "[]" }
+
+    /** Última rota vinda do celular (Maps/Waze/CarLink) ou "". */
+    @JavascriptInterface fun phoneNav(): String = PhoneListenerService.lastNav ?: ""
+
+    /** Tudo que os apps de CarLink publicam na central (sessões de mídia e notificações), para ajustar a leitura. */
+    @JavascriptInterface fun linkInfo(): String {
+        val o = JSONObject()
+        try { o.put("apps", CarLink.installed(act)) } catch (_: Exception) {}
+        o.put("access", PhoneListenerService.status(act))
+        o.put("sessions", JSONArray(PhoneListenerService.sources()))
+        o.put("notifs", CarLink.recorded())
+        PhoneListenerService.lastNav?.let { o.put("nav", JSONObject(it)) }
+        return o.toString()
+    }
+
     @JavascriptInterface fun openSettings() {
         act.runOnUiThread { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
@@ -140,9 +158,10 @@ class Bridge(private val act: MainActivity) {
             .put("storFree", st.availableBytes / 1048576).put("storTotal", st.totalBytes / 1048576).toString()
     }
 
-    /** Apps que nunca fecha: Bluetooth/telefone (música e ligações do celular), teclado, sistema, rádio, GPS. */
+    /** Apps que nunca fecha: Bluetooth/telefone (música e ligações do celular), CarLink, teclado, sistema, rádio, GPS. */
     private val keep = listOf("bluetooth", "phone", "dialer", "telecom", "inputmethod", "keyboard", "systemui",
-        "launcher", "settings", "mcu", "radio", "gps", "carservice", "android.car", "music", "player")
+        "launcher", "settings", "mcu", "radio", "gps", "carservice", "android.car", "music", "player",
+        "carlink", "zlink", "autokit", "carplay", "androidauto", "link", "mirror", "easyconn", "carbit")
 
     /** Fecha os apps parados em segundo plano (os que estão tocando ou em uso não são afetados). */
     @JavascriptInterface fun boost() {
@@ -152,7 +171,7 @@ class Bridge(private val act: MainActivity) {
             val before = mi.availMem
             val pkgs = act.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
                 .map { it.activityInfo.packageName }.distinct()
-                .filter { p -> p != act.packageName && keep.none { p.lowercase().contains(it) } }
+                .filter { p -> p != act.packageName && keep.none { p.lowercase().contains(it) } && !CarLink.isLink(act, p) }
             var n = 0
             for (p in pkgs) try { am.killBackgroundProcesses(p); n++ } catch (_: Exception) {}
             try { Thread.sleep(900) } catch (_: Exception) {}

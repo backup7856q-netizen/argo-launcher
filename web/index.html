@@ -347,6 +347,12 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #whereBtn{position:absolute;right:24px;top:58px;width:300px;display:none;align-items:center;gap:14px;padding:14px 16px;text-align:left}#whereBtn .sv{width:30px;height:30px;color:var(--ac);flex:none}
 #whereBtn b{display:block;font:600 20px Barlow}#whereBtn small{display:block;color:var(--mut);font-size:14px}
 #stage.free #nav,#stage.free #eta{display:none}#stage.free #whereBtn{display:flex}
+#pnav{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:470px;display:none;align-items:center;gap:16px;padding:12px 22px 12px 14px;text-align:left}
+#stage.free.pn #pnav{display:flex}#goNav .ti.img{background-position:center;background-size:70%;background-repeat:no-repeat}#goNav .ti.img .sv{visibility:hidden}#pnI{width:64px;height:64px;flex:none;border-radius:16px;background:var(--ac) center/70% no-repeat;display:grid;place-items:center}#pnI .sv{width:40px;height:40px;color:#fff}#pnI.img .sv{display:none}
+#pnav b{display:block;font:700 30px Barlow;line-height:1.05}#pnav span{display:block;font-size:17px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pnav small{display:block;color:var(--mut);font-size:14px;margin-top:3px}
+#pnav>div+div{min-width:0;flex:1}#pnav em{font-style:normal;font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+#linkDiag{margin:12px 0 0;max-height:260px;overflow:auto;background:#0006;border-radius:12px;padding:12px;font:12px/1.45 monospace;white-space:pre-wrap;word-break:break-all;color:#cfd3da}#linkDiag:empty{display:none}
+.dock .ic[data-act=link][hidden]{display:none}
 #radar{position:absolute;left:28px;top:252px;width:270px;padding:12px 14px;display:none;align-items:center;gap:12px;border-color:#f5a52466}
 #radar.on{display:flex}#radar .ri{width:44px;height:44px;border-radius:12px;background:var(--warn);color:#111;display:grid;place-items:center;flex:none}#radar .ri .sv{width:28px;height:28px;stroke-width:2.2}
 #radar b{display:block;font:600 12px Barlow;letter-spacing:.08em;color:var(--warn)}#radar #radD{display:block;font:600 26px/1.05 "Barlow Semi Condensed";font-variant-numeric:tabular-nums}#radar small{display:block;font-size:13px;color:var(--mut)}
@@ -385,6 +391,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div><div id="navX" hidden><svg class="sv" viewBox="0 0 24 24"><path id="navXP" d="M12 20V5M7 10l5-5 5 5"/></svg><span id="navXT"></span></div></div>
   <div id="eta" class="glass"><button class="end" data-act="endRoute">Encerrar</button><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small><div id="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div><div id="tbL"><span id="tbDone">0 km</span><span id="tbLeft">—</span></div></div>
   <button id="whereBtn" class="glass" data-act="dest"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div><b>Para onde?</b><small>Sem rota · escolher destino</small></div></button>
+  <button id="pnav" class="glass" data-act="linkOpen" aria-label="Rota do celular"><div id="pnI"><svg class="sv" viewBox="0 0 24 24"><path d="M12 20V5M7 10l5-5 5 5"/></svg></div><div><em id="pnSrc">Rota do celular</em><b id="pnD">—</b><span id="pnT"></span><small id="pnS"></small></div></button>
   <div id="mini" class="glass player"><div class="art" data-art></div>
    <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
    <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
@@ -427,6 +434,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <button class="ic" data-act="dest" aria-label="Destinos"><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Destinos</span></button>
   <button class="ic" data-act="car" aria-label="Meu carro"><svg class="sv" viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>Meu carro</span></button>
   <button class="ic" data-act="mus" aria-label="Música"><svg class="sv" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Música</span></button>
+  <button class="ic" data-act="link" aria-label="CarLink" hidden><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2M3 9a5 5 0 0 1 0 6M21 9a5 5 0 0 0 0 6"/></svg><span id="linkLbl">CarLink</span></button>
   <button class="ic" data-act="apps" aria-label="Apps"><svg class="sv" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Apps</span></button>
   <button class="ic" data-act="settings" aria-label="Ajustes"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Ajustes</span></button>
   <span class="sp"></span>
@@ -491,7 +499,10 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div></div>
    <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <label class="trow" style="margin-bottom:12px">Abaixar o volume quando chega notificação<input type="checkbox" class="tg" id="duckOn" checked></label><div class="ctrls"><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
-    <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div></div>
+    <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
+    <div class="card" style="grid-column:1/-1"><h3>CarLink</h3><p id="linkTxt">Com o celular no CarLink (CarPlay ou Android Auto sem fio), a Argo OS lê a música e as setas de rota que o app do CarLink publica na central.</p>
+    <label class="trow">Mostrar as setas de rota do celular no Dirigir<input type="checkbox" class="tg" id="pnavOn" checked></label>
+    <div class="ctrls" style="margin-top:12px"><button class="btn" data-act="linkOpen">Abrir CarLink</button><button class="pbtn" data-act="linkDiag">Ver o que o CarLink envia</button></div><pre id="linkDiag"></pre></div></div>
    <div class="sgrp" data-s="upd" hidden><div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div></div>
    <div class="sgrp" data-s="about" hidden><div class="card"><h3>Se a tela travar</h3><p>Toque 5 vezes rápido no canto de cima à esquerda para abrir o diagnóstico da central, em qualquer tela. Se a tela ficar preta ou cair, a Argo OS abre sozinha no modo seguro, sem o 3D.</p>
@@ -868,7 +879,7 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
   setArt(NOTE+',linear-gradient(135deg,#1a1b20,#0b0b0e)');
   const off=S.mediaOk===false;
   $$('[data-t]').forEach(e=>e.textContent=off?'Permitir acesso à música':'Nada tocando');
-  $$('[data-a]').forEach(e=>e.textContent=off?'Toque aqui e ative a Argo OS na lista':'Dê play no Spotify do celular (Bluetooth)');
+  $$('[data-a]').forEach(e=>e.textContent=off?'Toque aqui e ative a Argo OS na lista':'Dê play no Spotify do celular (Bluetooth ou CarLink)');
   $$('[data-al]').forEach(e=>e.textContent='');
   $$('[data-d]').forEach(e=>e.textContent='0:00');$$('[data-c]').forEach(e=>e.textContent='0:00');$$('[data-p]').forEach(p=>p.style.width='0');
   $$('[data-pp]').forEach(p=>p.setAttribute('d',PLAYP));$$('.src').forEach(e=>e.lastChild.textContent='Música do celular');
@@ -876,9 +887,9 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
    S.mediaConn===false?'Acesso liberado, religando o leitor de música… Se demorar, toque em Atualizar.':
    'Nenhum player ativo. Dê play no Spotify do celular (pelo Bluetooth) ou no Spotify da central.';
   ms.classList.add('noseek');$$('.seekz').forEach(z=>z.classList.add('off'));ms.classList.remove('buf');
-  $('#musSrc').textContent=off?'Sem acesso':'Nada tocando';$('#musSt').innerHTML=esc(st)+(off?' <button class="pbtn" data-act="ntfAccess">Permitir</button>':'');return}
+  $('#musSrc').textContent=off?'Sem acesso':'Nada tocando';$('#musSt').innerHTML=esc(st)+(off?' <button class="pbtn" data-act="ntfAccess">Permitir</button>':LINK.length?' <button class="pbtn" data-act="linkOpen">Abrir '+esc(LINK[0].label)+'</button>':'');return}
  if(S.media){const m=S.media;src=m.src||'Bluetooth';
-  $$('.src').forEach(e=>e.lastChild.textContent=src+(m.bt?' (celular)':''));
+  $$('.src').forEach(e=>e.lastChild.textContent=src+(m.link||m.bt?' (celular)':''));
   setArt(m.art?`center/cover url("${m.art}")`:NOTE+',radial-gradient(circle at 30% 30%,#3a0a0d,#000 75%)');
   $$('[data-t]').forEach(e=>e.textContent=m.title||'Sem título');$$('[data-a]').forEach(e=>e.textContent=m.artist||'');
   $$('[data-al]').forEach(e=>e.textContent=m.album&&m.album!==m.title?m.album:'');
@@ -886,8 +897,8 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
   $$('[data-pp]').forEach(p=>p.setAttribute('d',m.playing?PLAYD:PLAYP));
   const sk=!!m.seek;ms.classList.toggle('noseek',!sk);$$('.seekz').forEach(z=>z.classList.toggle('off',!sk));
   ms.classList.toggle('buf',!!m.buf);$$('[data-cnext]').forEach(b=>b.disabled=m.canNext===false);$$('[data-cprev]').forEach(b=>b.disabled=m.canPrev===false);
-  $('#musSrc').innerHTML='<b>'+esc(src)+'</b>'+(m.bt?' · celular pelo Bluetooth':'')+(m.buf?' · carregando…':m.playing?' · tocando':' · pausado');
-  st=m.err?'O player avisou: '+m.err:!m.dur?'Esta fonte não informa a duração da música.':!sk?'Esta fonte não deixa avançar a música pela central: use anterior e próxima.':'Arraste a barra para ir a outro ponto da música.';
+  $('#musSrc').innerHTML='<b>'+esc(src)+'</b>'+(m.link?' · música do celular':m.bt?' · celular pelo Bluetooth':'')+(m.buf?' · carregando…':m.playing?' · tocando':' · pausado');
+  st=m.err?'O player avisou: '+m.err:m.link&&!m.title?'O CarLink está tocando, mas não mandou o nome da música. Veja em Ajustes → Som e celular → CarLink o que ele envia.':!m.dur?'Esta fonte não informa a duração da música.':!sk?'Esta fonte não deixa avançar a música pela central: use anterior e próxima.':'Arraste a barra para ir a outro ponto da música.';
   $('#musSt').textContent=st;return}
  const t=TR[S.track];
  setArt(`radial-gradient(circle at 30% 70%,${t[3][0]} 0%,transparent 60%),linear-gradient(135deg,${t[3][1]},#000)`);
@@ -1000,6 +1011,7 @@ window.argoNativeEvent=(type,d)=>{try{
  else if(type==='sats'){$('.gps').lastChild.textContent='GPS · '+d.used+' sat.'}
  else if(type==='media'){if(S.seekDrag==null){S.media=d;S.media.t=performance.now();renderTrack();if(!$('#musSheet').hidden)renderSources()}else S.mediaQ=d}
  else if(type==='mediaAccess'){S.mediaOk=!!d.ok;if(d.connected!=null)S.mediaConn=!!d.connected;renderTrack();renderSources()}
+ else if(type==='phoneNav'){S.pnav=d&&!d.none&&(d.title||d.text)?d:null;renderPNav()}
  else if(type==='notif'){notify([d.app||'Celular',NCOL[d.pkg]||'#2c2e36',(d.app||'?')[0].toUpperCase(),d.title||d.app,d.text||''])}
  else if(type==='vol'){S.volMax=d.max||S.volMax;if(!NB&&duck&&d.v!==S.vol){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}S.vol=d.v;$('#volv').textContent=S.vol}
  else if(type==='boost'){renderSys();toast(d.freed>0?'Central otimizada: '+d.freed+' MB liberados':'Central otimizada: memória já estava livre')}
@@ -1022,6 +1034,29 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
   if(S.mediaQ){S.media=S.mediaQ;S.media.t=performance.now();S.mediaQ=null;renderTrack()}if(f!=null)seekTo(f*du)};
  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end)}
 if(NB)setInterval(mediaPoll,10000);
+/* CarLink: apps instalados, setas de rota que o celular publica (Maps/Waze pelo CarLink) e diagnóstico */
+var LINK=[];
+function loadLink(){if(!NB||!NB.linkApps)return;try{LINK=JSON.parse(NB.linkApps())}catch(e){LINK=[]}
+ const b=$('.dock [data-act=link]');b.hidden=!LINK.length;if(LINK.length){$('#linkLbl').textContent=LINK[0].label.length>9?'CarLink':LINK[0].label;b.setAttribute('aria-label',LINK[0].label)}
+ $('#linkTxt').textContent=LINK.length?'Encontrado: '+LINK.map(a=>a.label).join(', ')+'. Com o celular no CarLink (CarPlay ou Android Auto sem fio), a Argo OS lê a música e as setas de rota que esse app publica na central.':
+  'Nenhum app de CarLink encontrado na central. Se o seu tem outro nome, toque em "Ver o que o CarLink envia" com ele aberto e tocando.'}
+function pnavShown(){return!!S.pnav&&store.get('pnavOn',true)}
+function renderPNav(){const n=S.pnav,on=pnavShown();stage.classList.toggle('pn',on);if(!on)return;
+ const dist=/\d+([.,]\d+)?\s?(m|km)\b/i,big=dist.test(n.title)||!n.text?n.title:n.text,small=big===n.title?n.text:n.title;
+ $('#pnSrc').textContent='Rota no '+(n.link?'CarLink':n.src||'celular');$('#pnD').textContent=big||'—';$('#pnT').textContent=small||'';$('#pnS').textContent=n.sub||'';
+ const i=$('#pnI');i.classList.toggle('img',!!n.icon);i.style.backgroundImage=n.icon?`url("${n.icon}")`:''}
+function linkReport(d){const L=[],t=x=>new Date(x).toLocaleTimeString('pt-BR');
+ L.push('Apps de CarLink: '+((d.apps||[]).map(a=>a.label+' ('+a.pkg+')').join(', ')||'nenhum encontrado'));
+ L.push('Acesso a notificações: '+(d.access&&d.access.granted?'liberado':'NÃO liberado')+(d.access&&d.access.connected?' · leitor ligado':''));
+ L.push('','Sessões de música ('+(d.sessions||[]).length+'):');
+ (d.sessions||[]).forEach(x=>L.push('• '+x.label+' ['+x.pkg+']'+(x.link?' ← CarLink':'')+(x.playing?' · tocando':'')+(x.current?' · em uso':'')+'\n  ações '+x.actions+' · campos: '+JSON.stringify(x.meta||{})));
+ L.push('','Notificações do CarLink ('+(d.notifs||[]).length+'):');
+ (d.notifs||[]).forEach(x=>L.push('• '+t(x.t)+' '+x.pkg+(x.ongoing?' · fixa':'')+(x.cat?' · '+x.cat:'')+'\n  '+JSON.stringify(x.extras)));
+ if(!(d.notifs||[]).length)L.push('  nenhuma ainda. Abra o CarLink, toque uma música e inicie uma rota no celular, depois toque de novo.');
+ L.push('','Rota do celular agora: '+(d.nav?(d.nav.title+' · '+d.nav.text+' ('+d.nav.src+')'):'nenhuma'));
+ return L.join('\n')}
+loadLink();if(NB&&NB.phoneNav){try{const v=NB.phoneNav();if(v){S.pnav=JSON.parse(v);renderPNav()}}catch(e){}}
+if(NB)setInterval(loadLink,60000);
 window.argoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function renderSys(){let d=null;if(NB&&NB.sysInfo)try{d=JSON.parse(NB.sysInfo())}catch(e){}
  if(!d){$('#sysTxt').textContent='No APK mostra a memória da central e fecha os apps parados em segundo plano.';return}
@@ -1131,7 +1166,11 @@ stage.addEventListener('change',e=>{const t=e.target;
   it[f]=f==='n'?(t.value.trim()||it.n):f==='dt'?t.value:f==='km'?numI(t.value):numI(t.value)||0;saveCar('mnt');renderCar()}});
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
- endRoute:()=>{goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>{if(RT&&RT.free)ACT.dest();else setMode('drive')},
+ endRoute:()=>{goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>{if(RT&&RT.free&&pnavShown())ACT.linkOpen();else if(RT&&RT.free)ACT.dest();else setMode('drive')},
+ link:()=>ACT.linkOpen(),linkOpen:()=>{const p=(S.pnav&&S.pnav.app)||(S.media&&S.media.link&&S.media.app)||(LINK[0]&&LINK[0].pkg);
+  if(!NB){toast('No APK: abre o CarLink da central');return}if(!p){toast('Nenhum app de CarLink encontrado na central');return}if(!NB.launchApp(p))toast('Não consegui abrir o CarLink')},
+ linkDiag:()=>{const el=$('#linkDiag');if(!NB||!NB.linkInfo){el.textContent='No APK aparece aqui o que o app do CarLink publica na central (música e notificações).';return}
+  let d;try{d=JSON.parse(NB.linkInfo())}catch(e){el.textContent='Erro ao ler: '+e.message;return}el.textContent=linkReport(d)},
  dest:()=>{renderDests();renderFavs();search($('#q').value);renderPv();sheet($('#destSheet').hidden?'destSheet':null)},pvGo:()=>{const r=PVA[PVS];if(PV&&r&&r!=='wait')goPlace(PV,r)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
  car:()=>{renderCar();cTab(S.ctab||'ov');sheet($('#carSheet').hidden?'carSheet':null)},addFill:()=>addFill(),
  setOdo:()=>{const k=numI($('#oK').value);if(!k){toast('Digite o km do painel');return}CAR.odo={km:k,dist:CAR.dist};saveCar('odo');$('#oK').blur();renderCar();toast('Quilometragem salva: '+kmF(k)+' km')},
@@ -1186,6 +1225,7 @@ $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipAp
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix)reroute()};
 if(NB){$('#simCard').hidden=true;S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
+$('#pnavOn').checked=store.get('pnavOn',true);$('#pnavOn').onchange=e=>{store.set('pnavOn',e.target.checked);renderPNav()};
 $('#radSnd').checked=store.get('radSnd',true);$('#radSnd').onchange=e=>store.set('radSnd',e.target.checked);
 $('#autoBoost').checked=store.get('autoBoost',true);$('#autoBoost').onchange=e=>store.set('autoBoost',e.target.checked);
 if(NB&&NB.boost&&store.get('autoBoost',true))setTimeout(()=>{try{NB.boost()}catch(e){}},4000);
@@ -1245,6 +1285,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#hmTurnP').setAttribute('d',ICON[td]);$('#hmTurnD').textContent=S.arrived?'Chegou':fmtD(toTurn);$('#hmTurn').textContent=S.arrived?'Você chegou em '+RT.dest[0]:nxt?nxt.nm:'Chegada: '+RT.dest[0];
   if(RT.free){$('#hmTurnP').setAttribute('d','M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M16 16l4.5 4.5');$('#hmTurnD').textContent='Para onde?';$('#hmTurn').textContent='Sem rota · '+RT.seg[me.i].nm}
   $('#hmArr').textContent=RT.free?'':hm(dd);$('#hmEta').textContent=RT.free?'':S.arrived?'0 min':mins+' min · '+fmtD(rem);$('#hmDest').textContent=RT.free?'Dirigindo sem destino':RT.dest[0];$('#hmBar').style.width=RT.free?'0':Math.min(100,S.s/RT.total*100)+'%';$('#goNav .cta').textContent=RT.free?'Escolher destino ›':'Abrir navegação ›';
+  if(RT.free&&pnavShown()){const n=S.pnav;$('#hmTurnP').setAttribute('d','M12 20V5M7 10l5-5 5 5');$('#hmTurnD').textContent=$('#pnD').textContent;$('#hmTurn').textContent=$('#pnT').textContent||n.sub||'';$('#hmDest').textContent=$('#pnSrc').textContent;$('#hmEta').textContent=n.sub||'';$('#goNav .cta').textContent='Abrir '+(n.link?'CarLink':n.src||'rota')+' ›'}
+  {const ti=$('#goNav .ti'),ic=RT.free&&pnavShown()&&S.pnav.icon||'';if(ti._ic!==ic){ti._ic=ic;ti.classList.toggle('img',!!ic);ti.style.backgroundImage=ic?`url("${ic}")`:''}}
   {const n2=nxt&&RT.steps[k+2],nx=$('#navX'),show=!!nxt&&!S.arrived&&!RT.free;nx.hidden=!show;nav.classList.toggle('hasx',show&&near);
    if(show){const t2=n2?n2.turn||'straight':'end';$('#navXP').setAttribute('d',ICON[t2]);$('#navXT').innerHTML='Depois: <b>'+(n2?SHORT[t2]:'chegada')+'</b> '+esc(n2?(t2==='straight'?'pela ':'na ')+n2.nm:'em '+RT.dest[0])+(n2?' · '+fmtD(RT.cum[n2.i]-RT.cum[nxt.i]):'')}}
   if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';

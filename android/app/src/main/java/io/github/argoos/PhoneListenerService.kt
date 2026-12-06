@@ -68,7 +68,7 @@ class PhoneListenerService : NotificationListenerService() {
             sync(msm?.getActiveSessions(component()))
         } catch (_: SecurityException) {
         }
-        try { activeNotifications?.forEach { fromNotification(it) } } catch (_: Exception) {}
+        try { activeNotifications?.forEach { fromNotification(it) || navFrom(it) } } catch (_: Exception) {}
         Bus.emit("mediaAccess", JSONObject().put("ok", true).put("connected", true))
         choose()
     }
@@ -117,6 +117,9 @@ class PhoneListenerService : NotificationListenerService() {
     private fun btLike(pkg: String) = pkg.contains("bluetooth", true) || pkg.contains(".bt", true) ||
         pkg.contains("a2dp", true) || pkg.contains("btmusic", true) || pkg.contains("avrcp", true)
 
+    /** App de CarLink (CarPlay/Android Auto sem fio): quando está ativo, é a música do celular. */
+    private fun linkLike(pkg: String) = CarLink.isLink(this, pkg)
+
     private fun active(c: MediaController) = c.playbackState?.state.let {
         it == PlaybackState.STATE_PLAYING || it == PlaybackState.STATE_BUFFERING || it == PlaybackState.STATE_CONNECTING
     }
@@ -130,10 +133,12 @@ class PhoneListenerService : NotificationListenerService() {
         val best = all.firstOrNull { pinned != null && it.packageName == pinned }
             ?: all.filter { active(it) }
                 .sortedWith(compareByDescending<MediaController> { hasTitle(it) }
+                    .thenByDescending { linkLike(it.packageName) }
                     .thenByDescending { it.packageName == SPOTIFY }
                     .thenByDescending { btLike(it.packageName) }
                     .thenByDescending { lastPlay[it.sessionToken] ?: 0L }).firstOrNull()
             ?: all.maxByOrNull { lastPlay[it.sessionToken] ?: 0L }?.takeIf { (lastPlay[it.sessionToken] ?: 0L) > 0 }
+            ?: all.firstOrNull { linkLike(it.packageName) && hasTitle(it) }
             ?: all.firstOrNull { it.packageName == SPOTIFY && hasTitle(it) }
             ?: all.firstOrNull { btLike(it.packageName) && hasTitle(it) }
             ?: all.firstOrNull { hasTitle(it) }
@@ -150,9 +155,23 @@ class PhoneListenerService : NotificationListenerService() {
                 .put("playing", active(c))
                 .put("title", c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: nInfo[c.packageName]?.title ?: "")
                 .put("current", c.sessionToken == cur?.sessionToken)
-                .put("pinned", c.packageName == pinned))
+                .put("pinned", c.packageName == pinned).put("link", linkLike(c.packageName))
+                .put("actions", c.playbackState?.actions ?: 0L).put("state", c.playbackState?.state ?: 0)
+                .put("meta", metaKeys(c.metadata)))
         }
         srcJson = a.toString()
+    }
+
+    /** Quais campos a sessão manda (para o diagnóstico do CarLink). */
+    private fun metaKeys(m: MediaMetadata?): JSONObject {
+        val o = JSONObject()
+        m?.keySet()?.forEach { k ->
+            val v = try { m.getText(k)?.toString() } catch (_: Exception) { null }
+            if (!v.isNullOrBlank()) o.put(k.removePrefix("android.media.metadata."), v.take(80))
+            else if (k.contains("DURATION")) o.put("DURATION", m.getLong(k))
+            else if (k.contains("ART") || k.contains("ICON")) o.put(k.removePrefix("android.media.metadata."), if (m.getBitmap(k) != null) "(imagem)" else "")
+        }
+        return o
     }
 
     private val labels = HashMap<String, String>()
@@ -195,7 +214,7 @@ class PhoneListenerService : NotificationListenerService() {
         o.put("canNext", act == 0L || act and PlaybackState.ACTION_SKIP_TO_NEXT != 0L)
         o.put("canPrev", act == 0L || act and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L)
         if (state == PlaybackState.STATE_ERROR) st?.errorMessage?.let { o.put("err", it.toString()) }
-        o.put("app", c.packageName).put("src", label(c.packageName)).put("bt", btLike(c.packageName))
+        o.put("app", c.packageName).put("src", label(c.packageName)).put("bt", btLike(c.packageName)).put("link", linkLike(c.packageName))
 
         val key = "$title|$artist"
         if (key != lastArtKey) { lastArtKey = key; lastArt = null }
@@ -242,7 +261,7 @@ class PhoneListenerService : NotificationListenerService() {
     /** Relê as sessões e as notificações agora (caso algum aviso do Android tenha se perdido). */
     fun refresh() {
         try { sync(msm?.getActiveSessions(component())) } catch (_: Exception) {}
-        try { activeNotifications?.forEach { fromNotification(it) } } catch (_: Exception) {}
+        try { activeNotifications?.forEach { fromNotification(it) || navFrom(it) } } catch (_: Exception) {}
         if (lastArt == null) { Covers.forgetMisses(); lastArtKey = "" }
         choose()
     }
@@ -278,6 +297,7 @@ class PhoneListenerService : NotificationListenerService() {
             val o = JSONObject().put("title", title).put("artist", text).put("album", sub).put("dur", 0).put("pos", 0)
                 .put("playing", true).put("seek", false).put("canNext", true).put("canPrev", true)
                 .put("app", sbn.packageName).put("src", label(sbn.packageName)).put("bt", btLike(sbn.packageName))
+                .put("link", linkLike(sbn.packageName))
             art?.let { o.put("art", toDataUri(it)) }
             fallback = o
             if (cur == null) publish()
@@ -285,7 +305,38 @@ class PhoneListenerService : NotificationListenerService() {
         return true
     }
 
+    // ---------- navegação vinda do celular (CarLink, Google Maps, Waze) ----------
+    private var navKey: String? = null
+    private val distRx = Regex("\\b\\d+([.,]\\d+)?\\s?(m|km|mi|ft)\\b", RegexOption.IGNORE_CASE)
+    private val turnRx = Regex("vire|siga|mantenha|rotat|retorno|saída|saida|pegue|continue|chegada|destino|turn|exit|roundabout|head", RegexOption.IGNORE_CASE)
+
+    /** Notificação de rota: distância até a manobra, instrução, previsão e a seta (imagem grande). */
+    private fun navFrom(sbn: StatusBarNotification): Boolean {
+        val n = sbn.notification
+        val pkg = sbn.packageName
+        val ex = n.extras ?: return false
+        val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
+        val text = (ex.getCharSequence(Notification.EXTRA_TEXT) ?: ex.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString()?.trim() ?: ""
+        val sub = ex.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim() ?: ""
+        val navApp = pkg in NAV_PKGS
+        val isNav = n.category == "navigation" || (navApp && sbn.isOngoing) ||
+            (linkLike(pkg) && (distRx.containsMatchIn(title) || distRx.containsMatchIn(text)) && turnRx.containsMatchIn("$title $text"))
+        if (!isNav || (title.isEmpty() && text.isEmpty())) return false
+        val icon = try { drawableBmp(n.getLargeIcon()?.loadDrawable(this)) } catch (_: Exception) { null }
+        val o = JSONObject().put("app", pkg).put("src", label(pkg)).put("link", linkLike(pkg))
+            .put("title", title).put("text", text).put("sub", sub)
+        icon?.let { o.put("icon", toDataUri(it)) }
+        navKey = sbn.key
+        val js = o.toString()
+        if (js != lastNav) { lastNav = js; Bus.emit("phoneNav", o) }
+        return true
+    }
+
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (sbn.key == navKey) {
+            navKey = null; lastNav = null
+            Bus.emit("phoneNav", JSONObject().put("none", true))
+        }
         if (fallback?.optString("app") == sbn.packageName && sbn.notification.category == Notification.CATEGORY_TRANSPORT) {
             fallback = null
             if (cur == null) publish()
@@ -294,7 +345,9 @@ class PhoneListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
+        if (linkLike(sbn.packageName)) CarLink.record(sbn.packageName, sbn.isOngoing, sbn.notification.category, sbn.notification.extras)
         if (fromNotification(sbn)) return
+        if (navFrom(sbn)) return
         if (sbn.isOngoing) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
@@ -314,6 +367,9 @@ class PhoneListenerService : NotificationListenerService() {
         @Volatile var instance: PhoneListenerService? = null
         @Volatile private var srcJson = "[]"
         const val SPOTIFY = "com.spotify.music"
+        val NAV_PKGS = setOf("com.google.android.apps.maps", "com.waze", "com.google.android.apps.mapslite", "ru.yandex.yandexnavi")
+        /** Última rota vinda do celular (JSON) ou null. */
+        @Volatile var lastNav: String? = null
 
         /** Lista de fontes pronta (pode ser lida pela thread da tela). */
         fun sources(): String = if (instance == null) "[]" else srcJson
