@@ -11,7 +11,8 @@ adaptada para este carro. Visual escuro com detalhes em vermelho, inspirado no p
 
 - `web/index.html`: a interface completa (simulador). É o mesmo código que vai dentro do APK.
 - **Mapa do RS inteiro, offline**: `dist/mapa-rs.zip` (~56 MB), instalado uma vez em Ajustes → Mapa do RS. O APK traz só um mapa pequeno do Vale do Paranhana (`web/mapa-base/`). Dados © colaboradores do OpenStreetMap (ODbL).
-- `web/argo-model*.json`: **ainda o modelo 3D do Argo**. Precisa ser trocado por um Cerato (veja o contexto).
+- `web/cerato-model.json`: carro 3D low poly do Cerato 2012 SX3 (gerado por `tools/mkcerato.py`).
+- `web/radares.json`: radares fixos do RS (OpenStreetMap), gerado por `tools/mkradares.py`.
 - `tools/mkstate.py`: gera o pacote do mapa (tiles, grafo de rotas, busca) a partir do extrato .osm.pbf do RS.
 - `android/`: casca Kotlin com WebView (pacote `io.github.ceratoos`).
 

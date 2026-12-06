@@ -130,14 +130,30 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - APK v0.1.0 (pacote `io.github.ceratoos`), assinado com chave nova (`android/keystore/`, fora do git).
 - Modo de desempenho padrão: **Básico** (bom para 2 GB). Dá para testar Leve em Ajustes → Desempenho.
 
+## 5c. Terceira rodada (v0.2.0)
+
+- **Carro 3D do Cerato 2012 SX3** feito em código (`tools/mkcerato.py` → `web/cerato-model.json`,
+  ~5 mil triângulos, 100 KB), com as medidas oficiais do sedã (4530 x 1775 x 1460 mm, entre-eixos
+  2650 mm, rodas 17"): faróis puxados para trás, grade estreita com moldura cromada, friso cromado
+  nas janelas, coluna C larga, lanternas largas, rodas de liga de 5 raios, placa PFD3G95. O mesmo
+  modelo é usado nos 3 modos de desempenho. Os modelos do Argo saíram (APK de 13,7 → 4,9 MB).
+- **Radares fixos**: `tools/mkradares.py` → `web/radares.json` (589 radares do RS no OpenStreetMap,
+  parte importada do Inmetro; vai dentro do APK). A base da ANTT (rodovias federais concedidas,
+  CC-BY) não respondeu ao servidor daqui; dá para somar depois.
+  - Radares sobre a rota (até 30 m dela, no sentido certo quando o radar tem direção) entram na rota.
+  - A 200 m: aviso abre no alto com o limite (placa), a distância e o tempo até o radar, mais um
+    bipe (desligável em Ajustes → Radares). Fica vermelho e bipa de novo se estiver acima do limite.
+    Fecha sozinho depois de passar.
+  - Fora da rota (GPS real), procura radar num cone de 25° à frente, em até 200 m.
+- **Barra de progresso da viagem** no cartão do destino (tela Dirigir): km feitos, %, km que faltam,
+  pontos amarelos nos radares (ficam cinza depois de passar) e o próximo radar. Barra fina também
+  no cartão da rota no Início. Os radares também aparecem no mapa (PiP).
+- Corrigido: a barra de status do topo ficava espremida (conflito de nome de estilo `.bar`).
+
 ## 6. O que ainda falta
 
-1. **Carro 3D**: `web/argo-model*.json` ainda é o Argo (pintado de preto). Escolhido: "Kia Forte
-   2008" (sedã TD = Cerato 2ª geração) no Sketchfab, de teenlin3, licença CC BY (precisa dar o
-   crédito), uid `e8222efaf11c48caa4cf59857b46a97a`. Tem 1,5 milhão de faces e textura única
-   (pintura branca), gerado por IA. Para baixar, o Sketchfab exige uma conta (token de API).
-   Plano: reduzir para ~17 mil triângulos, escurecer a pintura para preto na textura, pôr a placa
-   e a escala, e gerar `cerato-model-basic.json`.
+1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid
+   `e8222efaf11c48caa4cf59857b46a97a`) exige conta para baixar.
 2. **Consumo, tanque e autonomia**: valores do Argo 1.0 → tanque e médias do Cerato.
 3. **Lembretes**: óleo/rodízio/licenciamento do Argo → do Cerato.
 4. **Tela da York K1000**: confirmar resolução (1280x720? 1024x600? 2000x1200?) e testar o layout.

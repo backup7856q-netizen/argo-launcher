@@ -81,6 +81,26 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #ntf small{display:block;font-size:12px;color:var(--mut)}
 .vol.duck #volv{color:var(--ac)}
 #eta{position:absolute;right:24px;top:58px;padding:12px 18px;text-align:right;min-width:170px}
+#eta{min-width:300px}
+#prog{margin-top:10px;text-align:left}
+.tb{position:relative;height:8px;border-radius:8px;background:#ffffff14;margin:8px 6px 7px}
+.tb>i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#ffffff26,var(--ac));width:0;transition:width .6s linear}
+#tbDots i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 2px #0d0e12}
+#tbDots i.past{background:#55575f}
+#tbCar{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--ac),0 0 12px var(--ac);transition:left .6s linear}
+.tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.tl #tbPct{color:var(--ink);font-weight:600}
+#tbRad{display:block;font-size:13px!important;color:#ffb020!important;margin-top:3px}
+.hb{display:block;height:4px;border-radius:4px;background:#ffffff14;margin-top:6px;overflow:hidden;width:220px}.hb i{display:block;height:100%;width:0;background:var(--ac);transition:width .6s}
+#radar{position:absolute;left:50%;top:186px;z-index:7;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border:1px solid #ffb02066;
+ transform:translate(-50%,-34px) scale(.92);opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+#stage[data-mode=home] #radar{top:64px}
+#radar.on{transform:translate(-50%,0);opacity:1}
+#radar .rs{width:62px;height:62px;border-radius:50%;background:#fff;border:6px solid #e3262f;display:grid;place-items:center;font:700 25px "Barlow Semi Condensed";color:#111;box-sizing:border-box}
+#radar b{display:block;font-size:12px;letter-spacing:.14em;color:#ffb020}
+#radar .rd{font:600 30px/1.05 "Barlow Semi Condensed"}
+#radar small{display:block;color:#cfd0d6;font-size:14px}
+#radar.over{border-color:var(--ac);background:#3a0d10ee}#radar.over .rd{color:#ff6b6b}
+.tg{display:flex;gap:10px;align-items:center;font-size:15px}
 #etaT{font:600 28px/1 "Barlow Semi Condensed";display:block}#eta span{color:#cfd0d6;font-size:15px;display:block}#eta small{color:var(--mut);font-size:14px}
 .player{display:flex;align-items:center;gap:14px}
 .art{border-radius:12px;flex:none;position:relative;overflow:hidden}
@@ -109,7 +129,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #stage.arrived #arrive{display:block}
 .search{width:100%;box-sizing:border-box;font:500 20px Barlow;color:var(--ink);background:#ffffff0d;border:1px solid #ffffff18;border-radius:14px;padding:14px 18px;outline:none}
 .search:focus{border-color:var(--ac)}
-.bar{height:6px;border-radius:6px;background:#ffffff14;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.pbar{height:6px;border-radius:6px;background:#ffffff14;margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
 .upd .btn+.btn{margin-left:8px}
 .dests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dest{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#ffffff0a;text-align:left;min-height:64px}
@@ -190,7 +210,9 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Rumo</span></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div></div>
-  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small></div>
+  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small>
+   <div id="prog"><div class="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div>
+    <div class="tl"><span id="tbDone">0 km</span><span id="tbPct">0%</span><span id="tbLeft">—</span></div><small id="tbRad"></small></div></div>
   <div id="mini" class="glass player"><div class="art" data-art></div>
    <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
    <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
@@ -224,7 +246,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <div class="two"><span>Tempo <b id="ttime">0 min</b></span><span>Máx <b id="vmax">0</b> km/h</span></div></div>
    <div class="card small"><h3>Três Coroas</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div></div>
   </div>
-  <button id="goNav" class="glass" data-act="drive"><div><b id="hmDest">Navegação</b><small id="hmEta">—</small></div><span class="cta">Abrir mapa ›</span></button>
+  <button id="goNav" class="glass" data-act="drive"><div><b id="hmDest">Navegação</b><small id="hmEta">—</small><span class="hb"><i id="hmBar"></i></span></div><span class="cta">Abrir mapa ›</span></button>
  </div>
 
  <div class="dock">
@@ -248,9 +270,11 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
-   <div class="card"><h3>Desempenho</h3><p>Básico: carro low poly e 3D a 30 qps, para centrais com 1–2 GB. Leve: carro mais detalhado. Alta: tudo no máximo.</p><div class="seg" id="segQ"></div></div>
+   <div class="card"><h3>Desempenho</h3><p>Básico: 3D simples a 30 qps, ideal para a York K1000 (2 GB). Leve: luz e sombras melhores. Alta: reflexos e tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Mapa do RS</h3><p id="mapTxt">Carregando…</p>
-    <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="bar"><i></i></div></div>
+    <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
+   <div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos do OpenStreetMap. Aviso a 200 m com o limite e o tempo até o radar.</p>
+    <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -261,7 +285,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
      <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
     <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div>
   </div></div>
- <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
+ <div id="radar" class="glass" role="alert"><div class="rs" id="radL">60</div><div><b>RADAR</b><div class="rd" id="radD">200 m</div><small id="radT">—</small></div></div>
+<div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
  <div id="toast"></div>
 </div></div></div>
 
@@ -372,7 +397,7 @@ function buildRoute(r,dest){const f=r.pts,P=[];for(let i=0;i<f.length;i+=2)P.pus
  for(let k=1;k<steps.length;k++){const i=steps[k].i,b=P[i];let j=i,m=i;while(j>0&&cum[i]-cum[j]<35)j--;while(m<P.length-1&&cum[m]-cum[i]<35)m++;
   let x=hd(b,P[m])-hd(P[j],b);x=Math.atan2(Math.sin(x),Math.cos(x))*180/Math.PI;steps[k].turn=x>28?(x>120?'uright':'right'):x<-28?(x<-120?'uleft':'left'):'straight'}
  const lims=seg.map((g,i)=>g.sp||townLimit(P[i][0],P[i][1],g.c));
- return{P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta:r.time}}
+ const R_={P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta:r.time};R_.radars=routeRadars(R_);return R_}
 function at(s){const R=RT;let lo=0,hi=R.cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;R.cum[m]<=s?lo=m:hi=m}
  const a=R.P[lo],b=R.P[Math.min(lo+1,R.P.length-1)],L=(R.cum[lo+1]-R.cum[lo])||1,t=Math.min(1,(s-R.cum[lo])/L);
  return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,i:Math.min(lo,R.seg.length-1),h:Math.atan2(b[0]-a[0],-(b[1]-a[1]))}}
@@ -394,6 +419,54 @@ function searchPlaces(q,here){q=norm(q.trim());if(q.length<2)return[];let[qa,qc]
 const RECENT=()=>store.get('recent',[]);
 function addRecent(p){const r=RECENT().filter(q=>!(q[0]===p[0]&&Math.abs(q[2]-p[2])<50&&Math.abs(q[3]-p[3])<50));r.unshift(p.slice(0,5));store.set('recent',r.slice(0,8))}
 
+// ---- radares fixos (web/radares.json, gerado por tools/mkradares.py) ----
+let RADARS=[];
+fetch('radares.json').then(r=>r.json()).then(d=>{RADARS=d.r;$('#radTxt').textContent=RADARS.length+' radares fixos no RS (OpenStreetMap). Aviso a 200 m com o limite e o tempo até o radar.';
+ if(RT){RT.radars=routeRadars(RT);renderTripDots()}}).catch(()=>{});
+// radares que ficam sobre a rota (até 30 m dela, no sentido certo quando o radar tem direção)
+function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Map();let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+ const put=(x,y,i)=>{const k=Math.floor(x/C)*1e6+Math.floor(y/C);let a=grid.get(k);if(!a)grid.set(k,a=[]);if(a[a.length-1]!==i)a.push(i)};
+ for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/50));
+  for(let k=0;k<=n;k++)put(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,i);
+  x1=Math.min(x1,a[0],b[0]);x2=Math.max(x2,a[0],b[0]);y1=Math.min(y1,a[1],b[1]);y2=Math.max(y2,a[1],b[1])}
+ const out=[];
+ for(const r of RADARS){const[x,y,ms,dir]=r;if(x<x1-60||x>x2+60||y<y1-60||y>y2+60)continue;let best=31,bs=0,bi=-1,bh=0;
+  const cx=Math.floor(x/C),cy=Math.floor(y/C);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=grid.get((cx+a)*1e6+cy+b);if(!L)continue;
+   for(const i of L){const p=P[i],q=P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],l2=dx*dx+dy*dy||1;let t=((x-p[0])*dx+(y-p[1])*dy)/l2;t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(x-p[0]-dx*t,y-p[1]-dy*t);if(d<best){best=d;bi=i;bs=R.cum[i]+Math.sqrt(l2)*t;bh=Math.atan2(dx,-dy)*180/Math.PI}}}
+  if(bi<0)continue;
+  if(dir>=0){let df=Math.abs(((bh-dir)%360+540)%360-180);if(df>75)continue}
+  if(out.some(o=>Math.abs(o.s-bs)<40))continue;
+  out.push({s:bs,lim:ms||R.lims[bi],x,y})}
+ return out.sort((a,b)=>a.s-b.s)}
+function renderTripDots(){const L=RT.radars||[];$('#tbDots').innerHTML=L.map(r=>`<i style="left:${(r.s/RT.total*100).toFixed(2)}%"></i>`).join('')}
+let AC=null;
+function beep(n){if(!$('#radSnd').checked)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ for(let k=0;k<n;k++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+k*0.2;o.type='sine';o.frequency.value=k%2?880:1175;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.22,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.15);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.17)}}catch(e){}}
+// fora da rota (GPS real): radar à frente num cone de 25° em até 200 m
+const CONE=new Map();
+function coneRadar(x,y,hd,lim){let best=null,bd=201;for(let i=0;i<RADARS.length;i++){const r=RADARS[i],dx=r[0]-x,dy=r[1]-y,d=Math.hypot(dx,dy);if(d>bd)continue;
+  let a=Math.atan2(dx,-dy)-hd;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>0.44)continue;
+  if(r[3]>=0){let df=Math.abs(((hd*180/Math.PI-r[3])%360+540)%360-180);if(df>75)continue}
+  bd=d;if(!CONE.has(i))CONE.set(i,{lim:r[2]||lim,x:r[0],y:r[1]});best=CONE.get(i);best.d=d}
+ return best}
+function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
+ for(const r of L)if(r.s>S.s-12){nx=r;d=r.s-S.s;break}
+ if(d>200&&real()&&G.fix){const c=coneRadar(G.x,G.y,S.hd,lim);if(c){nx=c;d=c.d}}
+ const el=$('#radar'),show=nx&&d<=200&&d>-12&&!S.arrived;
+ if(show){if(S.radarOn!==nx){S.radarOn=nx;beep(2)}el.classList.add('on');$('#radL').textContent=nx.lim||'?';
+  $('#radD').textContent=d<=5?'agora':Math.round(d/5)*5+' m';const ms=S.speed/3.6;
+  $('#radT').textContent=d<=5?'passando pelo radar':ms>1?'em '+Math.max(1,Math.round(d/ms))+' s · limite '+nx.lim+' km/h':'limite '+nx.lim+' km/h';
+  const over=nx.lim&&S.speed>nx.lim+2;el.classList.toggle('over',!!over);if(over&&!nx.warned&&d<120){nx.warned=true;beep(4)}}
+ else if(S.radarOn){S.radarOn=null;el.classList.remove('on','over')}
+ // barra de progresso da viagem
+ const pct=Math.max(0,Math.min(1,S.s/(RT.total||1)));$('#tbF').style.width=(pct*100).toFixed(1)+'%';$('#tbCar').style.left=(pct*100).toFixed(1)+'%';
+ $('#hmBar').style.width=(pct*100).toFixed(1)+'%';
+ $('#tbPct').textContent=Math.round(pct*100)+'%';$('#tbDone').textContent=fmtD(S.s)+' feitos';$('#tbLeft').textContent='faltam '+fmtD(Math.max(0,RT.total-S.s));
+ const dots=$('#tbDots').children;let nr=null;for(let i=0;i<L.length;i++){const past=L[i].s<S.s-12;if(dots[i])dots[i].classList.toggle('past',past);if(!past&&!nr)nr=L[i]}
+ $('#tbRad').textContent=!RADARS.length?'':nr?'Próximo radar: '+nr.lim+' km/h em '+fmtD(Math.max(0,nr.s-S.s))+' · '+L.length+' na rota':L.length?'Sem mais radares até o destino':'Nenhum radar na rota'}
 const RSTY=[['#5b4a50',26,3.2],['#4a4c56',22,2.8],['#3a3c46',18,2.4],['#2c2e36',14,1.8],['#1f2128',10,1.2]];
 function drawMap(cv,o){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!MM||!RT)return;const dpr=Math.min(devicePixelRatio,LITE?1:2);
@@ -416,6 +489,7 @@ function drawMap(cv,o){
  const P=RT.P,si=me.i,step=Math.max(1,Math.floor(P.length/4000));
  c.strokeStyle='#4a4c55';c.lineWidth=Math.max(4/z,10);c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=si;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(me.x,me.y);c.stroke();
  c.beginPath();c.moveTo(me.x,me.y);for(let i=si+1;i<P.length;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(P[P.length-1][0],P[P.length-1][1]);c.strokeStyle=S.accent+'40';c.lineWidth=Math.max(13/z,30);c.stroke();c.strokeStyle=S.accent;c.lineWidth=Math.max(5/z,12);c.stroke();
+ c.fillStyle='#ffb020';c.strokeStyle='#0a0b0e';c.lineWidth=2/z;for(const q of RT.radars||[]){if(q.s<S.s-12)continue;c.beginPath();c.arc(q.x,q.y,6/z,0,7);c.fill();c.stroke()}
  c.restore();
  const W2S=(x,y)=>{const dx=(x-mx)*z,dy=(y-my)*z,cs=Math.cos(-rot),sn=Math.sin(-rot);return[cx+dx*cs-dy*sn,cy+dx*sn+dy*cs]};
  c.textAlign='center';c.textBaseline='middle';
@@ -529,7 +603,7 @@ const sh=(()=>{const c=document.createElement('canvas');c.width=c.height=128;con
  gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(0.6,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.4,4.9),new THREE.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=0.012;car.add(shadow);
 
-// modelo real do Argo (exportado do SketchUp); o desenhado por código fica até ele carregar
+// Cerato 2012 SX3 low poly (tools/mkcerato.py); o desenhado por código fica até ele carregar
 const redGlass=PM({color:0x7a0000,emissive:0x5a0000,roughness:0.08,clearcoat:1,transparent:true,opacity:0.92});
 const ambGlass=PM({color:0xb35a00,emissive:0x3a1a00,roughness:0.08,clearcoat:1,transparent:true,opacity:0.9});
 const clearGlass=PM({color:0xcfd6df,roughness:0.05,metalness:0.2,clearcoat:1,transparent:true,opacity:0.55});
@@ -550,16 +624,15 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
 if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.CeratoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
-const loadGLB=(ok)=>fetch(BASIC?'argo-model-basic.json':LITE?'argo-model-lite.json':'argo-model.json').then(r=>r.json()).then(j=>{const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
+let CARJ=null;const loadGLB=(ok)=>fetch('cerato-model.json').then(r=>r.json()).then(j=>{CARJ=j;const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
   const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){if(BASIC)o.material=new THREE.MeshLambertMaterial({color:o.material.color});else o.material.envMapIntensity=0.8}});
 
  m.traverse(o=>{if(o.isMesh&&o.material&&/asdf|Bandeira|barras/.test(o.material.name))o.visible=false});
  const pm=SM({map:plateTex(PLATE),roughness:0.45,metalness:0.05});
- const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pf.position.set(0,0.464,-2.066);pf.rotation.y=Math.PI;m.add(pf);
- const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);pr.position.set(0,0.465,2.031);pr.rotation.x=-0.314;m.add(pr);
- for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar(0.97);setTimeout(precompile,50);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
+ for(const[x,y,z,rx,ry]of(CARJ&&CARJ.plates)||[[0,0.464,-2.066,0,Math.PI],[0,0.465,2.031,-0.314,0]]){const q=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.13),pm);q.position.set(x,y,z);q.rotation.set(rx,ry,0);m.add(q)}
+ for(const k in MATMAP)MATMAP[k].side=THREE.DoubleSide;m.scale.setScalar((CARJ&&CARJ.scale)||0.97);setTimeout(precompile,50);for(const c of [...car.children])if(c!==shadow)car.remove(c);car.add(m);
 });
 const show=new THREE.Group();scene.add(show);show.scale.set(1,1,1);
 {const f=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshBasicMaterial({color:0x020203}));f.rotation.x=-Math.PI/2;show.add(f)}
@@ -610,7 +683,7 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
  chevMesh=swapMesh(chevMesh,geoOf(cp),chevMat);
  glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat)}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
-function startDrive(){buildRoads3D();rebuildAhead();S.ch=S.hd}
+function startDrive(){buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
 function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
 function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex)}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
@@ -674,6 +747,7 @@ function renderMapCard(){const t=$('#mapTxt');if(!t)return;
  if(!NB)$('#mapS').textContent='No simulador, coloque a pasta do mapa em web/mapa/.'}
 // o foco no campo de busca não pode rolar a tela inteira (só os painéis rolam)
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1&&!t.closest('.sheet')&&(t.scrollTop||t.scrollLeft)){t.scrollTop=0;t.scrollLeft=0}},true);
+$('#radSnd').checked=store.get('radSnd',true);$('#radSnd').onchange=e=>store.set('radSnd',e.target.checked);
 $('#q').addEventListener('input',()=>{clearTimeout(S.qT);S.qT=setTimeout(renderDests,180)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&DL.length){e.target.blur();goTo(0)}});
 // ---- Ponte com o APK (window.CeratoNative). No navegador fica tudo simulado. ----
@@ -790,6 +864,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
+  updRadar(lim);
   const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
   {const deg=((S.hd*180/Math.PI)%360+360)%360;$('#gearv').textContent=RUMO[Math.round(deg/45)%8];$('#gearT').textContent='Rumo '+Math.round(deg)+'°'}
   const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);$('#navD').textContent=fmtD(toTurn);

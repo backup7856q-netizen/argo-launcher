@@ -1,1 +1,1 @@
-{"version":"0.1.0","apk":"dist/cerato-os.apk","notes":"Primeira versão do Cerato: mapa do RS inteiro, busca de destino, câmbio automático, placa PFD3G95","mapa":"dist/mapa-rs.zip","mapaVersao":"20261206"}
+{"version": "0.2.0", "apk": "dist/cerato-os.apk", "notes": "Carro 3D do Cerato 2012 SX3, alertas de radar, barra de progresso da viagem", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
