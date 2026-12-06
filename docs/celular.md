@@ -29,6 +29,19 @@ do Android. A launcher lê essa sessão assim:
 4. Para a sessão ativa, `MediaController.getMetadata()` traz título, artista e duração, e
    `getPlaybackState()` traz a posição e se está tocando.
 5. Os botões da launcher chamam `controller.getTransportControls().play() / pause() / skipToNext()`.
+   Se o app de Bluetooth não declara essas ações, a launcher manda a tecla de mídia direto para a sessão.
+
+**Como a Argo OS escolhe e mostra a música (v0.8.0):**
+- acompanha todas as sessões de mídia; a escolhida é a fonte fixada pelo usuário ou, senão, a que
+  está tocando (com título), dando preferência ao Spotify e ao Bluetooth do celular;
+- também pega a sessão pela notificação do player (`EXTRA_MEDIA_SESSION`), para centrais em que a
+  lista de sessões vem vazia, e usa o título/texto dessa notificação se a sessão vier sem nome;
+- mostra título, artista e álbum exatamente como a sessão manda; a posição avança na tela a partir do
+  último aviso do player e é conferida de novo depois de cada comando;
+- a aba **Música** (dock) tem capa grande, barra que dá para arrastar e ±15 s quando o app aceita
+  (`ACTION_SEEK_TO`), fontes, botão Atualizar e o estado do acesso;
+- a tela confere a cada 10 s se o acesso está liberado e o serviço ligado (pede ao Android para
+  religar o serviço se ele caiu) e relê as sessões quando nada está tocando.
 
 **Risco conhecido:** algumas centrais chinesas usam um app de Bluetooth próprio que não publica
 MediaSession. Se a Essgoo for assim, as alternativas são, em ordem:
@@ -38,10 +51,10 @@ MediaSession. Se a Essgoo for assim, as alternativas são, em ordem:
   direto no celular, com capa e tudo.
 
 **Capa do álbum:** o AVRCP só manda a capa na versão 1.6 com "Cover Art", e poucas centrais
-suportam. Opções:
-- o app companheiro manda a capa junto com a notificação da música (mais confiável);
-- ou a API do Spotify (`GET /v1/me/player/currently-playing`) usando a internet do hotspot.
-  Exige login na conta Spotify uma vez (OAuth). Para controlar a música pela API é preciso Spotify Premium.
+suportam. A Argo OS tenta, nesta ordem: a imagem da sessão de mídia; a URI de capa da sessão
+(`content://` do Spotify instalado na central); a imagem grande da notificação do player; e, por
+fim, uma busca pelo nome da música e do artista no iTunes Search e no Deezer pela internet do
+hotspot (sem login nem chave). As 40 últimas capas ficam na memória.
 
 ## 2. Notificações do celular
 

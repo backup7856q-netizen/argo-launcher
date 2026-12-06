@@ -63,3 +63,13 @@ para `dist/argo-os.apk` e atualize a versão em `dist/version.json`.
 A chave de assinatura (`argo-release.jks` + `keystore.properties`) **não fica no git**. Coloque os
 dois arquivos em `android/keystore/` antes de gerar. Sem a mesma chave, o Android não aceita
 instalar a versão nova por cima da antiga. Guarde uma cópia em lugar seguro.
+
+## Se a tela ficar preta ou travar
+
+- Toque 5 vezes rápido no canto de cima à esquerda: abre o diagnóstico da central (versão do Android
+  e do WebView, últimos erros) com os botões "Tentar de novo", "Modo seguro (sem 3D)", "Ajustes do
+  Android", "Trocar tela inicial" e "Atualizar WebView".
+- Se a página não abre, cai ou aparece toda preta, a Argo OS liga sozinha o **modo seguro** (tudo
+  funciona, só o desenho 3D fica parado). Para voltar, toque no aviso vermelho no alto da tela ou em
+  Ajustes → Sobre.
+

@@ -18,7 +18,13 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -31,11 +37,29 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var web: WebView
+    private var webOrNull: WebView? = null
+    private lateinit var root: FrameLayout
+    private var splash: TextView? = null
+    private var diag: View? = null
+    private var ready = false
+    private var crashes = 0
+    private var blackChecks = 0
+    private val errs = ArrayDeque<String>()
+    private val prefs by lazy { getSharedPreferences("argo", MODE_PRIVATE) }
+    /** Modo seguro: a página abre sem o 3D (WebGL), para centrais com WebView/GPU problemáticos. */
+    var safe: Boolean
+        get() = prefs.getBoolean("safe", false)
+        set(v) { prefs.edit().putBoolean("safe", v).apply() }
     private lateinit var audio: AudioManager
     private val main = Handler(Looper.getMainLooper())
     private var pageReady = false
@@ -78,18 +102,73 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         immersive()
 
-        web = WebView(this)
-        setContentView(web)
-        web.setBackgroundColor(0xFF000000.toInt())
-        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
-        web.settings.offscreenPreRaster = false
+        // erro fatal do app: guarda o motivo para mostrar na próxima abertura (em vez de só tela preta)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
+                prefs.edit().putString("fatal", sw.toString().take(1500)).putBoolean("safe", true).commit()
+            } catch (_: Throwable) {}
+            prev?.uncaughtException(t, e)
+        }
+        root = TapRoot(this) { showDiag("Diagnóstico aberto pelo atalho (5 toques no canto de cima à esquerda).") }
+            .apply { setBackgroundColor(0xFF000000.toInt()) }
+        setContentView(root)
+        splash = TextView(this).apply {
+            text = "Argo OS " + BuildConfig.VERSION_NAME + "\niniciando…" + (if (safe) "\n(modo seguro, sem 3D)" else "")
+            textSize = 22f; setTextColor(0xFF9A9CA5.toInt()); gravity = Gravity.CENTER
+            setBackgroundColor(0xFF000000.toInt())
+        }
+        root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        Bus.sink = { type, data -> push(type, data) }
+
+        // a última abertura não chegou ao fim: abre no modo seguro desta vez
+        val failedBoots = prefs.getInt("failedBoots", 0)
+        if (failedBoots >= 2 && !safe) { safe = true; logErr("as últimas aberturas não terminaram: modo seguro ligado") }
+        prefs.edit().putInt("failedBoots", failedBoots + 1).apply()
+        prefs.getString("fatal", null)?.let { f ->
+            prefs.edit().remove("fatal").apply()
+            logErr(f)
+            main.postDelayed({ showDiag("O app fechou com erro na última vez (detalhes abaixo). Foi ligado o modo seguro.") }, 300)
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (diag != null) { hideDiag(); return }
+                val w = webOrNull ?: return
+                // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
+                w.evaluateJavascript("window.argoBack?argoBack():false") { r ->
+                    if (r != "true") moveTaskToBack(true)
+                }
+            }
+        })
+        createWeb()
+        askLocation()
+    }
+
+    /** Cria o WebView e carrega a central. Sem WebView no Android, mostra a tela de socorro. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createWeb() {
+        pageReady = false; ready = false
+        webOrNull?.let { root.removeView(it); try { it.destroy() } catch (_: Exception) {} }
+        webOrNull = null
+        val w = try { WebView(this) } catch (e: Throwable) {
+            logErr("WebView não abriu: " + e.javaClass.simpleName + ": " + e.message)
+            showDiag("O Android System WebView desta central não abriu. Atualize ou ative o \"Android System WebView\" (ou o Chrome) nas configurações de apps.")
+            return
+        }
+        webOrNull = w
+        root.addView(w, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        w.setBackgroundColor(0xFF000000.toInt())
+        w.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        w.settings.offscreenPreRaster = false
         // A página da Argo OS tem prioridade na memória (o Android mata outras coisas antes)
-        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+        if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-        web.settings.apply {
+        w.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
@@ -102,8 +181,14 @@ class MainActivity : ComponentActivity() {
             loadWithOverviewMode = true
             textZoom = 100
         }
-        web.webChromeClient = WebChromeClient()
-        web.webViewClient = object : WebViewClient() {
+        w.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR)
+                    logErr(m.message() + " (" + (m.sourceId() ?: "").substringAfterLast('/') + ":" + m.lineNumber() + ")")
+                return false
+            }
+        }
+        w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(r.url)
 
@@ -113,22 +198,116 @@ class MainActivity : ComponentActivity() {
                 Bus.lastMedia?.let { push("media", it) }
                 sendVolume()
             }
-        }
-        web.addJavascriptInterface(Bridge(this), "ArgoNative")
 
-        Bus.sink = { type, data -> push(type, data) }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
-                web.evaluateJavascript("window.argoBack?argoBack():false") { r ->
-                    if (r != "true") moveTaskToBack(true)
+            override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+                // o motor da página caiu (falta de memória ou GPU): recria em vez de ficar preto
+                crashes++
+                logErr("motor da página caiu (" + (if (d.didCrash()) "travou" else "sem memória") + "), vez " + crashes)
+                if (crashes >= 2 && !safe) safe = true
+                main.post {
+                    if (crashes >= 4) { root.removeView(v); webOrNull = null; showDiag("A tela da central caiu várias vezes seguidas.") }
+                    else createWeb()
                 }
+                return true
             }
-        })
+        }
+        w.addJavascriptInterface(Bridge(this), "ArgoNative")
+        w.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (safe) "?safe=1" else "")
+        // se a página não avisar que abriu em 45 s, mostra o diagnóstico (com opção de continuar esperando)
+        main.postDelayed({ if (!ready && webOrNull === w && diag == null) showDiag("A tela da central não terminou de abrir.") }, 45_000)
+    }
 
-        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
-        askLocation()
+    // ---------- Partida da tela e socorro ----------
+    fun logErr(m: String) {
+        main.post { errs.addLast(m); while (errs.size > 12) errs.removeFirst() }
+        android.util.Log.w("ArgoOS", m)
+    }
+
+    fun onPageReady() = main.post {
+        ready = true; crashes = 0; hideDiag()
+        prefs.edit().putInt("failedBoots", 0).apply()
+        splash?.let { root.removeView(it) }; splash = null
+        main.postDelayed({ checkBlack() }, 2500)
+    }
+
+    fun onBootFailed(m: String) = main.post { logErr(m); showDiag(m) }
+    fun reloadSafe(on: Boolean) = main.post { safe = on; blackChecks = 0; hideDiag(); createWeb() }
+
+    /** Confere se a tela realmente aparece: algumas centrais montam a página mas a GPU desenha tudo preto. */
+    private fun checkBlack() {
+        if (Build.VERSION.SDK_INT < 26 || diag != null || webOrNull == null) return
+        val w = window.decorView.width; val hh = window.decorView.height
+        if (w <= 0 || hh <= 0) return
+        val bmp = android.graphics.Bitmap.createBitmap(w / 4, hh / 4, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            android.view.PixelCopy.request(window, bmp, { res ->
+                if (res != android.view.PixelCopy.SUCCESS) return@request
+                var lit = 0
+                val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+                for (c in px) { val l = ((c shr 16) and 255) + ((c shr 8) and 255) + (c and 255); if (l > 240) lit++ }
+                bmp.recycle()
+                if (lit * 1000 < px.size) onBlack() else blackChecks = 0
+            }, main)
+        } catch (e: Throwable) { logErr("PixelCopy: " + e.message) }
+    }
+
+    private fun onBlack() {
+        blackChecks++
+        logErr("a página abriu mas a tela ficou preta (tentativa $blackChecks)")
+        when (blackChecks) {
+            1 -> if (!safe) { safe = true; createWeb() } else { webOrNull?.setLayerType(View.LAYER_TYPE_SOFTWARE, null); main.postDelayed({ checkBlack() }, 2500) }
+            2 -> { webOrNull?.setLayerType(View.LAYER_TYPE_SOFTWARE, null); main.postDelayed({ checkBlack() }, 2500) }
+            else -> showDiag("A página abriu, mas a central desenha a tela toda preta.")
+        }
+    }
+
+    private fun hideDiag() { diag?.let { root.removeView(it) }; diag = null }
+
+    private fun webViewInfo(): String = try {
+        val p = WebViewCompat.getCurrentWebViewPackage(this)
+        if (p == null) "nenhum" else p.packageName + " " + p.versionName
+    } catch (e: Throwable) { "?" }
+
+    /** Tela nativa de socorro: nunca deixa a central presa numa tela preta. */
+    private fun showDiag(why: String) {
+        hideDiag()
+        val d = 1.coerceAtLeast(resources.displayMetrics.density.toInt())
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32 * d, 24 * d, 32 * d, 24 * d)
+            setBackgroundColor(0xFF0B0B0D.toInt())
+        }
+        fun txt(s: String, size: Float, color: Int) = TextView(this).apply { text = s; textSize = size; setTextColor(color); setPadding(0, 4 * d, 0, 4 * d) }
+        box.addView(txt("Argo OS " + BuildConfig.VERSION_NAME, 26f, 0xFFFFFFFF.toInt()))
+        box.addView(txt(why, 18f, 0xFFFF5A5F.toInt()))
+        val info = StringBuilder()
+            .append("Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(") · ")
+            .append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n")
+            .append("WebView: ").append(webViewInfo()).append("\n")
+            .append("Modo seguro (sem 3D): ").append(if (safe) "ligado" else "desligado").append(" · quedas: ").append(crashes)
+        if (errs.isNotEmpty()) info.append("\n\nÚltimos erros:\n").append(errs.joinToString("\n"))
+        box.addView(txt(info.toString(), 14f, 0xFFB8BAC2.toInt()))
+        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 12 * d, 0, 0) }
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun btn(row: LinearLayout, label: String, act: () -> Unit) = row.addView(Button(this).apply {
+            text = label; isAllCaps = false; textSize = 16f
+            setOnClickListener { try { act() } catch (_: Exception) {} }
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(4 * d, 4 * d, 4 * d, 4 * d) })
+        btn(row1, "Tentar de novo") { hideDiag(); crashes = 0; blackChecks = 0; createWeb() }
+        btn(row1, if (safe) "Abrir no modo normal" else "Abrir no modo seguro (sem 3D)") { crashes = 0; reloadSafe(!safe) }
+        if (webOrNull != null && !ready) btn(row1, "Continuar esperando") { hideDiag() }
+        else if (webOrNull != null) btn(row1, "Fechar") { hideDiag() }
+        btn(row2, "Ajustes do Android") { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        btn(row2, "Trocar tela inicial") { startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        btn(row2, "Atualizar WebView") {
+            val pk = try { WebViewCompat.getCurrentWebViewPackage(this)?.packageName } catch (_: Throwable) { null } ?: "com.google.android.webview"
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pk")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (_: Exception) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$pk")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+        box.addView(row1); box.addView(row2)
+        val sv = ScrollView(this).apply { setBackgroundColor(0xFF0B0B0D.toInt()); addView(box) }
+        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
+        diag = sv
     }
 
     fun isDefaultHome(): Boolean {
@@ -181,8 +360,8 @@ class MainActivity : ComponentActivity() {
         )
         sendVolume()
         startLocation()
-        web.onResume()
-        web.resumeTimers()
+        webOrNull?.onResume()
+        webOrNull?.resumeTimers()
         // Estado do acesso à música/notificações (a tela mostra o aviso se faltar)
         val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
         val cn = android.content.ComponentName(this, PhoneListenerService::class.java)
@@ -196,8 +375,8 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         // Em segundo plano a tela 3D para de desenhar (economiza a central).
-        web.onPause()
-        web.pauseTimers()
+        webOrNull?.onPause()
+        webOrNull?.pauseTimers()
         try { unregisterReceiver(volReceiver) } catch (_: Exception) {}
     }
 
@@ -209,7 +388,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Bus.sink = null
         stopLocation()
-        web.destroy()
+        webOrNull?.destroy()
         super.onDestroy()
     }
 
@@ -217,7 +396,7 @@ class MainActivity : ComponentActivity() {
     fun push(type: String, data: JSONObject) {
         main.post {
             if (!pageReady) return@post
-            web.evaluateJavascript("window.argoNativeEvent&&argoNativeEvent('$type',$data)", null)
+            webOrNull?.evaluateJavascript("window.argoNativeEvent&&argoNativeEvent('$type',$data)", null)
         }
     }
 
@@ -272,5 +451,22 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
         }
         locStarted = false
+    }
+}
+
+/** Raiz da tela: 5 toques rápidos no canto de cima à esquerda abrem o diagnóstico (saída de emergência). */
+class TapRoot(ctx: Context, private val onSecret: () -> Unit) : FrameLayout(ctx) {
+    private var n = 0
+    private var t0 = 0L
+    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            val lim = 120 * resources.displayMetrics.density
+            if (e.x < lim && e.y < lim) {
+                val now = System.currentTimeMillis()
+                if (now - t0 > 3000) { n = 0; t0 = now }
+                if (++n >= 5) { n = 0; post { onSecret() } }
+            }
+        }
+        return false
     }
 }

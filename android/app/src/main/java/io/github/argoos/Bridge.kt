@@ -63,6 +63,19 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun mediaCmd(cmd: String) {
         act.runOnUiThread { PhoneListenerService.command(act, cmd) }
     }
+    /** Relê sessões e notificações de música agora. */
+    @JavascriptInterface fun mediaRefresh() { act.runOnUiThread { PhoneListenerService.refresh() } }
+    /** Pula para o segundo [sec] da música (só se o app aceitar: ver "seek" no evento media). */
+    @JavascriptInterface fun mediaSeek(sec: Double) { act.runOnUiThread { PhoneListenerService.seek(sec) } }
+    // ---------- Partida da tela (diagnóstico e modo seguro) ----------
+    @JavascriptInterface fun ready() { act.onPageReady() }
+    @JavascriptInterface fun jsError(m: String) = act.logErr(m)
+    @JavascriptInterface fun bootFailed(m: String) { act.onBootFailed(m) }
+    @JavascriptInterface fun safeMode() { act.reloadSafe(true) }
+    @JavascriptInterface fun safeOff() { act.reloadSafe(false) }
+    @JavascriptInterface fun isSafe(): Boolean = act.safe
+    /** {granted, connected}: acesso liberado e serviço ligado (religa se preciso). */
+    @JavascriptInterface fun mediaStatus(): String = PhoneListenerService.status(act).toString()
 
     @JavascriptInterface fun hasNotifAccess(): Boolean {
         val flat = Settings.Secure.getString(act.contentResolver, "enabled_notification_listeners") ?: return false

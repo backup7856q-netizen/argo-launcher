@@ -4,6 +4,9 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -11,7 +14,10 @@ import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Base64
@@ -22,22 +28,33 @@ import java.io.ByteArrayOutputStream
 
 /**
  * Com o "Acesso a notificações" liberado, este serviço:
- *  - acompanha TODAS as sessões de mídia da central e escolhe a certa (a que está tocando,
- *    de preferência a do Bluetooth do celular, ou a fonte fixada pelo usuário);
- *  - aceita sessões que chegam pela notificação do app de música (algumas centrais só expõem assim);
+ *  - acompanha TODAS as sessões de mídia da central e escolhe a certa (fonte fixada pelo usuário;
+ *    senão a que está tocando, com preferência para o Spotify e para o Bluetooth do celular);
+ *  - pega sessões também pela notificação do app de música (algumas centrais só expõem assim) e usa
+ *    o título, o texto e a imagem dessa notificação quando a sessão vem sem dados;
+ *  - acha a capa: imagem da sessão, URI da sessão, imagem da notificação ou busca na internet;
  *  - repassa as notificações comuns para a tela.
+ *
+ * Tudo aqui roda na thread principal (callbacks do Android e comandos da tela via runOnUiThread).
+ * A lista de fontes fica pronta em [srcJson] para a tela ler de qualquer thread.
  */
 class PhoneListenerService : NotificationListenerService() {
 
     private var msm: MediaSessionManager? = null
     private val ctls = LinkedHashMap<MediaSession.Token, MediaController>()
     private val cbs = HashMap<MediaSession.Token, MediaController.Callback>()
+    private val fromNotif = HashSet<MediaSession.Token>()
     private var cur: MediaController? = null
-    private var lastPlay = HashMap<MediaSession.Token, Long>()
+    private val lastPlay = HashMap<MediaSession.Token, Long>()
     private var lastArtKey = ""
     private var lastArt: String? = null
     private val recent = HashMap<String, Long>()
     private var fallback: JSONObject? = null
+    val handler = Handler(Looper.getMainLooper())
+
+    /** Última notificação de player de cada app: título, texto e imagem grande. */
+    private class NInfo(val title: String, val text: String, val sub: String, val art: Bitmap?)
+    private val nInfo = HashMap<String, NInfo>()
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list -> sync(list) }
 
@@ -52,14 +69,17 @@ class PhoneListenerService : NotificationListenerService() {
         } catch (_: SecurityException) {
         }
         try { activeNotifications?.forEach { fromNotification(it) } } catch (_: Exception) {}
-        Bus.emit("mediaAccess", JSONObject().put("ok", true))
+        Bus.emit("mediaAccess", JSONObject().put("ok", true).put("connected", true))
+        choose()
     }
 
     override fun onListenerDisconnected() {
         try { msm?.removeOnActiveSessionsChangedListener(sessionsListener) } catch (_: Exception) {}
         ctls.keys.toList().forEach { drop(it) }
         cur = null
+        srcJson = "[]"
         if (instance === this) instance = null
+        Bus.emit("mediaAccess", JSONObject().put("ok", true).put("connected", false))
     }
 
     // ---------- sessões ----------
@@ -74,121 +94,202 @@ class PhoneListenerService : NotificationListenerService() {
             override fun onMetadataChanged(m: MediaMetadata?) { if (cur?.sessionToken == t) publish() else choose() }
             override fun onSessionDestroyed() { drop(t); choose() }
         }
-        try { c.registerCallback(cb) } catch (_: Exception) { return }
+        try { c.registerCallback(cb, handler) } catch (_: Exception) { return }
         ctls[t] = c; cbs[t] = cb
         if (c.playbackState?.state == PlaybackState.STATE_PLAYING) lastPlay[t] = SystemClock.elapsedRealtime()
     }
 
     private fun drop(t: MediaSession.Token) {
         cbs.remove(t)?.let { cb -> try { ctls[t]?.unregisterCallback(cb) } catch (_: Exception) {} }
-        ctls.remove(t); lastPlay.remove(t)
+        ctls.remove(t); lastPlay.remove(t); fromNotif.remove(t)
         if (cur?.sessionToken == t) cur = null
     }
 
     private fun sync(list: List<MediaController>?) {
         val l = list ?: emptyList()
         val keep = l.map { it.sessionToken }.toSet()
-        // sessões vindas de notificação ficam até serem destruídas
         l.forEach { add(it) }
-        ctls.keys.filter { it !in keep && !fromNotif.contains(it) }.forEach { drop(it) }
+        // sessões vindas de notificação ficam até serem destruídas
+        ctls.keys.filter { it !in keep && it !in fromNotif }.forEach { drop(it) }
         choose()
     }
 
-    private val fromNotif = HashSet<MediaSession.Token>()
-
     private fun btLike(pkg: String) = pkg.contains("bluetooth", true) || pkg.contains(".bt", true) ||
         pkg.contains("a2dp", true) || pkg.contains("btmusic", true) || pkg.contains("avrcp", true)
+
+    private fun active(c: MediaController) = c.playbackState?.state.let {
+        it == PlaybackState.STATE_PLAYING || it == PlaybackState.STATE_BUFFERING || it == PlaybackState.STATE_CONNECTING
+    }
+
+    private fun hasTitle(c: MediaController) = !c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank() ||
+        !nInfo[c.packageName]?.title.isNullOrBlank()
 
     private fun choose() {
         val pinned = getSharedPreferences("argo", MODE_PRIVATE).getString("mediaSource", null)
         val all = ctls.values.toList()
         val best = all.firstOrNull { pinned != null && it.packageName == pinned }
-            ?: all.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-                .sortedWith(compareByDescending<MediaController> { btLike(it.packageName) }
+            ?: all.filter { active(it) }
+                .sortedWith(compareByDescending<MediaController> { hasTitle(it) }
+                    .thenByDescending { it.packageName == SPOTIFY }
+                    .thenByDescending { btLike(it.packageName) }
                     .thenByDescending { lastPlay[it.sessionToken] ?: 0L }).firstOrNull()
             ?: all.maxByOrNull { lastPlay[it.sessionToken] ?: 0L }?.takeIf { (lastPlay[it.sessionToken] ?: 0L) > 0 }
-            ?: all.firstOrNull { btLike(it.packageName) }
+            ?: all.firstOrNull { it.packageName == SPOTIFY && hasTitle(it) }
+            ?: all.firstOrNull { btLike(it.packageName) && hasTitle(it) }
+            ?: all.firstOrNull { hasTitle(it) }
             ?: all.firstOrNull()
         if (best?.sessionToken != cur?.sessionToken) { cur = best; lastArtKey = "" }
         publish()
     }
 
-    fun sources(): JSONArray {
+    private fun cacheSources() {
         val pinned = getSharedPreferences("argo", MODE_PRIVATE).getString("mediaSource", null)
         val a = JSONArray()
         for (c in ctls.values) {
             a.put(JSONObject().put("pkg", c.packageName).put("label", label(c.packageName))
-                .put("playing", c.playbackState?.state == PlaybackState.STATE_PLAYING)
-                .put("title", c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "")
+                .put("playing", active(c))
+                .put("title", c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: nInfo[c.packageName]?.title ?: "")
                 .put("current", c.sessionToken == cur?.sessionToken)
                 .put("pinned", c.packageName == pinned))
         }
-        return a
+        srcJson = a.toString()
     }
 
-    private fun label(pkg: String) = try {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
-    } catch (_: Exception) { pkg }
+    private val labels = HashMap<String, String>()
+    private fun label(pkg: String) = labels.getOrPut(pkg) {
+        if (pkg == SPOTIFY) "Spotify"
+        else try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
+    }
+
+    private fun str(m: MediaMetadata?, vararg keys: String): String {
+        if (m == null) return ""
+        for (k in keys) { val v = m.getString(k); if (!v.isNullOrBlank()) return v.trim() }
+        return ""
+    }
 
     private fun publish() {
         val c = cur
-        if (c == null) { Bus.emit("media", fallback ?: JSONObject().put("none", true)); return }
+        if (c == null) { cacheSources(); Bus.emit("media", fallback ?: JSONObject().put("none", true)); return }
         val m = c.metadata
         val st = c.playbackState
+        val ni = nInfo[c.packageName]
         val o = JSONObject()
-        o.put("title", m?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: "")
-        o.put("artist", m?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
-            ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: "")
-        o.put("dur", (m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L).coerceAtLeast(0L) / 1000.0)
+        val title = str(m, MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE).ifEmpty { ni?.title ?: "" }
+        val artist = str(m, MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
+            MediaMetadata.METADATA_KEY_AUTHOR, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE).ifEmpty { ni?.text ?: "" }
+        val album = str(m, MediaMetadata.METADATA_KEY_ALBUM).ifEmpty { ni?.sub ?: "" }
+        o.put("title", title).put("artist", artist).put("album", album)
+        val dur = (m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L).coerceAtLeast(0L)
+        o.put("dur", dur / 1000.0)
         var pos = st?.position ?: 0L
         if (st != null && st.state == PlaybackState.STATE_PLAYING && st.lastPositionUpdateTime > 0) {
             pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
         }
+        if (dur > 0) pos = pos.coerceAtMost(dur)
         o.put("pos", pos.coerceAtLeast(0L) / 1000.0)
-        o.put("playing", st?.state == PlaybackState.STATE_PLAYING)
-        o.put("app", c.packageName).put("src", label(c.packageName))
-        val key = o.optString("title") + "|" + o.optString("artist")
-        if (key != lastArtKey) {
-            lastArtKey = key
+        val state = st?.state ?: PlaybackState.STATE_NONE
+        o.put("playing", state == PlaybackState.STATE_PLAYING)
+        o.put("buf", state == PlaybackState.STATE_BUFFERING || state == PlaybackState.STATE_CONNECTING)
+        val act = st?.actions ?: 0L
+        o.put("seek", act and PlaybackState.ACTION_SEEK_TO != 0L && dur > 0)
+        o.put("canNext", act == 0L || act and PlaybackState.ACTION_SKIP_TO_NEXT != 0L)
+        o.put("canPrev", act == 0L || act and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L)
+        if (state == PlaybackState.STATE_ERROR) st?.errorMessage?.let { o.put("err", it.toString()) }
+        o.put("app", c.packageName).put("src", label(c.packageName)).put("bt", btLike(c.packageName))
+
+        val key = "$title|$artist"
+        if (key != lastArtKey) { lastArtKey = key; lastArt = null }
+        if (lastArt == null && title.isNotBlank()) {
+            val again = { got: Bitmap? -> if (got != null) handler.post { if (lastArtKey == key) publish() }; Unit }
+            // 1) imagem que o app põe na sessão de mídia
             val bmp = m?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m?.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: m?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-            lastArt = bmp?.let { toDataUri(it) }
+            // 2) URI da sessão (o Spotify manda content:// em alta)
+            val uri = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI)
+                .mapNotNull { m?.getString(it) }.firstOrNull { it.isNotBlank() }
+            val got = bmp ?: uri?.let { Covers.cached("u:$it") }
+                // 3) imagem grande da notificação do player, se é da mesma música
+                ?: ni?.art?.takeIf { ni.title.isEmpty() || ni.title == title }
+                // 4) busca pelo nome da música
+                ?: Covers.cached(key)
+            if (got != null) lastArt = toDataUri(got)
+            else if (uri != null && !Covers.tried("u:$uri")) Covers.fromUri(this, uri, "u:$uri", again)
+            else if (!Covers.tried(key)) Covers.fetch(title, artist, album, again)
         }
         lastArt?.let { o.put("art", it) }
+        cacheSources()
         Bus.emit("media", o)
     }
 
     private fun toDataUri(b: Bitmap): String {
-        val s = 240f / maxOf(b.width, b.height)
-        val sc = if (s < 1f) Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true) else b
+        val s = 320f / maxOf(b.width, b.height)
+        val sc = if (s < 1f) Bitmap.createScaledBitmap(b, maxOf(1, (b.width * s).toInt()), maxOf(1, (b.height * s).toInt()), true) else b
         val out = ByteArrayOutputStream()
-        sc.compress(Bitmap.CompressFormat.JPEG, 80, out)
+        sc.compress(Bitmap.CompressFormat.JPEG, 85, out)
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 
+    private fun drawableBmp(d: Drawable?): Bitmap? {
+        if (d == null) return null
+        if (d is BitmapDrawable) return d.bitmap
+        val w = d.intrinsicWidth.takeIf { it > 0 } ?: return null
+        val h = d.intrinsicHeight.takeIf { it > 0 } ?: return null
+        val b = Bitmap.createBitmap(minOf(w, 320), minOf(h, 320), Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, b.width, b.height); d.draw(Canvas(b))
+        return b
+    }
+
+    /** Relê as sessões e as notificações agora (caso algum aviso do Android tenha se perdido). */
+    fun refresh() {
+        try { sync(msm?.getActiveSessions(component())) } catch (_: Exception) {}
+        try { activeNotifications?.forEach { fromNotification(it) } } catch (_: Exception) {}
+        if (lastArt == null) { Covers.forgetMisses(); lastArtKey = "" }
+        choose()
+    }
+
     // ---------- notificações ----------
-    /** Notificação de player (estilo mídia): pega a sessão dela ou, sem sessão, título/artista. */
+    /** Notificação de player: pega a sessão dela, o texto e a imagem. Sem sessão, vira fonte "só texto". */
     private fun fromNotification(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
         val ex = n.extras ?: return false
+        @Suppress("DEPRECATION")
         val tok: MediaSession.Token? = if (Build.VERSION.SDK_INT >= 33)
             ex.getParcelable(Notification.EXTRA_MEDIA_SESSION, MediaSession.Token::class.java)
-        else @Suppress("DEPRECATION") ex.getParcelable(Notification.EXTRA_MEDIA_SESSION)
+        else ex.getParcelable(Notification.EXTRA_MEDIA_SESSION)
+        if (tok == null && n.category != Notification.CATEGORY_TRANSPORT) return false
+        val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
+        val text = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim() ?: ""
+        val sub = ex.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim() ?: ""
+        val art = try { drawableBmp(n.getLargeIcon()?.loadDrawable(this)) } catch (_: Exception) { null }
+        val old = nInfo[sbn.packageName]
+        nInfo[sbn.packageName] = NInfo(title, text, sub, art)
+        val changed = old == null || old.title != title || old.text != text || (old.art == null && art != null)
         if (tok != null) {
             if (!ctls.containsKey(tok)) {
                 try { add(MediaController(this, tok)); fromNotif.add(tok); choose() } catch (_: Exception) {}
+            } else if (changed && cur?.packageName == sbn.packageName) {
+                if (lastArt == null || old?.title != title) lastArtKey = ""
+                publish()
             }
             return true
         }
-        if (n.category == Notification.CATEGORY_TRANSPORT) {
-            val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return true
-            val text = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
-            fallback = JSONObject().put("title", title).put("artist", text).put("dur", 0).put("pos", 0)
-                .put("playing", true).put("app", sbn.packageName).put("src", label(sbn.packageName))
+        // player sem sessão (só a notificação)
+        if (title.isNotEmpty()) {
+            val o = JSONObject().put("title", title).put("artist", text).put("album", sub).put("dur", 0).put("pos", 0)
+                .put("playing", true).put("seek", false).put("canNext", true).put("canPrev", true)
+                .put("app", sbn.packageName).put("src", label(sbn.packageName)).put("bt", btLike(sbn.packageName))
+            art?.let { o.put("art", toDataUri(it)) }
+            fallback = o
             if (cur == null) publish()
-            return true
         }
-        return false
+        return true
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (fallback?.optString("app") == sbn.packageName && sbn.notification.category == Notification.CATEGORY_TRANSPORT) {
+            fallback = null
+            if (cur == null) publish()
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -211,32 +312,65 @@ class PhoneListenerService : NotificationListenerService() {
 
     companion object {
         @Volatile var instance: PhoneListenerService? = null
+        @Volatile private var srcJson = "[]"
+        const val SPOTIFY = "com.spotify.music"
 
-        fun sources(): String = instance?.sources()?.toString() ?: "[]"
+        /** Lista de fontes pronta (pode ser lida pela thread da tela). */
+        fun sources(): String = if (instance == null) "[]" else srcJson
 
         fun pin(ctx: Context, pkg: String?) {
             ctx.getSharedPreferences("argo", Context.MODE_PRIVATE).edit().putString("mediaSource", pkg).apply()
             instance?.choose()
         }
 
-        /** play/pausa/próxima/anterior na fonte escolhida. Sem sessão, manda tecla de mídia. */
+        /** Acesso liberado? Serviço ligado? Se liberado mas desligado, pede ao Android para religar. */
+        fun status(ctx: Context): JSONObject {
+            val flat = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
+            val cn = ComponentName(ctx, PhoneListenerService::class.java)
+            val granted = flat.split(":").any { it == cn.flattenToString() }
+            val i = instance
+            if (granted && i == null) {
+                try { NotificationListenerService.requestRebind(cn) } catch (_: Exception) {}
+            }
+            return JSONObject().put("granted", granted).put("connected", i != null)
+        }
+
+        /** Chamar na thread principal. */
+        fun refresh() { instance?.refresh() }
+
+        /** Pula para o segundo [sec] da música, se o app aceitar. Chamar na thread principal. */
+        fun seek(sec: Double): Boolean {
+            val s = instance ?: return false
+            val c = s.cur ?: return false
+            if ((c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO == 0L) return false
+            c.transportControls.seekTo((sec * 1000).toLong().coerceAtLeast(0L))
+            s.handler.postDelayed({ s.publish() }, 400)
+            return true
+        }
+
+        /** play/pausa/próxima/anterior na fonte escolhida. Sem sessão, manda tecla de mídia. Chamar na thread principal. */
         fun command(ctx: Context, cmd: String) {
-            val c = instance?.cur
+            val s = instance
+            val c = s?.cur
             if (c != null) {
                 val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
                 val actions = c.playbackState?.actions ?: 0L
                 val need = when (cmd) {
                     "next" -> PlaybackState.ACTION_SKIP_TO_NEXT
                     "prev" -> PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                    "pause" -> PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
+                    "play" -> PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE
                     else -> if (playing) PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE
                             else PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE
                 }
                 if (actions and need != 0L) {
                     val t = c.transportControls
                     when (cmd) {
-                        "playpause" -> if (playing) t.pause() else t.play()
                         "next" -> t.skipToNext()
                         "prev" -> t.skipToPrevious()
+                        "play" -> t.play()
+                        "pause" -> t.pause()
+                        else -> if (playing) t.pause() else t.play()
                     }
                 } else {
                     // App de Bluetooth que não declara as ações: manda a tecla de mídia direto para a sessão.
@@ -244,17 +378,21 @@ class PhoneListenerService : NotificationListenerService() {
                     c.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
                     c.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, code))
                 }
-                return
+            } else {
+                val am = ctx.getSystemService(AudioManager::class.java)
+                val code = keyFor(cmd, am.isMusicActive)
+                am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+                am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             }
-            val am = ctx.getSystemService(AudioManager::class.java)
-            val code = keyFor(cmd, am.isMusicActive)
-            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
-            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+            // confere o resultado: alguns apps (e o AVRCP) não avisam a mudança
+            s?.let { sv -> sv.handler.postDelayed({ sv.publish() }, 800); sv.handler.postDelayed({ sv.refresh() }, 2500) }
         }
 
         private fun keyFor(cmd: String, playing: Boolean) = when (cmd) {
             "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
             "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+            "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
             else -> if (playing) KeyEvent.KEYCODE_MEDIA_PAUSE else KeyEvent.KEYCODE_MEDIA_PLAY
         }
     }
