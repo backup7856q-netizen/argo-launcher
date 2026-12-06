@@ -314,7 +314,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
     <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
-   <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
+   <div class="card" style="grid-column:1/-1" id="simCard"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
      <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
@@ -808,7 +808,7 @@ $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button da
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix)reroute()};
-if(NB){S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
+if(NB){$('#simCard').hidden=true;S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
 $('#autoBoost').checked=store.get('autoBoost',true);$('#autoBoost').onchange=e=>store.set('autoBoost',e.target.checked);
 if(NB&&NB.boost&&store.get('autoBoost',true))setTimeout(()=>{try{NB.boost()}catch(e){}},4000);
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};
