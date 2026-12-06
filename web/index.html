@@ -76,7 +76,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #nav.far #navI{width:40px;height:40px;border-radius:11px;background:#ffffff14}#nav.far #navI .sv{width:24px;height:24px}
 #nav.far #navD{font-size:20px;display:inline}#nav.far #navS{font-size:15px;color:#cfd0d6}#nav.far #navN{display:none}
 #nav.near #navBar{opacity:1}#nav.now #navI{animation:pulse 1s infinite}
-#ntf{position:absolute;right:24px;top:172px;width:360px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:7;
+#ntf{position:absolute;right:24px;top:204px;width:360px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:7;
  transform:translateX(420px);opacity:0;transition:transform .35s,opacity .35s;pointer-events:none}
 #stage[data-mode=home] #ntf{right:auto;left:50%;top:56px;margin-left:-180px;transform:translateY(-90px)}
 #ntf.on{transform:none!important;opacity:1;pointer-events:auto}
@@ -97,7 +97,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #mini{position:absolute;left:24px;bottom:88px;width:430px;padding:12px}
 #mini .art{width:64px;height:64px}
 #pip{position:absolute;right:24px;bottom:88px;width:420px;height:280px;overflow:hidden;padding:0;transition:width .3s,height .3s}
-#pip.big{width:620px;height:430px}
+#pip.big{width:620px;height:400px}
 #pip .ph{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;z-index:2;background:linear-gradient(#0d0e12f0,#0d0e1200);cursor:move;touch-action:none;font-weight:600;font-size:15px}
 #pip .ph .sp{flex:1}#pip .ph button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}#pip .ph .sv{width:20px;height:20px}
 .dotl{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
@@ -145,8 +145,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #goNav>div{flex:1;min-width:0}
 #goNav .ti{width:58px;height:58px;border-radius:14px;background:var(--ac);display:grid;place-items:center;flex:none;color:#fff}#goNav .ti .sv{width:34px;height:34px;stroke-width:2.4}
 #goNav:active{background:#16171c}
-#goNav b{font:600 21px/1.15 "Barlow Semi Condensed";display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goNav small{color:var(--mut);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hmTurnD{color:#fff!important;font:600 15px "Barlow Semi Condensed"!important}
+#goNav b{display:block}#goNav small{color:var(--mut);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #goNav .cta{margin-left:auto;padding:14px 18px;border-radius:12px;background:#ffffff12;color:#fff;font-weight:600;flex:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
 .mapc{cursor:pointer}.mapc .lab{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;z-index:2;font-weight:600;gap:10px}
@@ -202,6 +201,111 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ftab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.ftab th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 8px}.ftab td{text-align:right;padding:8px;border-top:1px solid var(--line)}
 .ftab th:first-child,.ftab td:first-child{text-align:left}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
+/* ---- v0.6: refino das telas ---- */
+.lab{font:600 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#6c6e78}
+.est{font:500 11px Barlow;color:#7a7c86;border:1px solid #ffffff1c;border-radius:6px;padding:1px 5px;letter-spacing:.04em}
+/* Início */
+#carHead h2{font-size:38px}
+#carStats{top:180px;display:block}
+.fuelc{display:block;width:100%;padding:14px 18px;text-align:left}
+.fuelc .top{display:flex;align-items:baseline;gap:8px}.fuelc .top b{font:600 40px/1 "Barlow Semi Condensed";font-variant-numeric:tabular-nums}.fuelc .top b small{font-size:22px;margin-left:1px}
+.fuelc .top>small{color:var(--mut);font-size:14px}.fuelc .est{margin-left:auto;align-self:center}
+#fuelM{display:flex;gap:4px;margin:12px 0 8px}#fuelM i{flex:1;height:10px;border-radius:3px;background:var(--ok)}#fuelM i.off{background:#ffffff14}
+#fuelM.wn i:not(.off){background:var(--warn)}#fuelM.bd i:not(.off){background:var(--ac)}
+.fuelc .row{display:flex;justify-content:space-between;align-items:baseline;color:var(--mut);font-size:14px}.fuelc .row b{color:#fff;font:600 19px "Barlow Semi Condensed"}.fuelc .row b small{font-size:14px;color:var(--mut);margin-left:3px}
+.mini2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.mini2>div{padding:10px 16px}
+.mini2 b{display:block;font:600 24px/1.1 "Barlow Semi Condensed";font-variant-numeric:tabular-nums}.mini2 b small{font-size:14px;color:var(--mut);font-weight:500;margin-left:3px}.mini2 span{font-size:13px;color:var(--mut)}
+#rem{top:402px;width:300px;display:block;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--ink)}
+#rem .rh{display:flex;justify-content:space-between;padding:8px 10px 4px}#rem .rh span:last-child{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut)}
+#rem div.rr{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;background:none}
+#rem .rr i{width:8px;height:8px;border-radius:50%;flex:none;background:#ffffff40}#rem .rr i.warn{background:var(--warn)}#rem .rr i.bad{background:var(--ac)}
+#rem .rr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rem .rr b{font:600 15px "Barlow Semi Condensed";white-space:nowrap}
+#rem:active{background:#16171c}#rem:active div{background:none}
+.grid{top:62px;height:auto;grid-template-rows:auto auto}
+.medc{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:14px;padding:16px;align-items:center}
+.medc .art{width:96px;height:96px;min-height:0;margin:0;grid-row:1/4}
+.medc .src,.medc .pt,.medc .pa{grid-column:2}.medc .src{align-self:end}.medc .pt{font-size:20px}.medc .pa{align-self:start;font-size:15px}
+.medc .prog,.medc .tm,.medc .ctl{grid-column:1/-1}.medc .prog{margin-top:14px}
+.medc .ctl{justify-content:space-between!important;padding:0 18px}.medc .ctl .pp{width:60px;height:60px}
+.small h3{font:600 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#6c6e78}.small .big{font-size:30px}
+#goNav{display:block;width:560px;padding:0;overflow:hidden;background:#101115f2}
+#goNav .m{display:flex;align-items:center;gap:16px;padding:14px}
+#goNav .ti{width:70px;height:70px;border-radius:16px}#goNav .ti .sv{width:40px;height:40px;stroke-width:2.6}
+#goNav .tx{flex:1;min-width:0}#goNav .tx b{font:600 30px/1 "Barlow Semi Condensed";font-variant-numeric:tabular-nums}
+#goNav .tx span{display:block;font:600 19px Barlow;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goNav .et{text-align:right;flex:none}#goNav .et b{font:600 26px/1.1 "Barlow Semi Condensed";font-variant-numeric:tabular-nums}
+#goNav .ft{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+#goNav .ft .pb{flex:1;height:4px;border-radius:4px;background:#ffffff14;overflow:hidden}#goNav .ft .pb i{display:block;height:100%;width:0;background:var(--ac)}
+#goNav .ft .cta{margin:0;padding:0;background:none;color:#fff;font-weight:600;border-radius:0}
+/* Dirigir */
+#spdCard{position:absolute;left:28px;top:58px;padding:12px 18px 12px 16px}
+#spdCard #spdBox{position:static}#spd{font-size:90px}
+#spdCard #gear{position:static;margin-top:10px;padding:10px 0 0;border-top:1px solid var(--line);background:none;border-radius:0}
+#spdCard #gear b{width:auto;height:auto;padding:3px 9px;border-radius:8px;font-size:18px}
+#nav{flex-wrap:wrap}
+#navX{flex:1 0 100%;order:9;display:flex;align-items:center;gap:8px;margin:2px -22px -12px -14px;padding:9px 16px;border-top:1px solid var(--line);background:#ffffff08;color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden}
+#navX b{color:#fff;font-weight:600}#navX .sv{width:18px;height:18px;flex:none}#navX span{overflow:hidden;text-overflow:ellipsis}
+#nav.far #navX,#navX[hidden]{display:none}#nav.hasx #navBar{bottom:46px}
+#eta{text-align:left;width:200px;min-width:0}#etaT{font-size:34px}#eta span{font-size:14px;color:var(--mut);margin-top:4px}#etaBar{height:5px;margin:12px 0 8px}#eta small{display:block;color:#d7d8dd}
+/* Meu carro */
+#carSheet,#destSheet,#setSheet{display:flex;flex-direction:column;overflow:hidden;padding:22px 40px 18px}
+#carSheet[hidden],#destSheet[hidden],#setSheet[hidden]{display:none}
+.sheet h2 .plate{font:600 16px/1 "Barlow Semi Condensed";letter-spacing:.1em;color:#111;background:#f2f2f0;border-radius:5px;padding:4px 10px 3px;border-top:5px solid #1f3f8f;vertical-align:middle;margin-left:10px}
+.kband{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:none}
+.kband>div{padding:12px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.kband b{display:block;font:600 28px/1.15 "Barlow Semi Condensed";margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kband small{color:var(--mut);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kband .wn{border-color:#f5a52455}.kband .wn .lab{color:var(--warn)}.kband .bd{border-color:#e3262f66}.kband .bd .lab{color:var(--ac)}
+.tabs{display:flex;gap:6px;margin:14px 0;flex:none}
+.tabs button{height:52px;padding:0 20px;border-radius:12px;font:600 17px Barlow;color:var(--mut)}
+.tabs button.on{background:#ffffff12;color:#fff;box-shadow:inset 0 -3px 0 var(--ac)}
+.tabs .btn{margin-left:auto;height:52px;padding:0 22px;color:#fff}
+.cpane{flex:1;min-height:0;overflow:auto}
+.ovg{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;height:100%}
+.ovg>.card{padding:14px 18px}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.mb:last-child{border:0}
+.mb span{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb b{font:600 16px "Barlow Semi Condensed";text-align:right}
+.mb .pb{grid-column:1/-1;height:6px;border-radius:4px;background:#ffffff12;overflow:hidden}.mb .pb i{display:block;height:100%;border-radius:4px;background:#ffffff55}
+.mb.m-wn b{color:var(--warn)}.mb.m-wn .pb i{background:var(--warn)}.mb.m-bd b{color:var(--ac)}.mb.m-bd .pb i{background:var(--ac)}.mb.m-mt b{color:var(--mut);font:500 14px Barlow}
+.chh{display:flex;justify-content:space-between;align-items:center}.chh span{font-size:13px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px;margin:26px 0 8px;position:relative}
+.bars .avg{position:absolute;left:0;right:0;border-top:1px dashed #ffffff40}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font:600 14px "Barlow Semi Condensed";font-variant-numeric:tabular-nums}
+.bars div{max-width:84px}.bars{justify-content:center}.bax{justify-content:center}.bax span{max-width:84px}.bars i{width:100%;border-radius:6px 6px 2px 2px;background:#ffffff26}.bars div:last-child i{background:var(--ac)}
+.bax{display:flex;gap:12px;color:#6c6e78;font-size:12px}.bax span{flex:1;text-align:center}
+/* Destinos */
+.dcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px}
+.dleft{overflow:auto;min-height:0;padding-right:2px}
+#destSheet .srch{height:66px;border-width:2px;margin-bottom:12px}#destSheet .srch input{font-size:21px}
+.dlist{display:flex;flex-direction:column;gap:8px}.dlist .dest{min-height:72px}
+.dest.sel{background:#16171c;border-color:#ffffff30}.dest mark{background:none;color:var(--ac)}
+.favs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fav{display:flex;align-items:center;gap:12px;height:62px;padding:0 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;color:#fff}
+.fav.empty{background:none;border:1px dashed #ffffff26;color:var(--mut);justify-content:center}
+.fav .sv{flex:none;color:var(--ac)}.fav.empty .sv{color:var(--mut)}.fav b{display:block;font-size:16px}.fav span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv{display:flex;flex-direction:column;min-height:0}
+#pvC{display:block;width:100%;height:200px;flex:none}
+.pv .b{padding:14px 20px 20px;display:flex;flex-direction:column;flex:1}
+.pv h3{margin:0;font:600 26px/1.15 Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.pv .stats{display:flex;gap:26px;margin:14px 0 16px}.pv .stats b{font:600 30px/1 "Barlow Semi Condensed";display:block;font-variant-numeric:tabular-nums}.pv .stats small{color:var(--mut);font-size:13px}
+.pv .act{display:flex;gap:8px;margin-top:auto}.pv .act button{height:58px;border-radius:14px;font:600 16px Barlow;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;background:#ffffff10}
+.pv .act .go{flex:1;background:var(--ac);color:#fff;font-size:18px}
+.pv .empty{margin:auto;text-align:center;color:var(--mut);padding:30px;font-size:15px;line-height:1.5}.pv .empty .sv{width:40px;height:40px;color:#ffffff30;display:block;margin:0 auto 10px}
+/* Ajustes */
+.sl{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
+.snav{display:flex;flex-direction:column;gap:4px}
+.snav button{height:58px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 16px;font:600 17px Barlow;color:var(--mut);text-align:left}
+.snav button.on{background:#ffffff10;color:#fff;box-shadow:inset 3px 0 0 var(--ac)}.snav button:active{background:#ffffff14}
+.snav small{margin-left:auto;font:500 13px Barlow;color:#6c6e78;white-space:nowrap}
+.spane{overflow:auto;min-height:0}.sgrp .card{padding:18px 20px}.sgrp h3{margin:0 0 4px;font-size:18px}.sgrp p{margin:0 0 12px;color:var(--mut);font-size:14px}.sgrp{display:flex;flex-direction:column;gap:14px}.sgrp[hidden]{display:none}
+#segQ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#segQ button{padding:14px 16px;border-radius:14px;background:#ffffff08;border:2px solid transparent;text-align:left;min-height:96px;display:block}
+#segQ button.on{background:#e3262f14;border-color:var(--ac);color:var(--ink)}
+#segQ b{display:block;font-size:18px}#segQ small{display:block;color:var(--mut);font-size:14px;margin-top:4px;line-height:1.35}
+.tg{appearance:none;-webkit-appearance:none;width:54px!important;height:32px!important;border-radius:20px;background:#ffffff1f;position:relative;flex:none;cursor:pointer;margin:0;transition:background .2s}
+.tg::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg:checked{background:var(--ac)}.tg:checked::after{left:26px}
+.trow{display:flex!important;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px;font-size:16px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -220,11 +324,11 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="drv">
-  <div id="spdBox"><div id="spd">0</div><div class="u">km/h</div><div id="lim"><span id="limv">60</span></div></div>
-  <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div>
+  <div id="spdCard" class="glass"><div id="spdBox"><div id="spd">0</div><div class="u">km/h</div><div id="lim"><span id="limv">60</span></div></div>
+   <div id="gear"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
-   <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div></div>
-  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small><div id="etaBar"><i></i></div></div>
+   <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div><div id="navX" hidden><svg class="sv" viewBox="0 0 24 24"><path id="navXP" d="M12 20V5M7 10l5-5 5 5"/></svg><span id="navXT"></span></div></div>
+  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><div id="etaBar"><i></i></div><small id="etaDest">—</small></div>
   <div id="mini" class="glass player"><div class="art" data-art></div>
    <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
    <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
@@ -240,12 +344,11 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="hm">
-  <div id="carHead"><h2>Argo 2022</h2><span>1.0 Firefly · manual · <span id="carCol">Branco</span></span><div class="tags"><span class="plate">RNH0F33</span><span class="ok"><i></i>GPS da central</span></div></div>
+  <div id="carHead"><h2>Argo 2022</h2><span>1.0 Firefly · manual · <span id="carCol">Branco</span></span><div class="tags"><span class="plate">RNH0F33</span></div></div>
   <div id="carStats">
-   <button class="st" data-act="fuel"><b id="fuel">55<small>%</small></b><span>Tanque (estim.)</span><div class="m"><i id="fuelM" style="width:55%"></i></div></button>
-   <div class="st"><b id="aut">320<small>km</small></b><span>Autonomia</span></div>
-   <div class="st"><b id="today">0,0<small>km</small></b><span>Hoje</span></div>
-   <div class="st"><b id="avgS">0<small>km/h</small></b><span>Média</span></div>
+   <button class="card fuelc" data-act="fuel" aria-label="Tanque e autonomia"><div class="top"><b id="fuel">55<small>%</small></b><small>tanque</small><span class="est">ESTIMADO</span></div>
+    <div id="fuelM"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="row"><span>Autonomia</span><b id="aut">320<small>km</small></b></div></button>
+   <div class="mini2"><div class="card"><b id="today">0,0<small>km</small></b><span>Hoje</span></div><div class="card"><b id="avgS">0<small>km/h</small></b><span>Média</span></div></div>
   </div>
   <button id="rem" data-act="car" aria-label="Lembretes do carro"></button>
   <div class="grid">
@@ -258,7 +361,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <div class="two"><span>Tempo <b id="ttime">0 min</b></span><span>Máx <b id="vmax">0</b> km/h</span></div></div>
    <div class="card small"><h3>Paranhana</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div></div>
   </div>
-  <button id="goNav" class="glass" data-act="drive"><span class="ti"><svg class="sv" viewBox="0 0 24 24"><path id="hmTurnP" d="M12 20V5M7 10l5-5 5 5"/></svg></span><div><small id="hmTurnD">—</small><b id="hmTurn">Navegação</b><small id="hmEta">—</small></div><span class="cta">Navegar</span></button>
+  <button id="goNav" class="glass" data-act="drive"><div class="m"><span class="ti"><svg class="sv" viewBox="0 0 24 24"><path id="hmTurnP" d="M12 20V5M7 10l5-5 5 5"/></svg></span><div class="tx"><b id="hmTurnD">—</b><span id="hmTurn">Navegação</span></div><div class="et"><b id="hmArr">--:--</b><small id="hmEta">—</small></div></div>
+   <div class="ft"><span id="hmDest">—</span><div class="pb"><i id="hmBar"></i></div><span class="cta">Abrir navegação ›</span></div></button>
  </div>
 
  <div class="dock">
@@ -274,13 +378,18 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  </div>
 
  <div class="sheet" id="destSheet" hidden><h2>Para onde?</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <p style="color:var(--mut);margin:-8px 0 16px">Rota calculada na própria central sobre as ruas do OpenStreetMap, sem internet.</p>
-  <div class="srch"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Buscar rua, bairro ou cidade" autocomplete="off" spellcheck="false" enterkeyhint="search">
-   <button data-act="qClear" aria-label="Limpar busca"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="qRes" class="dests" hidden></div><div id="qHome"><div id="recent"></div><div class="dests" data-dests></div></div></div>
+  <div class="dcols"><div class="dleft">
+   <div class="srch"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Rua, bairro ou cidade" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button data-act="qClear" aria-label="Limpar busca"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+   <div id="qRes" class="dlist" hidden></div><div id="qHome"><div class="favs" id="favs"></div><div id="recent"></div><div class="dests" data-dests></div></div></div>
+   <div class="card pv" id="pv"></div></div></div>
 
- <div class="sheet" id="carSheet" hidden><h2>Meu carro</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="set">
+ <div class="sheet" id="carSheet" hidden><h2>Meu carro<span class="plate">RNH0F33</span></h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="kband" id="kband"></div>
+  <div class="tabs" id="cTabs"><button data-ctab="ov" class="on">Visão geral</button><button data-ctab="fu">Abastecimentos</button><button data-ctab="mn">Manutenção</button><button data-ctab="dc">Documentos e km</button><button class="btn" data-ctab="fu" data-fill="1">＋ Abastecer</button></div>
+  <div class="cpane" data-cp="ov"><div class="ovg"><div class="card"><div class="lab">Manutenção · por km ou data</div><div id="mbars"></div></div>
+   <div class="card"><div class="chh"><span class="lab">Consumo por tanque · km/L</span><span id="chAvg"></span></div><div id="chart"></div></div></div></div>
+  <div class="cpane" data-cp="fu" hidden><div class="set">
    <div class="card"><h3>Abastecer</h3><p>Preencha dois entre litros, valor e preço por litro. O terceiro sai sozinho.</p>
     <div class="frm">
      <label class="fld"><span>Data</span><input type="date" id="fD"></label>
@@ -291,35 +400,37 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
      <label class="chk"><input type="checkbox" id="fF" checked> Completei o tanque</label>
     </div><button class="btn" data-act="addFill">Registrar abastecimento</button></div>
    <div class="card"><h3>Consumo e gastos</h3><p id="cNote">Calculado de tanque cheio a tanque cheio.</p><div class="kpis" id="kpis"></div></div>
+   <div class="card" style="grid-column:1/-1"><h3>Abastecimentos</h3><div id="fills"></div></div></div></div>
+  <div class="cpane" data-cp="mn" hidden><div class="set"><div class="card" style="grid-column:1/-1"><h3>Manutenção</h3><p>Informe a última troca e o intervalo (km, meses ou os dois). "Feito hoje" usa a data e o km de agora.</p>
+    <div id="mnt"></div><button class="pbtn" data-act="addMnt" style="margin-top:10px">Adicionar item</button></div></div></div>
+  <div class="cpane" data-cp="dc" hidden><div class="set"><div class="card"><h3>Documentos</h3><p>Avisa 30 dias antes de vencer.</p><div id="docs"></div></div>
    <div class="card"><h3>Quilometragem</h3><p>Ajuste com o número do painel. Depois a Argo OS soma sozinha pelo GPS.</p>
-    <div class="row2"><label class="fld"><span>Km atual</span><input inputmode="numeric" id="oK"></label><button class="btn" data-act="setOdo">Salvar</button></div></div>
-   <div class="card"><h3>Documentos</h3><p>Avisa 30 dias antes de vencer.</p><div id="docs"></div></div>
-   <div class="card" style="grid-column:1/-1"><h3>Manutenção</h3><p>Informe a última troca e o intervalo (km, meses ou os dois). "Feito hoje" usa a data e o km de agora.</p>
-    <div id="mnt"></div><button class="pbtn" data-act="addMnt" style="margin-top:10px">Adicionar item</button></div>
-   <div class="card" style="grid-column:1/-1"><h3>Abastecimentos</h3><div id="fills"></div></div>
-  </div></div>
+    <div class="row2"><label class="fld"><span>Km atual</span><input inputmode="numeric" id="oK"></label><button class="btn" data-act="setOdo">Salvar</button></div></div></div></div></div>
  <div class="sheet" id="appsSheet" hidden><h2>Aplicativos</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="appsAll" id="appsAll"></div></div>
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="set">
-   <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
-   <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
-   <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
-   <div class="card"><h3>Desempenho</h3><p>Básico: carro simples, para centrais com 1–2 GB. Leve: carro detalhado com resolução reduzida. Alta qualidade: modelo completo do Argo, reflexos e pintura brilhante, tudo no máximo.</p><div class="seg" id="segQ"></div></div>
-   <div class="card" style="grid-column:1/-1"><h3>Maximizar a central</h3><p id="sysTxt">Memória livre: —</p><div id="ramBar"><i></i></div>
-    <div class="ctrls" style="margin-top:12px"><button class="btn" data-act="boost">Liberar memória agora</button><label><input type="checkbox" id="autoBoost"> Otimizar sempre que abrir a Argo OS</label>
+  <div class="sl"><nav class="snav" id="snav"><button data-sec="perf" class="on">Desempenho<small id="snQ"></small></button><button data-sec="look">Aparência<small id="snA"></small></button>
+   <button data-sec="map">Mapa e navegação<small id="snM"></small></button><button data-sec="snd">Som e celular</button><button data-sec="upd">Atualizações<small id="snU"></small></button><button data-sec="about">Sobre</button></nav>
+  <div class="spane">
+   <div class="sgrp" data-s="perf"><div class="card"><h3>Desempenho</h3><p>Quanto menos efeito, mais solta a central fica. Ao trocar, a tela recarrega.</p><div id="segQ"></div></div>
+    <div class="card" style="grid-column:1/-1"><h3>Maximizar a central</h3><p id="sysTxt">Memória livre: —</p><div id="ramBar"><i></i></div>
+    <label class="trow">Otimizar sempre que abrir a Argo OS<input type="checkbox" class="tg" id="autoBoost"></label><div class="ctrls" style="margin-top:14px"><button class="btn" data-act="boost">Liberar memória agora</button>
      <button class="pbtn" data-act="devOpts">Animações do Android</button><button class="pbtn" data-act="appList">Desativar apps parados</button></div>
-    <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div>
-   <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
-    <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
-   <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
-    <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
-    <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
-   <div class="card" style="grid-column:1/-1" id="simCard"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
+    <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div></div>
+   <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
+    <div class="card"><h3>Cor do Argo</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div></div>
+   <div class="sgrp" data-s="map" hidden><div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div></div>
+   <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
+    <label class="trow" style="margin-bottom:12px">Abaixar o volume quando chega notificação<input type="checkbox" class="tg" id="duckOn" checked></label><div class="ctrls"><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
+    <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div></div>
+   <div class="sgrp" data-s="upd" hidden><div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
+    <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div></div>
+   <div class="sgrp" data-s="about" hidden><div class="card"><h3>Argo OS</h3><p id="aboutV">Feita para o Fiat Argo 2022 1.0 Firefly · placa RNH0F33.</p><p style="margin:0">Mapa: dados © colaboradores do OpenStreetMap (ODbL), calculado na própria central, sem internet. Tanque, consumo e manutenção são estimativas pelo GPS e pelo que você registra; o carro não tem leitura OBD.</p></div>
+    <div class="card" id="simCard"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
      <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
-    <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div>
-  </div></div>
+    <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div></div>
+  </div></div></div>
  <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
  <div id="toast"></div>
 </div></div></div>
@@ -591,11 +702,11 @@ const resetPip=()=>Object.assign(pip.style,{left:'',top:'',right:'',bottom:''});
 
 const toastEl=$('#toast');let tT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2400)}
-function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
+function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidden=s.id!==id);
+ const a={destSheet:'dest',carSheet:'car',appsSheet:'apps',setSheet:'settings'}[id]||(S.mode==='home'?'home':'drive');$$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===a))}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
 function setMode(m){S.mode=m;S.dirty=true;stage.dataset.mode=m;sheet(null);
- $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -622,10 +733,26 @@ function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWN
    `<div><b>${esc(t[0])}</b><span>${me?'Você está aqui':'Centro da cidade'}</span></div><em>${me?'':'~'+fmtD(d)+'<small>~'+etaMin(d)+' min</small>'}</em></button>`}).join('');
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
 const hereXY=()=>real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
-let RES=[];
+let RES=[],PV=null,PVR=null;
+const HOMEI='<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',WORKI='<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5h6v2.5M3.5 12.5h17"/>';
+const FAVN={casa:['Casa',HOMEI],trab:['Trabalho',WORKI]};
+function renderFavs(){const F=store.get('favs',{});$('#favs').innerHTML=Object.entries(FAVN).map(([k,[n,ic]])=>F[k]?
+ `<button class="fav" data-fav="${k}"><svg class="sv" viewBox="0 0 24 24">${ic}</svg><div><b>${n}</b><span>${esc(F[k][0])}${F[k][4]?' · '+esc(F[k][4]):''}</span></div></button>`:
+ `<button class="fav empty" data-fav="${k}"><svg class="sv" viewBox="0 0 24 24">${ic}</svg>${n} · definir</button>`).join('')}
+function mainRoad(r){const t={};for(let i=0;i<r.seg.length;i++){const n=r.seg[i].nm;if(n!=='Via sem nome')t[n]=(t[n]||0)+r.cum[i+1]-r.cum[i]}let b='',v=0;for(const n in t)if(t[n]>v){v=t[n];b=n}return b}
+function renderPv(){const el=$('#pv');
+ if(!PV){el.innerHTML='<div class="empty"><svg class="sv" viewBox="0 0 24 24">'+PIN+'</svg>Escolha um destino ao lado.<br>A rota é calculada na própria central, sobre as ruas do OpenStreetMap, sem internet.</div>';return}
+ const r=PVR;if(!r||r.total<50){el.innerHTML=`<div class="empty"><svg class="sv" viewBox="0 0 24 24">${PIN}</svg>Você já está em ${esc(PV[0])}.</div>`;return}
+ const mins=Math.max(1,Math.round(r.total/1000/42*60)),mr=mainRoad(r),sub=[PV[4]||(PV[1]==='town'?'Centro da cidade':''),mr&&mr!==PV[0]?'pela '+mr:''].filter(Boolean).join(' · ');
+ el.innerHTML=`<canvas id="pvC"></canvas><div class="b"><h3>${esc(PV[0])}</h3><p>${esc(sub)}</p><div class="stats"><div><b>${fmtD(r.total)}</b><small>distância</small></div><div><b>${mins} min</b><small>estimado</small></div><div><b>${hm(new Date(Date.now()+mins*6e4))}</b><small>chegada</small></div></div>`+
+  `<div class="act"><button class="go" data-act="pvGo">Iniciar rota</button><button data-setfav="casa" aria-label="Salvar como Casa"><svg class="sv" viewBox="0 0 24 24">${HOMEI}</svg>Casa</button><button data-setfav="trab" aria-label="Salvar como Trabalho"><svg class="sv" viewBox="0 0 24 24">${WORKI}</svg>Trabalho</button></div></div>`;
+ const o=RT,os=S.s;RT=r;S.s=0;try{drawMap($('#pvC'),{fit:true,zoom:1,cy:.5})}finally{RT=o;S.s=os}}
+function preview(p){PV=p;const here=hereXY();PVR=makeRoute([here.x,here.y],[p[0],p[1],p[2],p[3]]);renderPv();$$('#destSheet .dest').forEach(b=>b.classList.remove('sel'));}
 const PIN='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',ROADI='<path d="M6 21L10 3M18 21L14 3M12 5v2M12 10v3M12 16v3"/>';
-function placeBtn(p,i,here){const d=Math.hypot(p[2]-here.x,p[3]-here.y)*1.25;
- return`<button class="dest" data-place="${i}"><i><svg class="sv" viewBox="0 0 24 24">${p[1]==='street'?ROADI:PIN}</svg></i><div><b>${esc(p[0])}</b><span>${esc(p[4]||'')}</span></div><em>~${fmtD(d)}<small>~${etaMin(d)} min</small></em></button>`}
+function hl(n){const q=norm(($('#q').value||'').trim());if(!q)return esc(n);let k=norm(n).indexOf(q),L=q.length;if(k<0){const w=q.split(/\s+/)[0];k=norm(n).indexOf(w);L=w.length}
+ return k<0?esc(n):esc(n.slice(0,k))+'<mark>'+esc(n.slice(k,k+L))+'</mark>'+esc(n.slice(k+L))}
+function placeBtn(p,i,here){const d=Math.hypot(p[2]-here.x,p[3]-here.y)*1.25,sel=PV&&PV[0]===p[0]&&PV[2]===p[2];
+ return`<button class="dest${sel?' sel':''}" data-place="${i}"><i><svg class="sv" viewBox="0 0 24 24">${p[1]==='street'?ROADI:PIN}</svg></i><div><b>${hl(p[0])}</b><span>${esc(p[4]||'')}</span></div><em>~${fmtD(d)}<small>~${etaMin(d)} min</small></em></button>`}
 function renderRecent(){const L=store.get('recent',[]),here=hereXY();RES=L;
  $('#recent').innerHTML=L.length?'<p class="sec">Recentes</p><div class="dests">'+L.map((p,i)=>placeBtn(p,i,here)).join('')+'</div><p class="sec">Cidades</p>':''}
 function search(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean),el=$('#qRes'),home=$('#qHome');
@@ -636,7 +763,7 @@ function search(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean),el=$('#qR
  hits.sort((a,b)=>a[5]-b[5]||a[0].length-b[0].length);RES=hits.slice(0,12);const here=hereXY();
  el.innerHTML=RES.length?RES.map((p,i)=>placeBtn(p,i,here)).join(''):'<p class="note" style="grid-column:1/-1">Nada encontrado no mapa offline. Tente só o nome da rua ou do bairro.</p>';
  el.hidden=false;home.hidden=true}
-function goPlace(p){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=makeRoute([here.x,here.y],t);
+function goPlace(p,r0){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRoute([here.x,here.y],t);PV=null;
  if(!r||r.total<50){toast('Você já está em '+p[0]);return}
  if(p[1]!=='town'){const L=store.get('recent',[]).filter(x=>x[0]!==p[0]||x[4]!==p[4]);L.unshift([p[0],p[1],p[2],p[3],p[4]||'']);store.set('recent',L.slice(0,4))}
  $('#q').value='';$('#q').blur();search('');
@@ -729,10 +856,11 @@ function mntState(it){const o=odoNow();let lk=null,ld=null;
  return{t:parts.join(' · '),sh:rk<=rd?parts[0]:parts[parts.length-1],c:bad?'bd':wn?'wn':'ok',u}}
 function docState(i){if(!i)return{t:'Informe o vencimento',c:'mt',u:9};const d=daysTo(i);
  return{t:d<0?'venceu há '+(-d)+' dias':d===0?'vence hoje':'vence em '+d+' dias',c:d<=0?'bd':d<30?'wn':'ok',u:d/365}}
-function renderRem(){const L=[];CAR.mnt.forEach(it=>{const s=mntState(it);if(s.c!=='mt')L.push([it.n,s])});
- DOCS.forEach(([k,n])=>{const s=docState(CAR.docs[k]);if(s.c!=='mt')L.push([n,s])});L.sort((a,b)=>a[1].u-b[1].u);
- const cls={bd:'bad',wn:'warn',ok:''};
- $('#rem').innerHTML=L.length?L.slice(0,3).map(([n,s])=>`<div>${esc(n)}<b class="${cls[s.c]}">${esc(s.sh||s.t)}</b></div>`).join(''):'<div>Km, óleo e documentos<b>Toque para informar</b></div>'}
+function remList(){const L=[];CAR.mnt.forEach(it=>{const s=mntState(it);if(s.c!=='mt')L.push([it.n,s])});
+ DOCS.forEach(([k,n])=>{const s=docState(CAR.docs[k]);if(s.c!=='mt')L.push([n,s,CAR.docs[k]])});return L.sort((a,b)=>a[1].u-b[1].u)}
+const shortT=t=>String(t).replace(/^(vence )?(em )?/,'');
+function renderRem(){const L=remList(),cls={bd:'bad',wn:'warn',ok:''};
+ $('#rem').innerHTML='<div class="rh lab"><span>Lembretes</span><span>Ver tudo ›</span></div>'+(L.length?L.slice(0,3).map(([n,s])=>`<div class="rr"><i class="${cls[s.c]}"></i><span>${esc(n)}</span><b class="${cls[s.c]}">${esc(shortT(s.sh||s.t))}</b></div>`).join(''):'<div class="rr"><i></i><span>Km, óleo e documentos</span><b>Informar</b></div>')}
 function renderCar(){const st=carStats(),o=odoNow();
  $('#kpis').innerHTML=[['Consumo médio',st.avg?n1(st.avg)+' km/L':'—'],['Último tanque',st.last?n1(st.last)+' km/L':'—'],['Gasto no mês',brl(st.month)],['Custo por km',st.costKm!=null?brl(st.costKm):'—'],['Preço médio do litro',st.ppl?brl(st.ppl):'—'],['Total registrado',brl(st.total)]]
   .map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
@@ -748,7 +876,21 @@ function renderCar(){const st=carStats(),o=odoNow();
  $('#fills').innerHTML=st.F.length?'<table class="ftab"><tr><th>Data</th><th>Km</th><th>Litros</th><th>Valor</th><th>R$/L</th><th>Consumo</th><th></th></tr>'+[...st.F].reverse().map(f=>
   `<tr><td>${brD(f.d)}${f.full?'':' <span class="mt">(parcial)</span>'}</td><td>${kmF(f.km)}</td><td>${n1(f.l,2)}</td><td>${brl(f.v)}</td><td>${brl(f.v/f.l)}</td><td>${st.per[f.id]?n1(st.per[f.id])+' km/L':'—'}</td><td style="width:52px"><button class="del" data-delfill="${f.id}" aria-label="Apagar abastecimento">${del}</button></td></tr>`).join('')+'</table>'
   :'<p class="note">Nenhum abastecimento ainda. Registre o primeiro com o tanque cheio para o consumo começar a ser calculado.</p>';
+
+ const L=remList(),top=L[0],mk=new Date().toLocaleDateString('pt-BR',{month:'long'});
+ $('#kband').innerHTML=[['','Odômetro',o!=null?kmF(o)+' km':'—',o!=null?'soma pelo GPS':'informe em Documentos e km'],['','Consumo médio',st.avg?n1(st.avg)+' km/L':'—',st.last?'último tanque '+n1(st.last):'precisa de 2 tanques cheios'],
+  ['','Gasto em '+mk,brl(st.month),st.costKm!=null?brl(st.costKm)+' por km':'registre abastecimentos'],
+  [top&&top[1].c!=='ok'?top[1].c:'','Próximo vencimento',top?shortT(top[1].sh||top[1].t):'—',top?top[0]+(top[2]?' · '+brD(top[2]).slice(0,5):''):'informe óleo e documentos']]
+  .map(([c,a,b,d])=>`<div class="${c}"><div class="lab">${a}</div><b>${esc(b)}</b><small>${esc(d)}</small></div>`).join('');
+ $('#mbars').innerHTML=CAR.mnt.map(it=>[it,mntState(it)]).sort((a,b)=>a[1].u-b[1].u).slice(0,5).map(([it,s])=>
+  `<div class="mb m-${s.c}"><span>${esc(it.n)}</span><b>${esc(s.sh||s.t)}</b><div class="pb"><i style="width:${s.c==='mt'?0:Math.round(Math.max(0,Math.min(1,1-s.u))*100)}%"></i></div></div>`).join('');
+ const V=st.F.filter(f=>st.per[f.id]).slice(-6);
+ if(V.length<2){$('#chAvg').textContent='';$('#chart').innerHTML='<p class="note" style="margin-top:24px">O gráfico aparece depois de dois abastecimentos com o tanque cheio. Registre em ＋ Abastecer.</p>'}
+ else{const vs=V.map(f=>st.per[f.id]),lo=Math.min(...vs)*0.85,hi=Math.max(...vs)*1.04,hp=v=>Math.round((v-lo)/(hi-lo)*100);
+  $('#chAvg').textContent='--- média '+n1(st.avg);
+  $('#chart').innerHTML='<div class="bars"><span class="avg" style="bottom:'+hp(st.avg)+'%"></span>'+vs.map(v=>`<div>${n1(v)}<i style="height:${hp(v)}%"></i></div>`).join('')+'</div><div class="bax">'+V.map(f=>`<span>${brD(f.d).slice(0,5)}</span>`).join('')+'</div>'}
  renderRem()}
+function cTab(t,fill){S.ctab=t;$$('#cTabs [data-ctab]').forEach(b=>b.classList.toggle('on',!b.dataset.fill&&b.dataset.ctab===t));$$('#carSheet .cpane').forEach(p=>p.hidden=p.dataset.cp!==t);if(fill)setTimeout(()=>$('#fL').focus(),50)}
 // litros × preço = valor: calcula o campo que não foi digitado por último
 let fEd=[];['fL','fV','fP'].forEach(id=>$('#'+id).addEventListener('input',()=>{fEd=fEd.filter(x=>x!==id);fEd.push(id);if(fEd.length<2)return;
  const L=numD($('#fL').value),V=numD($('#fV').value),P=numD($('#fP').value),miss=['fL','fV','fP'].find(x=>!fEd.slice(-2).includes(x));
@@ -766,11 +908,11 @@ stage.addEventListener('change',e=>{const t=e.target;
   it[f]=f==='n'?(t.value.trim()||it.n):f==='dt'?t.value:f==='km'?numI(t.value):numI(t.value)||0;saveCar('mnt');renderCar()}});
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
- dest:()=>{renderDests();search($('#q').value);sheet($('#destSheet').hidden?'destSheet':null)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
- car:()=>{renderCar();sheet($('#carSheet').hidden?'carSheet':null)},addFill:()=>addFill(),
+ dest:()=>{renderDests();renderFavs();search($('#q').value);renderPv();sheet($('#destSheet').hidden?'destSheet':null)},pvGo:()=>{if(PV)goPlace(PV,PVR)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
+ car:()=>{renderCar();cTab(S.ctab||'ov');sheet($('#carSheet').hidden?'carSheet':null)},addFill:()=>addFill(),
  setOdo:()=>{const k=numI($('#oK').value);if(!k){toast('Digite o km do painel');return}CAR.odo={km:k,dist:CAR.dist};saveCar('odo');$('#oK').blur();renderCar();toast('Quilometragem salva: '+kmF(k)+' km')},
  addMnt:()=>{CAR.mnt.push({n:'Novo item',km:null,dt:'',ik:0,im:0});saveCar('mnt');renderCar()},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();renderSys();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();renderSys();$('#snQ').textContent=QN[Q][0];$('#snA').textContent=(ACC.find(a=>a[1]===S.accent)||['—'])[0];$('#snM').textContent=S.pipApp==='Mapa próprio'?'Próprio':S.pipApp;try{$('#snU').textContent=NB?'v'+NB.version():''}catch(e){}sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
@@ -792,8 +934,12 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&
  const md=e.target.closest('[data-mdone]');if(md){const it=CAR.mnt[+md.dataset.mdone];const o=odoNow();it.dt=isoD(new Date());if(o!=null)it.km=Math.round(o);saveCar('mnt');renderCar();toast(it.n+': registrado hoje'+(o!=null?' com '+kmF(o)+' km':' (informe o km atual para contar por km)'));return}
  const mdl=e.target.closest('[data-mdel]');if(mdl){CAR.mnt.splice(+mdl.dataset.mdel,1);saveCar('mnt');renderCar();return}
  const df=e.target.closest('[data-delfill]');if(df){CAR.fills=CAR.fills.filter(f=>f.id!==+df.dataset.delfill);saveCar('fills');renderCar();toast('Abastecimento apagado');return}
- const pl=e.target.closest('[data-place]');if(pl){goPlace(RES[+pl.dataset.place]);return}
- const d=e.target.closest('[data-dest]');if(d){goTo(+d.dataset.dest);return}
+ const pl=e.target.closest('[data-place]');if(pl){preview(RES[+pl.dataset.place]);pl.classList.add('sel');return}
+ const d=e.target.closest('[data-dest]');if(d){if(d.closest('#destSheet')){const t=TOWNS[+d.dataset.dest];preview([t[0],'town',t[2],t[3],'Centro da cidade']);d.classList.add('sel')}else goTo(+d.dataset.dest);return}
+ const fv=e.target.closest('[data-fav]');if(fv){const f=store.get('favs',{})[fv.dataset.fav];if(f)preview(f);else toast('Escolha um lugar e toque em '+FAVN[fv.dataset.fav][0]+' na prévia para salvar');return}
+ const sf=e.target.closest('[data-setfav]');if(sf&&PV){const F=store.get('favs',{});F[sf.dataset.setfav]=[PV[0],PV[1],PV[2],PV[3],PV[4]||''];store.set('favs',F);renderFavs();toast(PV[0]+' salvo como '+FAVN[sf.dataset.setfav][0]);return}
+ const ct=e.target.closest('[data-ctab]');if(ct){cTab(ct.dataset.ctab,!!ct.dataset.fill);return}
+ const sn=e.target.closest('[data-sec]');if(sn){$$('#snav button').forEach(b=>b.classList.toggle('on',b===sn));$$('#setSheet .sgrp').forEach(g=>g.hidden=g.dataset.s!==sn.dataset.sec);return}
  const a=e.target.closest('[data-app]');if(a){const n=a.dataset.app;
   if(NB&&PKG[n]){NB.launchApp(PKG[n]);return}
   if(n==='Waze'||n==='Maps')toast('No APK: '+(n==='Maps'?'Google Maps':'Waze')+' abre em tela dividida ao lado da launcher');
@@ -802,7 +948,8 @@ const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}};
 sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);store.set('accent',h)});
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
-$('#segQ').innerHTML=[['basico','Básico'],['leve','Leve'],['alta','Alta qualidade']].map(([k,n])=>`<button data-q="${k}" class="${k===Q?'on':''}">${n}</button>`).join('');
+const QN={basico:['Básico','Carro simples e 3D a 30 qps. O ideal para 1 GB de RAM.'],leve:['Leve','Carro detalhado com resolução reduzida.'],alta:['Alta qualidade','Modelo completo do Argo, reflexos e pintura brilhante.']};
+$('#segQ').innerHTML=Object.entries(QN).map(([k,[n,d]])=>`<button data-q="${k}" class="${k===Q?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('');
 $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
@@ -819,6 +966,7 @@ window.argoDebug={S,CAR,get RT(){return RT}};setAccent(S.accent);setCarColor(S.c
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
+const SHORT={left:'esquerda',right:'direita',straight:'siga',uleft:'retorno',uright:'retorno',end:'chegada'};
 const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:'Siga pela ',uleft:'Faça o retorno na ',uright:'Faça o retorno na '};
 function precompile(){try{const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far;road.visible=show.visible=true;R.compile(scene,cam);
  // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
@@ -860,14 +1008,16 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#navN').textContent='Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h';
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];$('#etaBar i').style.width=Math.min(100,S.s/RT.total*100)+'%';
-  $('#hmTurnP').setAttribute('d',ICON[td]);$('#hmTurnD').textContent=S.arrived?'Destino':'Em '+fmtD(toTurn);$('#hmTurn').textContent=S.arrived?'Você chegou em '+RT.dest[0]:nxt?TURNTXT[td]+nxt.nm:'Chegada: '+RT.dest[0];
-  $('#hmEta').textContent=RT.dest[0]+' · chega '+hm(dd)+' · '+(S.arrived?'0 min':mins+' min · '+fmtD(rem));
+  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent=RT.dest[0];$('#etaBar i').style.width=Math.min(100,S.s/RT.total*100)+'%';
+  $('#hmTurnP').setAttribute('d',ICON[td]);$('#hmTurnD').textContent=S.arrived?'Chegou':fmtD(toTurn);$('#hmTurn').textContent=S.arrived?'Você chegou em '+RT.dest[0]:nxt?nxt.nm:'Chegada: '+RT.dest[0];
+  $('#hmArr').textContent=hm(dd);$('#hmEta').textContent=S.arrived?'0 min':mins+' min · '+fmtD(rem);$('#hmDest').textContent=RT.dest[0];$('#hmBar').style.width=Math.min(100,S.s/RT.total*100)+'%';
+  {const n2=nxt&&RT.steps[k+2],nx=$('#navX'),show=!!nxt&&!S.arrived;nx.hidden=!show;nav.classList.toggle('hasx',show&&near);
+   if(show){const t2=n2?n2.turn||'straight':'end';$('#navXP').setAttribute('d',ICON[t2]);$('#navXT').innerHTML='Depois: <b>'+(n2?SHORT[t2]:'chegada')+'</b> '+esc(n2?(t2==='straight'?'pela ':'na ')+n2.nm:'em '+RT.dest[0])+(n2?' · '+fmtD(RT.cum[n2.i]-RT.cum[nxt.i]):'')}}
   if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
   $('#trip').textContent=S.trip.toFixed(1).replace('.',',');$('#today').innerHTML=S.trip.toFixed(1).replace('.',',')+'<small>km</small>';
   $('#avgS').innerHTML=(drivingT>5?Math.round(S.trip/(drivingT/3600)):0)+'<small>km/h</small>';
   $('#ttime').textContent=Math.round(drivingT/60)+' min';$('#vmax').textContent=Math.round(S.vmax);
-  const fs=fuelState(),fp=Math.round(fs.f*100);$('#fuel').innerHTML=fp+'<small>%</small>';$('#fuelM').style.width=fp+'%';$('#aut').innerHTML=Math.round(fs.aut)+'<small>km</small>';
+  const fs=fuelState(),fp=Math.round(fs.f*100);$('#fuel').innerHTML=fp+'<small>%</small>';{const fm=$('#fuelM'),nb=Math.ceil(fp/10);[...fm.children].forEach((x,i)=>x.className=i<nb?'':'off');fm.className=fp<12?'bd':fp<25?'wn':''}$('#aut').innerHTML=Math.round(fs.aut)+'<small>km</small>';
   {const dd=S.trip-(S.tripP||0);S.tripP=S.trip;if(dd>0)CAR.dist+=dd;S.saveT=(S.saveT||0)+1;if(S.saveT>40){S.saveT=0;store.set('dist',CAR.dist);renderRem()}}
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
