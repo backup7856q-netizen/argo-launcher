@@ -187,14 +187,14 @@ class PhoneListenerService : NotificationListenerService() {
         val best = all.firstOrNull { pinned != null && it.packageName == pinned }
             ?: all.filter { active(it) }
                 .sortedWith(compareByDescending<MediaController> { hasTitle(it) }
-                    .thenByDescending { linkLike(it.packageName) }
                     .thenByDescending { it.packageName == SPOTIFY }
                     .thenByDescending { btLike(it.packageName) }
+                    .thenByDescending { linkLike(it.packageName) }
                     .thenByDescending { lastPlay[it.sessionToken] ?: 0L }).firstOrNull()
             ?: all.maxByOrNull { lastPlay[it.sessionToken] ?: 0L }?.takeIf { (lastPlay[it.sessionToken] ?: 0L) > 0 }
-            ?: all.firstOrNull { linkLike(it.packageName) && hasTitle(it) }
             ?: all.firstOrNull { it.packageName == SPOTIFY && hasTitle(it) }
             ?: all.firstOrNull { btLike(it.packageName) && hasTitle(it) }
+            ?: all.firstOrNull { linkLike(it.packageName) && hasTitle(it) }
             ?: all.firstOrNull { hasTitle(it) }
             ?: all.firstOrNull()
         if (best?.sessionToken != cur?.sessionToken) { cur = best; lastArtKey = "" }
@@ -298,8 +298,9 @@ class PhoneListenerService : NotificationListenerService() {
 
     private fun publish() {
         val c = cur
-        val alt = if (c == null || !active(c)) altMedia() else null
-        if (alt != null && (c == null || alt.optBoolean("playing") || linkOn != null && !linkLike(c.packageName))) { publishAlt(alt); return }
+        // o Spotify (e o Bluetooth) mandam na música; CarPlay/broadcast só entram quando não existe sessão nenhuma
+        val alt = if (c == null) altMedia() else null
+        if (alt != null) { publishAlt(alt); return }
         altMode = false
         if (c == null) { cacheSources(); Bus.emit("media", fallback ?: JSONObject().put("none", true)); return }
         val m = c.metadata

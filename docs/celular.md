@@ -104,7 +104,7 @@ enquanto está abaixado.
 O ZLink manda a tela do iPhone por Wi-Fi como vídeo, então a Argo OS não consegue ler o que aparece dentro dele. Sem precisar abrir nada, ela lê tudo o que o ZLink repassa ao Android da central:
 
 - **Conexão:** quando o ZLink fica com a notificação fixa ou com uma sessão de mídia, aparece o selo "CarPlay" na barra de cima.
-- **Música:** vem da sessão de mídia do ZLink, se ele cria uma. Também vem dos avisos "metachanged" (broadcasts que players e apps de central mandam para o painel), se ele os manda. Sem nenhum dos dois, o card mostra "CarPlay conectado · Tocando no iPhone", e play, pausa, próxima e anterior vão como teclas de mídia, iguais aos botões do volante.
+- **Música:** o Spotify e o Bluetooth sempre têm prioridade. O ZLink só entra quando não há nenhum outro player: a música vem da sessão de mídia do ZLink, se ele cria uma. Também vem dos avisos "metachanged" (broadcasts que players e apps de central mandam para o painel), se ele os manda. Sem nenhum dos dois, o card mostra "CarPlay conectado · Tocando no iPhone", e play, pausa, próxima e anterior vão como teclas de mídia, iguais aos botões do volante.
 - **Rota:** notificações de navegação viram o painel com a seta no Dirigir e no Início quando a Argo OS não tem rota própria.
 - **Diagnóstico:** em Ajustes → Som e celular → CarPlay pelo ZLink → "Ver o que o CarPlay envia" aparecem as sessões, as notificações e os broadcasts recebidos. Com o iPhone conectado, uma música tocando e uma rota ativa, uma foto dessa tela mostra exatamente o que o ZLink entrega.
 
