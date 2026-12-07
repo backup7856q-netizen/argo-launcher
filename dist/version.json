@@ -1,1 +1,1 @@
-{"version": "0.9.27", "apk": "dist/argo-os.apk", "notes": "Navegação: faixa da rota fixa na reta, rua de entrada com borda e seta, câmera sobe e se afasta perto do cruzamento."}
+{"version": "0.9.29", "apk": "dist/argo-os.apk", "notes": "Visual mínimo com letras maiores; navegação mais leve com câmera alta, faixa vermelha embaixo do carro, sem nomes de rua e sem mapa no canto; Meu carro só com óleo, água e documentos; Início com km total e barras de progresso."}
