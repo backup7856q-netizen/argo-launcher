@@ -236,6 +236,8 @@ class Bridge(private val act: MainActivity) {
 
     // ---------- Atualização pelo GitHub ----------
     @JavascriptInterface fun checkUpdate() = updater.check()
+    // brilho só desta janela (-1 = o da central); usado no modo noite
+    @JavascriptInterface fun setBrightness(v: Float) { act.runOnUiThread { try { val w = act.window; val lp = w.attributes; lp.screenBrightness = if (v < 0f) -1f else v.coerceIn(0.05f, 1f); w.attributes = lp } catch (_: Exception) {} } }
     @JavascriptInterface fun callAct(i: Int) { act.runOnUiThread { Calls.act(i) } }
     @JavascriptInterface fun btBattery(): String { Calls.watchBattery(act); return Calls.battery(act).toString() }
 }
