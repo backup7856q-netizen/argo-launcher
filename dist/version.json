@@ -1,1 +1,1 @@
-{"version": "0.9.46", "apk": "dist/argo-os.apk", "notes": "Abre bem mais rápido: o Início aparece logo e o mapa carrega por trás. Animações do Início voltaram (estavam desligadas pela central) e equalizador na música. Quadradinho do celular mostra o CarPlay quando a central não manda a bateria."}
+{"version": "0.9.47", "apk": "dist/argo-os.apk", "notes": "Abertura sem o texto \"iniciando…\": tela preta até o Início aparecer (o texto só aparece no modo seguro). Inclui a 0.9.46: abre mais rápido, animações do Início e quadradinho do CarPlay."}

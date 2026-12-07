@@ -118,7 +118,8 @@ class MainActivity : ComponentActivity() {
             .apply { setBackgroundColor(0xFF000000.toInt()) }
         setContentView(root)
         splash = TextView(this).apply {
-            text = "Argo OS " + BuildConfig.VERSION_NAME + "\niniciando…" + (if (safe) "\n(modo seguro)" else "")
+            // capa preta até a página abrir; texto só no modo seguro (aí ele diz algo útil)
+            text = if (safe) "Argo OS " + BuildConfig.VERSION_NAME + "\n(modo seguro)" else ""
             textSize = 22f; setTextColor(0xFF9A9CA5.toInt()); gravity = Gravity.CENTER
             setBackgroundColor(0xFF000000.toInt())
         }
