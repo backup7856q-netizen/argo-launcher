@@ -47,7 +47,9 @@ import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
 
-    private var webOrNull: WebView? = null
+    var webOrNull: WebView? = null
+        private set
+    val phone by lazy { PhoneServer(this) }
     private lateinit var root: FrameLayout
     private var splash: TextView? = null
     private var diag: View? = null
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
                 .put("brg", if (l.hasBearing()) l.bearing.toDouble() else JSONObject.NULL)
                 .put("alt", if (l.hasAltitude()) l.altitude else JSONObject.NULL)
                 .put("acc", if (l.hasAccuracy()) l.accuracy.toDouble() else 99.0)
+                .put("p", if (l.provider == LocationManager.GPS_PROVIDER) "gps" else (l.provider ?: "net"))
             Bus.emit("loc", o)
         }
         @Deprecated("Deprecated in Java")
@@ -122,6 +125,7 @@ class MainActivity : ComponentActivity() {
         root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         Bus.sink = { type, data -> push(type, data) }
         try { NavWidget.start(this) } catch (_: Exception) {}
+        try { phone.start() } catch (_: Exception) {}
 
         // a última abertura não chegou ao fim: abre no modo seguro desta vez
         val failedBoots = prefs.getInt("failedBoots", 0)
@@ -397,6 +401,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Bus.sink = null
         NavWidget.destroy()
+        phone.stop()
         stopLocation()
         webOrNull?.destroy()
         super.onDestroy()

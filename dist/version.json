@@ -1,1 +1,1 @@
-{"version": "0.9.15", "apk": "dist/argo-os.apk", "notes": "Rota do Apple Maps pelo CarLink: a Argo OS lê a seta, a distância e a rua do widget de navegação do CarLink (Ajustes → Som e celular)."}
+{"version": "0.9.16", "apk": "dist/argo-os.apk", "notes": "Dirigir sem destino segue o GPS de verdade (mesmo em centrais que não mandam velocidade nem direção). Novo: mandar o destino do celular (Destinos → Mandar do celular), por busca ou link do Apple Maps / Google Maps."}

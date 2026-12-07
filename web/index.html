@@ -232,6 +232,12 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ctrls input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 .pbtn{padding:10px 16px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff14;min-height:44px}.pbtn.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .note{color:#6d6f78;font-size:13px;margin:6px 0 0}
+.phBtn{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#ffffff0d;border-radius:14px;padding:14px 18px;margin:0 0 16px;color:inherit}
+.phBtn .sv{width:30px;height:30px;flex:none;stroke:var(--acc,#e31b23)}.phBtn b{display:block;font-size:19px;font-weight:600}.phBtn small{display:block;color:#8a8d96;font-size:14px;margin-top:2px}
+#phQ{position:absolute;inset:0;background:#08080af2;display:grid;place-items:center;z-index:3}#phQ[hidden]{display:none}
+.phIn{display:flex;gap:36px;align-items:center;max-width:980px;padding:24px}.phIn img{width:260px;height:260px;border-radius:14px;background:#fff;image-rendering:pixelated;flex:none}.phIn img[src=""]{visibility:hidden}
+.phIn h3{margin:0 0 12px;font-size:26px}.phIn ol{margin:0 0 10px;padding-left:22px;font-size:18px;line-height:1.5}.phIn #phUrl{font-size:16px;word-break:break-all}
+.light .phBtn{background:#0000000a}.light #phQ{background:#f2f2f5f2}
 .frm{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:14px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .fld input,.mrow input{height:50px;background:#ffffff0a;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 18px Barlow;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text;color-scheme:dark;font-variant-numeric:tabular-nums}
@@ -687,8 +693,11 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <div class="dcols"><div class="dleft">
    <div class="srch"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Rua, bairro ou cidade" autocomplete="off" spellcheck="false" enterkeyhint="search">
     <button data-act="qClear" aria-label="Limpar busca"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <div id="qRes" class="dlist" hidden></div><div id="qHome"><div class="favs" id="favs"></div><div id="recent"></div><div class="dests" data-dests></div></div></div>
-   <div class="card pv" id="pv"></div></div></div>
+   <div id="qRes" class="dlist" hidden></div><div id="qHome"><button class="phBtn" data-act="phOpen"><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><span><b>Mandar do celular</b><small>Escolha o destino no celular, no Apple Maps ou no Google Maps</small></span></button><div class="favs" id="favs"></div><div id="recent"></div><div class="dests" data-dests></div></div></div>
+   <div class="card pv" id="pv"></div></div>
+  <div id="phQ" hidden><div class="phIn"><img id="phImg" alt="QR code"><div><h3>Mandar destino do celular</h3>
+   <ol><li>Deixe o celular no <b>mesmo Wi-Fi da central</b> (por exemplo, a central ligada no roteador do iPhone).</li><li>Aponte a câmera do celular para o QR code.</li><li>Busque a rua ou cole um link do Apple Maps ou do Google Maps (Compartilhar → Copiar).</li></ol>
+   <p id="phUrl" class="note"></p><div class="ctrls"><button class="pbtn" data-act="phClose">Fechar</button></div></div></div></div></div>
 
  <div class="sheet" id="carSheet" hidden><h2>Meu carro<span class="plate">RNH0F33</span></h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="kband" id="kband"></div>
@@ -898,9 +907,9 @@ function freeRoute(x,y,h){const s=nearest(x,y);if(s<0)return null;
  const b=walkRoad(s,h+Math.PI,160,f.nodes[0]);
  const nodes=b.nodes.slice().reverse().concat([s],f.nodes),ed=b.ed.slice().reverse().concat(f.ed);
  const R_=mkRT({nodes,ed},['Sem destino','free',x,y]);R_.free=true;R_.steps=[R_.steps[0]];R_.s0=R_.cum[b.nodes.length];return R_}
-function goFree(msg){if(!M)return;const p=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};const r=freeRoute(p.x,p.y,S.hd||0);
+function goFree(msg){if(!M)return;const p=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};const r=freeRoute(p.x,p.y,real()&&G.fix&&G.brg!=null?G.brg:(S.hd||0));
  if(!r){if(msg)toast('Não achei uma rua aqui perto');return}
- const wasFree=RT&&RT.free;RT=r;S.s=r.s0;S.arrived=false;stage.classList.remove('arrived');S.dest=null;S.radarOn=null;startDrive(wasFree);renderTripDots();if(msg)toast(msg)}
+ const wasFree=RT&&RT.free;RT=r;S.s=r.s0;S.sMax=r.s0;S.onR=false;S.arrived=false;stage.classList.remove('arrived');S.dest=null;S.radarOn=null;startDrive(wasFree);renderTripDots();if(msg)toast(msg)}
 function renderTripDots(){$('#tbDots').innerHTML=RT.free?'':(RT.radars||[]).map(r=>`<i style="left:${(r.s/RT.total*100).toFixed(2)}%"></i>`).join('')}
 let AC=null;const acOn=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
 document.addEventListener('pointerdown',acOn,{capture:true,passive:true});
@@ -1314,7 +1323,7 @@ const lineMat=new THREE.MeshBasicMaterial({color:0x8a8c94,side:THREE.DoubleSide}
 let glowMesh=null,lineMesh=null,dashMesh=null;
 /* onde o carro aparece: na rota (simulação ou com destino) ou, sem destino com GPS real, na posição do GPS com o rumo do GPS */
 function gpsFree(){return real()&&RT.free&&G.fix&&performance.now()-G.t<4000}
-function carPose(dt){if(!gpsFree()){S.gp=null;return frameAt(S.s)}
+function carPose(dt){if(!gpsFree()||S.onR){S.gp=null;return frameAt(S.s)}
  const[px,py]=gpsNow(),h=G.brg!=null?G.brg:S.hd;if(!S.gp||Math.hypot(px-S.gp.x,py-S.gp.y)>60)S.gp={x:px,y:py,h};
  const g=S.gp,k=Math.min(1,dt*4);g.x+=(px-g.x)*k;g.y+=(py-g.y)*k;if(G.spd>4){let d=h-g.h;d=Math.atan2(Math.sin(d),Math.cos(d));g.h+=d*Math.min(1,dt*3)}
  return{x:g.x,y:g.y,i:at(S.s).i,h:g.h}}
@@ -1475,13 +1484,15 @@ function savePlace(){const me=at(S.s),p=real()&&G.fix?{x:G.x,y:G.y}:me;let tn=''
  const stop=()=>{if(t){clearTimeout(t);t=0}};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop)}
 {let t=0,x0=0,y0=0;const el=$('#pipC');el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=0;savePlace()},700)});
  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>14){clearTimeout(t);t=0}});for(const ev of['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{clearTimeout(t);t=0})}
-function search(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean),el=$('#qRes'),home=$('#qHome');
- if(!t.length){el.hidden=true;home.hidden=false;renderRecent();return}
+function findPlaces(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean);if(!t.length)return[];
  const ok=k=>t.every(w=>k.includes(w)),hits=[];
  for(const q of myPins())if(ok(norm(q[0]+' '+q[4]+(q[1]==='saved'?' salvo':''))))hits.push([q[0],q[1],q[2],q[3],q[1]==='saved'?q[4]:[q[4],(store.get('favs',{})[q[1]]||[])[4]].filter(Boolean).join(' · '),-1]);
  for(const p of PLACES){const kn=norm(p[0]),tp=p[1]==='town'?'Cidade':'Bairro';if(ok(kn+' '+norm(tp)))hits.push([p[0],p[1],p[2],p[3],tp,kn.startsWith(t[0])?0:1])}
  for(const s of STREETS)if(ok(s.k))hits.push([s.nm,'street',s.x,s.y,s.sub,s.kn.startsWith(t[0])||s.kn.includes(' '+t[0])?2:3]);
- hits.sort((a,b)=>a[5]-b[5]||a[0].length-b[0].length);RES=hits.slice(0,12);const here=hereXY();
+ hits.sort((a,b)=>a[5]-b[5]||a[0].length-b[0].length);return hits.slice(0,12)}
+function search(q){const el=$('#qRes'),home=$('#qHome');
+ if(!q.trim()){el.hidden=true;home.hidden=false;renderRecent();return}
+ RES=findPlaces(q);const here=hereXY();
  el.innerHTML=RES.length?RES.map((p,i)=>placeBtn(p,i,here)).join(''):'<p class="note" style="grid-column:1/-1">Nada encontrado no mapa offline. Tente só o nome da rua ou do bairro.</p>';
  el.hidden=false;home.hidden=true}
 function goPlace(p,r0){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRoute([here.x,here.y],t);PV=null;
@@ -1490,6 +1501,25 @@ function goPlace(p,r0){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRou
  $('#q').value='';$('#q').blur();search('');
  RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');renderTripDots();toast('Rota para '+p[0]+': '+fmtD(r.total)+(r.eta?' · '+fmtMin(r.eta):''))}
 function goTo(i){goPlace(TOWNS[i])}
+/* ---- destino mandado pelo celular (site da central na rede local, ver PhoneServer.kt) ---- */
+function linkCoords(s){const n='(-?\\d{1,3}\\.\\d{3,})',m=s.match(new RegExp('!3d'+n+'!4d'+n))||s.match(new RegExp('[?&](?:ll|q|daddr|coordinate|center|sll|destination|query)='+n+'(?:,|%2C)\\s*'+n))||
+  s.match(new RegExp('@'+n+','+n))||s.match(new RegExp(n+'\\s*(?:,|%2C)\\s*'+n));if(!m)return null;const la=+m[1],lo=+m[2];return Math.abs(la)<=90&&Math.abs(lo)<=180?[la,lo]:null}
+function linkName(s){let m;for(const k of['name','q','query','destination','daddr','address']){m=s.match(new RegExp('[?&]'+k+'=([^&#\\s]+)'));if(m){let v='';try{v=decodeURIComponent(m[1].replace(/\+/g,' ')).trim()}catch(e){}if(v&&!/^-?\d+\.\d+/.test(v))return v.split(',')[0]}}
+ m=s.match(/\/place\/([^/@?]+)/);if(m)return decodeURIComponent(m[1].replace(/\+/g,' ')).split(',')[0];return''}
+const PH={L:[]};
+window.argoPhone={
+ search(q){PH.L=findPlaces(q);const h=hereXY();return{list:PH.L.map((p,i)=>({i,name:p[0],sub:p[4]||'',km:+(Math.hypot(p[2]-h.x,p[3]-h.y)/1000).toFixed(1)}))}},
+ state(){return{dest:S.dest&&!RT.free?S.dest[0]:null,left:RT&&!RT.free?fmtD(Math.max(0,RT.total-S.s)):null}},
+ go(o){let p=null;
+  if(o.i!=null)p=PH.L[o.i];
+  else if(o.link){const c=linkCoords(o.link);
+   if(c){const[x,y]=geo(c[0],c[1]);const st=streetAt(x,y);p=[linkName(o.link)||st||'Local do celular','pin',x,y,'Enviado do celular']}
+   else{const t=o.link.replace(/https?:\/\/\S+/g,' ').trim();const L=t?findPlaces(t):[];p=L[0]||null;if(!p)return{err:'Não achei coordenadas nesse link. No Apple Maps use Compartilhar → Copiar, ou digite o nome da rua.'}}}
+  if(!p)return{err:'Destino não encontrado. Busque de novo.'};
+  const here=hereXY(),r=makeRoute([here.x,here.y],[p[0],p[1],p[2],p[3]]);
+  if(!r)return{err:p[0]+' fica fora do mapa offline da central.'};
+  if(r.total<50)return{err:'O carro já está em '+p[0]+'.'};
+  goPlace(p,r);toast('Destino recebido do celular: '+p[0]);return{ok:true,name:p[0],dist:fmtD(r.total),eta:r.eta?fmtMin(r.eta):''}}};
 $('#q').addEventListener('input',e=>search(e.target.value));
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()&&RES.length)goPlace(RES[0])});
 // ---- Ponte com o APK (window.ArgoNative). No navegador fica tudo simulado. ----
@@ -1503,7 +1533,12 @@ const PKG={Waze:'com.waze',Maps:'com.google.android.apps.maps',Spotify:'com.spot
 const NCOL={'com.whatsapp':'#25d366','com.whatsapp.w4b':'#25d366','org.telegram.messenger':'#2aa3df','com.google.android.apps.messaging':'#3b82f6','com.android.mms':'#3b82f6','com.google.android.dialer':'#2c2e36'};
 let offT=0,outWarned=false;
 window.argoNativeEvent=(type,d)=>{try{
- if(type==='loc'){const[x,y]=geo(d.lat,d.lon);
+ if(type==='loc'){const now=performance.now();
+  // localização pela rede pula dezenas de metros: só vale sem GPS recente
+  if(d.p==='gps')G.gpsT=now;else if(d.p&&G.gpsT&&now-G.gpsT<8000)return;
+  const[x,y]=geo(d.lat,d.lon);
+  // centrais que não mandam velocidade: calcula pelo deslocamento entre leituras
+  if(!(d.spd>0)&&G.fix&&(d.acc||99)<40){const sec=(now-G.t)/1000,m=Math.hypot(x-G.x,y-G.y);if(sec>0.3&&sec<6){const v=m>sec*1.2?m/sec:0;G.es=(G.es||0)*0.5+v*0.5;d.spd=G.es>1.4?G.es:0}}
   if(G.last&&(d.acc||99)<35){const m=Math.hypot(x-G.last[0],y-G.last[1]);if(m>4&&m<400)S.trip+=m/1000}
   const ms=Math.max(0,d.spd||0);let br=d.brg!=null&&ms>1.4?d.brg*Math.PI/180:null;
   if(br==null&&G.fix&&ms>1.4&&Math.hypot(x-G.x,y-G.y)>3)br=Math.atan2(x-G.x,-(y-G.y));
@@ -1529,7 +1564,8 @@ function reroute(){if(RT.free||S.arrived){goFree();return}const r=makeRoute([G.x
 function followGPS(dt){const R=RT,[gx,gy]=gpsNow();let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S.s-150)),b=Math.min(R.P.length-1,idxAt(S.s+600)+1);
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((gx-p[0])*dx+(gy-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(gx-p[0]-dx*t,gy-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
- if(best<(R.free?25:45)){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*2.5)}else{offT+=dt;if(offT>(S.s<1?0.5:R.free?1.5:4)){offT=0;reroute()}}}
+ S.onR=R.free&&best<20;if(best<(R.free?25:45)){offT=0;S.s+=(bs-S.s)*Math.min(1,dt*2.5);
+  if(R.free){S.sMax=Math.max(S.sMax||0,S.s);if(S.s<S.sMax-15){S.onR=false;goFree()}}}else{offT+=dt;if(offT>(S.s<1?0.5:R.free?1.5:4)){offT=0;reroute()}}}
 /* arrastar a barra da música (só quando o player aceita) */
 {let z=null;const fr=(e)=>{const r=z.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
  stage.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-seek]');if(!t||t.classList.contains('off'))return;const du=mediaPos()[1];if(!du)return;
@@ -1690,6 +1726,9 @@ stage.addEventListener('change',e=>{const t=e.target;
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
  endRoute:()=>{goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>{if(RT&&RT.free&&pnavShown())setMode('drive');else if(RT&&RT.free)ACT.dest();else setMode('drive')},
+ phOpen:()=>{let d={};if(NB&&NB.phoneLink)try{d=JSON.parse(NB.phoneLink())}catch(e){}$('#phImg').src=d.qr||'';
+  $('#phUrl').textContent=!NB?'Funciona no APK instalado na central.':d.url?'Ou digite no navegador do celular: '+d.url:'A central não está conectada a nenhum Wi-Fi agora. Ligue o Wi-Fi da central no roteador do celular e abra de novo.';$('#phQ').hidden=false},
+ phClose:()=>{$('#phQ').hidden=true},
  nwOn:()=>{if(NB&&NB.navWidgetConnect){NB.navWidgetConnect();setTimeout(renderNW,800);setTimeout(renderNW,3000)}},nwOff:()=>{if(NB&&NB.navWidgetOff){NB.navWidgetOff();setTimeout(renderNW,300)}},
  linkDiag:()=>{const el=$('#linkDiag');if(!NB||!NB.linkInfo){el.textContent='No APK aparece aqui o que o app do CarLink publica na central (música e notificações).';return}
   let d;try{d=JSON.parse(NB.linkInfo())}catch(e){el.textContent='Erro ao ler: '+e.message;return}el.textContent=linkReport(d)},
@@ -1770,7 +1809,7 @@ $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenE
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
 addEventListener('visibilitychange',()=>{if(document.hidden)store.set('dist',CAR.dist)});renderRem();
 if(window.ARGO_SAFE){const t=$('#safeTgl');if(t)t.textContent='Voltar ao modo normal (com 3D)'}
-window.argoDebug={S,CAR,RD,BLD,nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},R3:()=>MIN?{min:true}:({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.argoDebug={S,CAR,RD,BLD,G,get T(){return TOWNS},pose:()=>carPose(0),free:()=>goFree(),at:d=>at(d),nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},R3:()=>MIN?{min:true}:({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};

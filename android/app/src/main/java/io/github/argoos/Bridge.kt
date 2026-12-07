@@ -151,6 +151,9 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun phoneNav(): String = NavWidget.lastNav ?: PhoneListenerService.lastNav ?: ""
 
     /** Widget de navegação do CarLink: "none", "off", "wait" ou "on". */
+    /** "Mandar destino do celular": endereço na rede local e QR code. */
+    @JavascriptInterface fun phoneLink(): String = try { act.phone.info().toString() } catch (_: Exception) { "{}" }
+
     @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
     @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""
     @JavascriptInterface fun navWidgetConnect() { act.runOnUiThread { NavWidget.connect(act) } }
