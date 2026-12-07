@@ -363,6 +363,11 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #radar{position:absolute;left:28px;top:252px;width:270px;padding:12px 14px;display:none;align-items:center;gap:12px;border-color:#f5a52466}
 #radar.on{display:flex}#radar .ri{width:44px;height:44px;border-radius:12px;background:var(--warn);color:#111;display:grid;place-items:center;flex:none}#radar .ri .sv{width:28px;height:28px;stroke-width:2.2}
 #radar b{display:block;font:600 12px Inter;letter-spacing:.08em;color:var(--warn)}#radar #radD{display:block;font:600 26px/1.05 Inter;font-variant-numeric:tabular-nums}#radar small{display:block;font-size:13px;color:var(--mut)}
+#rAl{position:absolute;left:28px;top:252px;width:340px;padding:12px 14px;display:none;align-items:center;gap:12px;cursor:pointer}
+#rAl.on{display:flex;animation:rise .35s var(--ez) both}#rAl .ri{width:44px;height:44px;border-radius:12px;background:var(--card2,#2c2c2e);color:var(--ink);display:grid;place-items:center;flex:none}#rAl .ri .sv{width:26px;height:26px}
+#rAl[data-k=farol] .ri{background:#64d2ff;color:#062330}#rAl[data-k=ped] .ri{background:var(--warn);color:#111}#rAl[data-k=pausa] .ri{background:var(--ok);color:#062b12}
+#rAl b{display:block;font:700 20px/1.15 Inter}#rAl small{display:block;font-size:14px;line-height:1.3;color:var(--mut);margin-top:2px}
+#radar.on~#rAl{top:350px}
 #radL{margin-left:auto;width:50px;height:50px;border-radius:50%;background:#fff;border:5px solid #d81e27;display:grid;place-items:center;font:700 20px Inter;color:#111;flex:none}
 #radar.over{border-color:var(--ac);background:#2a0a0cf2}#radar.over .ri{background:var(--ac);color:#fff}#radar.over b{color:#ff8a8f}#radar.over{animation:pulse .8s infinite}
 .ropts{display:flex;flex-direction:column;gap:6px;margin:12px 0}
@@ -840,6 +845,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
    <div id="stRow"><b id="stName">—</b><span class="mx"> · máx. <span id="stLim">60</span></span></div>
    <div id="gear"><b id="gearv">N</b><span id="gearT">Marcha sugerida</span></div></div>
   <div id="radar" class="glass" role="status"><div class="ri"><svg class="sv" viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="9" rx="2"/><circle cx="9.5" cy="12.5" r="2.4"/><path d="M16 11l5-2.5v8L16 14"/></svg></div><div style="min-width:0"><b id="radK">RADAR</b><span id="radD">—</span><small id="radT"></small></div><div id="radL">?</div></div>
+  <div id="rAl" class="glass" role="status"><div class="ri"><svg class="sv" viewBox="0 0 24 24"><path id="rAlP" d=""/></svg></div><div style="min-width:0"><b id="rAlT"></b><small id="rAlS"></small></div></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div><div id="navX" hidden><svg class="sv" viewBox="0 0 24 24"><path id="navXP" d="M12 20V5M7 10l5-5 5 5"/></svg><span id="navXT"></span></div></div>
   <div id="eta" class="glass"><button class="end" data-act="endRoute">Encerrar</button><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small><div id="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div><div id="tbL"><span id="tbDone">0 km</span><span id="tbLeft">—</span></div></div>
@@ -964,7 +970,10 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
    <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Menu, rota e alertas.</p><div class="sw" id="swAc"></div><p class="swn" id="swAcN"></p></div>
     <div class="card"><h3>Tema</h3><p>Escuro, claro ou automático (claro de dia, escuro do pôr ao nascer do sol). Nos modos 3D, a tela de dirigir continua escura.</p><div class="seg" id="segTh"></div><label class="trow" style="margin-top:14px">Baixar o brilho da tela à noite<input type="checkbox" class="tg" id="nDim"></label></div>
     <div class="card"><h3>Cor do Argo</h3><p>O carro que aparece na visão Estrada do Dirigir.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
-   <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
+   <div class="sgrp" data-s="map" hidden><div class="card"><h3>Avisos na estrada</h3><p>Aparecem no Dirigir por alguns segundos. Toque no aviso para fechar.</p>
+    <label class="trow">Sugerir uma pausa depois de 2 h dirigindo<input type="checkbox" class="tg" id="avPausa"></label>
+    <label class="trow">Lembrar de acender o farol quando escurece<input type="checkbox" class="tg" id="avFarol"></label>
+    <label class="trow">Avisar pedágio na rota a 2 km<input type="checkbox" class="tg" id="avPed"></label></div><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
    <div class="card"><h3>Vista do cruzamento</h3><p>A 300 m de cada conversão o cruzamento visto de cima abre no lugar do mapa por alguns segundos (e de novo nos últimos 120 m), com o nome das ruas e a seta de onde virar. Toque nele para voltar ao mapa.</p><div class="seg" id="segJx"></div></div>
    <div class="card"><h3>Visão do Dirigir</h3><p>Automático: mapa simples e, perto de cada conversão, a estrada com o carro e a rota.</p><div class="seg" id="segV2"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela cheia por cima; volte pelo botão Início.</p><div class="seg" id="segPip"></div></div></div>
@@ -1101,7 +1110,8 @@ function mkRT(r,dest){
   let x=hd(b,P[m])-hd(P[j],b);x=Math.atan2(Math.sin(x),Math.cos(x))*180/Math.PI;steps[k].turn=x>28?(x>120?'uright':'right'):x<-28?(x<-120?'uleft':'left'):'straight'}
  const lims=seg.map((g,i)=>townLimit(P[i][0],P[i][1],g.c));
  let eta=0;for(let i=0;i<seg.length;i++)eta+=(cum[i+1]-cum[i])/(lims[i]*0.8/3.6);
- const R_={P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta};R_.radars=routeRadars(R_);return R_}
+ const R_={P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta};R_.radars=routeRadars(R_);
+ const tl=[];r.nodes.forEach((n,i)=>{if(TOLLN.has(n)&&(!tl.length||cum[i]-tl[tl.length-1]>800))tl.push(cum[i])});R_.tolls=tl;return R_}
 // radares fixos ao longo do caminho (base Pardal/OSM): posição s na rota
 function routeRadars(R_){const out=[];if(!RADARS.length)return out;const P=R_.P;
  for(let ri=0;ri<RADARS.length;ri++){const[x,y,ms,dir,k]=RADARS[ri];let best=31,bs=0,bi=-1,bh=0;
@@ -1134,6 +1144,26 @@ function beep(n){if(!store.get('radSnd',true))return;try{acOn();for(let k=0;k<n;
 function coneRadar(x,y,hd,lim){let best=null,bd=201;for(let i=0;i<RADARS.length;i++){const r=RADARS[i],dx=r[0]-x,dy=r[1]-y,d=Math.hypot(dx,dy);if(d>bd)continue;
  let a=Math.atan2(dx,-dy)-hd;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>0.44)continue;bd=d;best={lim:r[2]||lim,x:r[0],y:r[1],k:r[4]||0,id:i,d}}return best}
 const RADK=['RADAR','RADAR DE TRECHO','AVANÇO DE SINAL'];
+/* avisos na estrada: pausa, farol e pedágio (um de cada vez, some sozinho) */
+const RAI={pausa:'M7 4v16M17 4v16',farol:'M4 9.5h5M4 14.5h5M3.5 12h5.5M14 6c4 0 7 2.7 7 6s-3 6-7 6c-1.2 0-1.8-.8-1.8-2V8c0-1.2.6-2 1.8-2z',ped:'M4 20V8l8-4 8 4v12M4 12h16M9 20v-5h6v5'};
+const RA={k:null,t:0,cont:0,stop:0,next:7200,dark:null,ped:-1};
+function raShow(k,t,sub,ms){const e=$('#rAl');RA.k=k;RA.t=performance.now()+(ms||15000);e.dataset.k=k;$('#rAlP').setAttribute('d',RAI[k]);$('#rAlT').textContent=t;$('#rAlS').textContent=sub;
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');beep(1)}
+function raHide(){RA.k=null;$('#rAl').classList.remove('on')}
+$('#rAl').addEventListener('click',raHide);
+const fmtH=s=>{const m=Math.round(s/60),h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+String(r).padStart(2,'0'):''):m+' min'};
+function raTick(dt){
+ // pausa: soma o tempo andando; parado 15 min zera
+ if(S.speed>5){RA.cont+=dt;RA.stop=0}else{RA.stop+=dt;if(RA.stop>900){RA.cont=0;RA.next=7200}}
+ if(RA.cont>=RA.next){RA.next+=1800;if(store.get('avPausa',true))raShow('pausa','Hora de uma pausa','Você dirige há '+fmtH(RA.cont)+'. Pare uns 15 min.',20000)}
+ // farol: uma vez quando escurece, andando
+ const dk=isNight();if(RA.dark===null)RA.dark=dk;
+ if(dk&&!RA.dark&&S.speed>5){RA.dark=true;if(store.get('avFarol',true))raShow('farol','Acenda o farol','Já está escurecendo por aqui.')}else if(!dk)RA.dark=false;
+ // pedágio à frente na rota
+ if(!RT.free&&RT.tolls&&store.get('avPed',true)){const n=RT.tolls.find(x=>x>S.s-20);const d=n!=null?n-S.s:1e9;
+  if(d<2000&&d>50&&RA.ped!==n){RA.ped=n;raShow('ped','Pedágio em '+fmtD(d),'Deixe o pagamento à mão.',18000)}
+  if(RA.k==='ped'&&RA.ped===n){if(d<=50)raHide();else St('#rAlT','Pedágio em '+fmtD(d))}}
+ if(RA.k&&performance.now()>RA.t)raHide()}
 function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
  for(const r of L)if(r.s>S.s-12){nx=r;d=r.s-S.s;break}
  if(d>200&&real()&&G.fix){const c=coneRadar(G.x,G.y,S.hd,lim);if(c){nx=c;d=c.d}}
@@ -2106,6 +2136,7 @@ $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.na
 if(NB){$('#simCard').hidden=true;S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
 $('#aoOn').onchange=e=>{if(NB&&NB.setAutoOpen){NB.setAutoOpen(e.target.checked);renderAuto()}else toast('No APK: liga ou desliga a abertura automática')};renderAuto();
 $('#pnavOn').checked=store.get('pnavOn',true);$('#pnavOn').onchange=e=>{store.set('pnavOn',e.target.checked);renderPNav()};
+for(const k of['avPausa','avFarol','avPed']){const e=$('#'+k);e.checked=store.get(k,true);e.onchange=()=>{store.set(k,e.checked);if(!e.checked&&RA.k&&k==='av'+RA.k[0].toUpperCase()+RA.k.slice(1))raHide()}}
 $('#radSnd').checked=store.get('radSnd',true);$('#radSnd').onchange=e=>store.set('radSnd',e.target.checked);
 $('#autoBoost').checked=store.get('autoBoost',true);$('#autoBoost').onchange=e=>store.set('autoBoost',e.target.checked);
 if(NB&&NB.boost&&store.get('autoBoost',true))setTimeout(()=>{try{NB.boost()}catch(e){}},4000);
@@ -2252,7 +2283,7 @@ const QF=()=>store.get('qfav',[]);
 function qfToggle(){if(!PV)return;const L=QF(),i=L.findIndex(q=>q[0]===PV[0]&&Math.abs(q[2]-PV[2])<30);
  if(i>=0){L.splice(i,1);toast(PV[0]+' saiu dos favoritos')}else{if(L.length>=4){toast('Máximo de 4 favoritos: remova um no ✕');return}L.push([PV[0],'street',PV[2],PV[3],PV[4]||'']);toast(PV[0]+' nos favoritos')}
  store.set('qfav',L);renderFavs();renderPv()}
-window.argoDebug={S,CAR,RD,CLIP,ensureAround,netSearch,mergeRoads,callShow,suggTick,BLD,G,get T(){return TOWNS},pose:()=>carPose(0),free:()=>goFree(),pr:d=>probeReport(d),at:d=>at(d),nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.argoDebug={RA,raShow,raTick,S,CAR,RD,CLIP,ensureAround,netSearch,mergeRoads,callShow,suggTick,BLD,G,get T(){return TOWNS},pose:()=>carPose(0),free:()=>goFree(),pr:d=>probeReport(d),at:d=>at(d),nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
@@ -2298,12 +2329,12 @@ function frame(now){if(now-last<(S.mode!=='drive'?40:S.vm==='mapa'&&!CLIP.on?62:
   nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
   Sw('#navBar i',near?Math.round((1-toTurn/400)*100)+'%':'0');
   St('#navN','Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h');
-  St('#pipSt',RT.seg[me.i].nm);St('#stName',RT.seg[me.i].nm);St('#stLim',lim);updRadar(lim);
+  St('#pipSt',RT.seg[me.i].nm);St('#stName',RT.seg[me.i].nm);St('#stLim',lim);updRadar(lim);raTick(0.2);
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round((RT.eta?RT.eta*rem/RT.total:rem/1000/42*3600)/60)),dd=new Date(Date.now()+mins*60000);
   St('#etaT',hm(dd));St('#etaR',S.arrived?'Chegou':mins+' min · '+fmtD(rem));St('#etaDest',RT.dest[0]);{const pc=Math.min(100,S.s/RT.total*100).toFixed(1)+'%';Sw('#tbF',pc);Sl('#tbCar',pc);St('#tbDone',fmtD(S.s)+' feitos');St('#tbLeft','faltam '+fmtD(Math.max(0,rem)))}
   Sa('#hmTurnP','d',ICON[td]);St('#hmTurnD',S.arrived?'Chegou':fmtD(toTurn));St('#hmTurn',S.arrived?'Você chegou em '+RT.dest[0]:nxt?nxt.nm:'Chegada: '+RT.dest[0]);
   if(RT.free){Sa('#hmTurnP','d','M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M16 16l4.5 4.5');St('#hmTurnD','Para onde?');St('#hmTurn','Sem rota · '+RT.seg[me.i].nm)}
-  St('#hmArr',RT.free?'':hm(dd));St('#hmEta',RT.free?'':S.arrived?'0 min':mins+' min · '+fmtD(rem));St('#hmDest',RT.free?'Dirigindo sem destino':RT.dest[0]);Sw('#hmBar',RT.free?'0':Math.min(100,S.s/RT.total*100)+'%');St('#goNav .cta',RT.free?'Escolher destino ›':'Abrir navegação ›');
+  St('#hmArr',RT.free?'':hm(dd));St('#hmEta',RT.free?'':S.arrived?'0 min':mins+' min · '+fmtD(rem));{const tn=RT.free?0:(RT.tolls||[]).filter(x=>x>S.s).length;St('#hmDest',RT.free?'Dirigindo sem destino':RT.dest[0]+(tn?' · '+tn+(tn>1?' pedágios':' pedágio'):''))}Sw('#hmBar',RT.free?'0':Math.min(100,S.s/RT.total*100)+'%');St('#goNav .cta',RT.free?'Escolher destino ›':'Abrir navegação ›');
   if(RT.free&&pnavShown()){const n=S.pnav;Sa('#hmTurnP','d','M12 20V5M7 10l5-5 5 5');St('#hmTurnD',$('#pnD').textContent);St('#hmTurn',$('#pnT').textContent||n.sub||'');St('#hmDest',$('#pnSrc').textContent);St('#hmEta',n.sub||'');St('#goNav .cta','Ver no Dirigir ›')}
   {const ti=$('#hNav .ti'),ic=RT.free&&pnavShown()&&S.pnav.icon||'';if(ti._ic!==ic){ti._ic=ic;ti.classList.toggle('img',!!ic);ti.style.backgroundImage=ic?`url("${ic}")`:''}}
   {const n2=nxt&&RT.steps[k+2],nx=$('#navX'),show=!!nxt&&!S.arrived&&!RT.free;nx.hidden=!show;nav.classList.toggle('hasx',show&&near);

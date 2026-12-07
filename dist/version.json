@@ -1,1 +1,1 @@
-{"version": "0.9.43", "apk": "dist/argo-os.apk", "notes": "Só o modo Leve: saiu o 3D e as opções que não eram usadas (o app ficou bem menor, de 12 MB para 4,6 MB). Música no lado direito do Início."}
+{"version": "0.9.44", "apk": "dist/argo-os.apk", "notes": "Avisos na estrada no Dirigir: pausa depois de 2 h dirigindo, farol quando escurece e pedágio a 2 km na rota (o Início mostra quantos pedágios a rota tem). Liga e desliga em Ajustes → Mapa e navegação."}
