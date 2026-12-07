@@ -1742,7 +1742,7 @@ const ACT={
  phClose:()=>{$('#phQ').hidden=true},
  nwOn:()=>{if(NB&&NB.navWidgetConnect){NB.navWidgetConnect();setTimeout(renderNW,800);setTimeout(renderNW,3000)}},nwOff:()=>{if(NB&&NB.navWidgetOff){NB.navWidgetOff();setTimeout(renderNW,300)}},
  probe:()=>{const el=$('#linkDiag');if(!NB||!NB.probe){el.textContent='O teste da central roda no APK instalado na central.';return}
-  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d),50)},
+  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d)},50)},
  linkDiag:()=>{const el=$('#linkDiag');if(!NB||!NB.linkInfo){el.textContent='No APK aparece aqui o que o app do CarLink publica na central (música e notificações).';return}
   let d;try{d=JSON.parse(NB.linkInfo())}catch(e){el.textContent='Erro ao ler: '+e.message;return}el.textContent=linkReport(d)},
  dest:()=>{renderDests();renderFavs();search($('#q').value);renderPv();sheet($('#destSheet').hidden?'destSheet':null)},pvGo:()=>{const r=PVA[PVS];if(PV&&r&&r!=='wait')goPlace(PV,r)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
