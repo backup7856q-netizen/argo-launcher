@@ -643,6 +643,12 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .sheet .note,.phBtn small,#pv>p,.kpis span{display:none!important}
 #destSheet .dcols{grid-template-columns:minmax(0,1fr) 330px}#destSheet .dests .dest span{display:none}#destSheet .dest b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #destSheet .dest i{display:none}#destSheet .dest{padding:12px 14px;min-height:64px}
+/* destinos: prévia da rota cabe inteira (mapa menor, linhas únicas) */
+#stage .pv #pvC{height:118px}#stage .pv .b{padding:10px 16px 14px}
+#stage .pv h3{font-size:24px}#stage .pv p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#stage .ropts{gap:5px;margin:8px 0}#stage .ro{min-height:0;padding:6px 10px;gap:10px}#stage .ro b{font-size:15px}
+#stage .ro span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}#stage .ro>div{min-width:0}#stage .ro em{font-size:19px}
+#stage .pv .act button{height:54px;padding:0 10px}#stage .pv .act .go{font-size:19px}#stage .pv .act button[data-setfav]{font-size:0;width:58px;flex:none}#stage .pv .act button[data-setfav] .sv{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -1051,9 +1057,16 @@ function mapStreetNames(g,x,y,rot,cx,cy,Z,CW,CH){const cs=Math.cos(-rot),sn=Math
  for(const[,n,sx,sy,a,c]of U){if(T.length>=14)break;if(seen.has(n))continue;if(T.some(t=>Math.abs(t[0]-sx)<70&&Math.abs(t[1]-sy)<22))continue;seen.add(n);T.push([sx,sy]);
   g.save();g.translate(sx,sy);g.rotate(a);g.font=(c<=1?'600 14px':'500 12.5px')+' Barlow';g.lineWidth=4;g.strokeStyle=MP.halo;g.strokeText(n,0,0);g.fillStyle=n===cur?MP.big:MP.lbl;g.fillText(n,0,0);g.restore()}}
 /* Automático: mapa simples (um ponto) e, perto de uma conversão (até 250 m), a estrada com o carro e a rota; depois volta ao mapa */
+// curvas da rota (sem manobra): trechos onde o rumo muda >32° em 40 m; calculado 1x por rota
+function curvas(){if(RT.crv)return RT.crv;const out=[],T=RT.total,hd=s=>{const a=at(Math.max(0,s-20)),b=at(Math.min(T,s+20));return Math.atan2(b.x-a.x,-(b.y-a.y))};
+ let cur=null;for(let s=20;s<T-20;s+=8){const a=hd(s-20),b=hd(s+20);let d=Math.abs(b-a);if(d>Math.PI)d=2*Math.PI-d;
+  if(d>0.56){if(cur&&s-cur[1]<=30)cur[1]=s;else{cur=[s-20,s];out.push(cur)}}}
+ for(const c of out)c[1]+=20;return RT.crv=out}
+// distância até o próximo evento (conversão ou curva); 0 = dentro da curva
+function nextEv(){let tt=1e9;const st=RT.steps[stepAt(at(S.s).i)+1];if(st&&st.turn&&st.turn!=='straight')tt=RT.cum[st.i]-S.s;
+ for(const c of curvas()){if(c[1]<S.s)continue;tt=Math.min(tt,Math.max(0,c[0]-S.s));break}return tt}
 function viewNow(){const v=V2();if(v!=='auto')return v;if(!RT||RT.free||S.arrived)return'mapa';
- const st=RT.steps[stepAt(at(S.s).i)+1];if(!st||!st.turn||st.turn==='straight')return'mapa';const tt=RT.cum[st.i]-S.s;
- return tt<(S.vm==='estrada'?300:250)&&tt>-5?'estrada':'mapa'}
+ const tt=nextEv();return tt<(S.vm==='estrada'?300:250)&&tt>-5?'estrada':'mapa'}
 function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<LQS.ms)return;D2.t=now;
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const k=RK(),pw=Math.round(w*k),ph=Math.round(h*k);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
  const Z=D2.Z,rot=S.hd;let da=rot-D2.rot;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));
@@ -1106,7 +1119,7 @@ function genBld(x,y){BLD.x=x;BLD.y=y;BLD.rt=RT;BLD.L=[];if(!BLDON()||!M)return;
      const hx=ux*wd/2,hy=uy*wd/2,qx=-uy*dp/2,qy=ux*dp/2;B.push({x:cx,y:cy,h:ht,c:[cx-hx-qx,cy-hy-qy,cx+hx-qx,cy+hy-qy,cx+hx+qx,cy+hy+qy,cx-hx+qx,cy-hy+qy]})}}}}
  const ox=x+Math.sin(S.hd||0)*150,oy=y-Math.cos(S.hd||0)*150;B.sort((a,b)=>Math.hypot(a.x-ox,a.y-oy)-Math.hypot(b.x-ox,b.y-oy));B.length=Math.min(B.length,MAXB);BLD.L=B}
 function needBld(x,y){if(BLD.rt!==RT||Math.hypot(x-BLD.x,y-BLD.y)>200)genBld(x,y)}
-function nearRoads(x,y){const L=[],R=650;for(const[c,n,ow,f]of M.roads){let hit=false;for(let i=0;i<f.length;i+=2)if(Math.abs(f[i]-x)<R&&Math.abs(f[i+1]-y)<R){hit=true;break}if(hit){const nm=n&&M.names[n];L.push([c,f,nm&&nm!=='Rua lateral'?nm:''])}}
+function nearRoads(x,y){const L=[],R=650;if(!M.rbb)M.rbb=M.roads.map(([c,ni,ow,f])=>{let a=1e9,b=1e9,A=-1e9,B=-1e9;for(let i=0;i<f.length;i+=2){const u=f[i],v=f[i+1];if(u<a)a=u;if(u>A)A=u;if(v<b)b=v;if(v>B)B=v}return[a,b,A,B]});let ri=-1;for(const[c,n,ow,f]of M.roads){const bb=M.rbb[++ri];if(bb[2]<x-R||bb[0]>x+R||bb[3]<y-R||bb[1]>y+R)continue;let hit=false;for(let i=0;i<f.length;i+=2)if(Math.abs(f[i]-x)<R&&Math.abs(f[i+1]-y)<R){hit=true;break}if(hit){const nm=n&&M.names[n];L.push([c,f,nm&&nm!=='Rua lateral'?nm:''])}}
  L.sort((a,b)=>b[0]-a[0]);RD.near=L;RD.nx=x;RD.ny=y}
 function carSprite(){const c=document.createElement('canvas'),W=200,H=150;c.width=W;c.height=H;const g=c.getContext('2d');
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
@@ -1190,12 +1203,12 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
  cv.getContext('2d').setTransform(kk,0,0,kk,0,0);
  if(!RD.near||Math.hypot(carX-RD.nx,carY-RD.ny)>200)nearRoads(carX,carY);
  // câmera alta (vê os cruzamentos de cima); só desce e se aproxima numa reta longa, sem conversão por perto
- let tt=1e9;if(!RT.free&&!S.arrived){const st=RT.steps[stepAt(at(S.s).i)+1];if(st&&st.turn&&st.turn!=='straight')tt=RT.cum[st.i]-S.s}
+ const tt=(!RT.free&&!S.arrived)?nextEv():1e9;
  if(now-(RD.slt||0)>400){RD.slt=now;const o=frameAt(S.s),ux=Math.sin(o.h),uy=-Math.cos(o.h),end=Math.min(RT.total,S.s+600);let L=end-S.s;
   for(let d=S.s+15;d<=end;d+=15){const p=frameAt(d),lat=Math.abs((p.x-o.x)*uy-(p.y-o.y)*ux);if(lat>4){L=d-S.s;break}}RD.sl=Math.min(L,tt)}
  {RD.low=RD.low?RD.sl>=250:RD.sl>=380;const tg=RD.low?0:1,dt=Math.min(0.3,(now-(RD.jt||now))/1000);RD.jt=now;RD.j=(RD.j??1)+(tg-(RD.j??1))*Math.min(1,dt*1.6)}
  const JJ=RD.j,CY=RD.hy+RD.H*RD.F/RD.D;
- const g=cv.getContext('2d'),F=RD.F,D=RD.D+JJ*11,hy=RD.hy-JJ*170,H=(CY-hy)*D/F,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
+ const g=cv.getContext('2d'),F=RD.F,D=RD.D+JJ*17,hy=RD.hy-JJ*270,H=(CY-hy)*D/F,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
  // céu e chão
  const sky=g.createLinearGradient(0,0,0,hy+10);sky.addColorStop(0,MP.sky[0]);sky.addColorStop(1,MP.sky[1]);g.fillStyle=sky;g.fillRect(0,0,w,hy+1);g.fillStyle=MP.gnd;g.fillRect(0,hy,w,h-hy);
  const P=(x,y)=>{const ax=x-carX,ay=y-carY;return[ax*fx+ay*fy+D,ax*rx+ay*ry]}; // [profundidade, lado]
@@ -1278,7 +1291,7 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
 
  // o carro, visto de trás
  const body=getComputedStyle(document.documentElement).getPropertyValue('--carc').trim()||'#d9dbde';if(!RD.car||RD.carc!==body)carSprite();
- const sc=1.72*F/D/180*1.3;const cw=200*sc,ch=150*sc,by=hy+H*F/D;g.drawImage(RD.car,cx-cw/2,by-ch*0.92,cw,ch)}
+ const sc=1.72*F/D/180*1.45;const cw=200*sc,ch=150*sc,by=hy+H*F/D;g.drawImage(RD.car,cx-cw/2,by-ch*0.92,cw,ch)}
 
 /* ============ TEMA (claro / escuro / automático) ============
    Os mapas e a estrada 2D usam a paleta MP. No 3D (Básico/Alta), o Dirigir continua escuro. */
@@ -1566,8 +1579,8 @@ function renderPv(){const el=$('#pv');
 function drawPv(){const r=PVA[PVS],cv=$('#pvC');if(!r||!cv)return;const o=RT,os=S.s;RT=r;S.s=0;try{drawMap(cv,{fit:true,zoom:1,cy:.5})}finally{RT=o;S.s=os}}
 function renderOpts(){const el=$('#ropts');if(!el)return;const f=PVA[0];
  el.innerHTML=PVA.map((r,i)=>{if(r==='wait')return`<div class="ro wait"><i></i><div><b>${RMODES[i][1]}</b><span>calculando…</span></div></div>`;if(!r)return'';
-  const same=i>0&&f&&Math.abs(r.total-f.total)<30;const tag=r.toll?`<span class="tag">${r.toll>1?r.toll+' pedágios':'pedágio'}</span>`:'';
-  return`<button class="ro${i===PVS?' on':''}" data-ro="${i}"><i></i><div><b>${RMODES[i][1]}${tag}</b><span>${fmtD(r.total)} · ${same?'mesmo caminho da mais rápida':'chega '+hm(new Date(Date.now()+r.eta*1000))}</span></div><em>${fmtMin(r.eta)}</em></button>`}).join('')}
+  const same=i>0&&f&&Math.abs(r.total-f.total)<30;if(same&&i!==PVS)return'';const tag=r.toll?`<span class="tag">${r.toll>1?r.toll+' pedágios':'pedágio'}</span>`:'';
+  return`<button class="ro${i===PVS?' on':''}" data-ro="${i}"><i></i><div><b>${RMODES[i][1]}${tag}</b><span>${fmtD(r.total)} · ${same?'mesmo caminho':'chega '+hm(new Date(Date.now()+r.eta*1000))}</span></div><em>${fmtMin(r.eta)}</em></button>`}).join('')}
 function preview(p){PV=p;const here=hereXY(),t=[p[0],p[1],p[2],p[3]],id=++PVID;PVS=0;const f=makeRoute([here.x,here.y],t,'fast');PVA=[f,f?'wait':null,f&&f.toll?'wait':null];PVR=f;renderPv();
  if(f)setTimeout(()=>{if(id!==PVID)return;PVA[1]=makeRoute([here.x,here.y],t,'short');if(PVA[2])PVA[2]=makeRoute([here.x,here.y],t,'notoll');if(PVA[2]&&PVA[2].toll>=f.toll)PVA[2]=null;renderOpts()},30);$$('#destSheet .dest').forEach(b=>b.classList.remove('sel'));}
 const PIN='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',ROADI='<path d="M6 21L10 3M18 21L14 3M12 5v2M12 10v3M12 16v3"/>';

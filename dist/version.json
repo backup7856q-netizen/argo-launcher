@@ -1,1 +1,1 @@
-{"version": "0.9.31", "apk": "dist/argo-os.apk", "notes": "Navegação automática: mapa simples com um ponto e, perto de cada conversão, a estrada vista do alto com o carro, a rota e o mapa no canto."}
+{"version": "0.9.32", "apk": "dist/argo-os.apk", "notes": "Modo carro também nas curvas, com a câmera bem alta para ver a rota à frente. Destinos: a prévia da rota cabe inteira na tela."}
