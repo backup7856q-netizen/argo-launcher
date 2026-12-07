@@ -21,6 +21,8 @@ class BootReceiver : BroadcastReceiver() {
         if (!AutoOpen.enabled(c)) return
         val p = goAsync()
         val h = Handler(Looper.getMainLooper())
+        // O ZLink abre primeiro, logo ao ligar, para já ir conectando o iPhone; a Argo OS fica atrás.
+        h.postDelayed({ AutoOpen.wake(c) }, 1200)
         h.postDelayed({ AutoOpen.launch(c, boot = true) }, 4000)
         h.postDelayed({ AutoOpen.launch(c, boot = true); p.finish() }, 9000)
     }
@@ -46,6 +48,12 @@ object AutoOpen {
             c.startActivity(Intent(c, MainActivity::class.java).putExtra("boot", boot)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
         } catch (_: Exception) {}
+    }
+
+    /** Ligou/acordou a central: abre o ZLink direto (se o Dirigir for o ZLink), senão a Argo OS. */
+    fun wake(c: Context) {
+        if (Projection.driveIsLink(c) && Projection.onBoot(c) && Projection.open(c, fromBoot = true)) return
+        launch(c, boot = true)
     }
 
     // ---------- tela inicial ----------

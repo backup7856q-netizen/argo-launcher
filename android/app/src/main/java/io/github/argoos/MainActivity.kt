@@ -439,15 +439,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Ligou/acordou a central: abre o ZLink logo depois da Argo OS (se o Dirigir for o ZLink). */
-    private var bootDriveAt = 0L
     private fun bootDrive(i: Intent?) {
         if (i?.getBooleanExtra("boot", false) != true) return
         i.removeExtra("boot")
         if (!Projection.driveIsLink(this) || !Projection.onBoot(this)) return
-        val now = System.currentTimeMillis()
-        if (now - bootDriveAt < 60_000) return
-        bootDriveAt = now
-        main.postDelayed({ Projection.open(this) }, 2500)
+        main.postDelayed({ Projection.open(this, fromBoot = true) }, 800)
     }
 
     @Deprecated("Deprecated in Java")

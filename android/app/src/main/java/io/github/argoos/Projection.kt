@@ -47,11 +47,19 @@ object Projection {
     fun setOnBoot(c: Context, on: Boolean) = prefs(c).edit().putBoolean("driveOnBoot", on).apply()
 
     /** Abre o ZLink em tela cheia; o botão de voltar aparece quando a Argo OS sai da frente. */
-    fun open(c: Context): Boolean {
+    private var bootOpenAt = 0L
+
+    /** [fromBoot]: ao ligar/acordar a central; só uma vez por minuto, mesmo com vários avisos de "ligou". */
+    fun open(c: Context, fromBoot: Boolean = false): Boolean {
+        val now = System.currentTimeMillis()
+        if (fromBoot && now - bootOpenAt < 60_000) return armed
         val p = pkg(c) ?: return false
         val i = c.packageManager.getLaunchIntentForPackage(p) ?: return false
         armed = true
         try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { armed = false; return false }
+        if (fromBoot) bootOpenAt = now
+        // a Argo OS pode nem estar na frente (abriu direto ao ligar): mostra o botão de voltar mesmo assim
+        if (!AutoOpen.foreground) main.postDelayed({ if (armed && !AutoOpen.foreground) show(c.applicationContext) }, 1500)
         return true
     }
 

@@ -1751,8 +1751,10 @@ stage.addEventListener('change',e=>{const t=e.target;
   it[f]=f==='n'?(t.value.trim()||it.n):f==='dt'?t.value:f==='km'?numI(t.value):numI(t.value)||0;saveCar('mnt');renderCar()}});
 const ACT={
  home:()=>setMode('home'),drive:()=>{const d=drvInfo();
-  // Dirigir = ZLink (CarPlay em tela cheia), a não ser que haja uma rota da própria Argo OS em andamento
-  if(d&&d.link&&d.pkg&&(!RT||RT.free||S.arrived)){if(NB.openDrive())return}setMode('drive')},
+  // Dirigir = só o ZLink (CarPlay em tela cheia). A Argo OS fica no Início e para de desenhar por trás.
+  if(!NB||!NB.openDrive){setMode('home');toast('No carro, Dirigir abre o ZLink (CarPlay) em tela cheia');return}
+  if(d&&d.link&&d.pkg){setMode('home');if(NB.openDrive())return;toast('Não consegui abrir o ZLink');return}
+  setMode('drive')},
  endRoute:()=>{goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>{if(RT&&RT.free&&pnavShown())setMode('drive');else if(RT&&RT.free)ACT.dest();else setMode('drive')},
  phOpen:()=>{let d={};if(NB&&NB.phoneLink)try{d=JSON.parse(NB.phoneLink())}catch(e){}$('#phImg').src=d.qr||'';
   $('#phUrl').textContent=!NB?'Funciona no APK instalado na central.':d.url?'Ou digite no navegador do celular: '+d.url+(d.all&&d.all.includes(',')?' (outros endereços da central: '+d.all+')':''):'A central não está conectada a nenhum Wi-Fi agora. Ligue o Wi-Fi da central no roteador do celular e abra de novo.';$('#phQ').hidden=false},

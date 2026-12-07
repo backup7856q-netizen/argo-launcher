@@ -100,7 +100,7 @@ class PhoneListenerService : NotificationListenerService() {
                 Intent.ACTION_SCREEN_OFF -> offAt = SystemClock.elapsedRealtime()
                 else -> if (offAt > 0 && SystemClock.elapsedRealtime() - offAt > 20_000 && AutoOpen.enabled(c)) {
                     offAt = 0
-                    handler.postDelayed({ AutoOpen.launch(applicationContext, boot = true) }, 2500)
+                    handler.postDelayed({ AutoOpen.wake(applicationContext) }, 1200)
                 }
             }
         }

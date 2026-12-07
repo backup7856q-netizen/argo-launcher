@@ -1,1 +1,1 @@
-{"version": "0.9.21", "apk": "dist/argo-os.apk", "notes": "Dirigir abre o CarPlay (ZLink) em tela cheia com um botão A por cima para voltar. Ao ligar a central, a Argo OS abre e em seguida abre o CarPlay sozinha."}
+{"version": "0.9.22", "apk": "dist/argo-os.apk", "notes": "Dirigir abre só o CarPlay (ZLink), sem a tela de mapa por trás. Ao ligar a central o ZLink abre primeiro, para já ir conectando o iPhone."}
