@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
+import android.os.Build
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
@@ -153,6 +154,11 @@ class Bridge(private val act: MainActivity) {
     /** Widget de navegação do CarLink: "none", "off", "wait" ou "on". */
     /** "Mandar destino do celular": endereço na rede local e QR code. */
     @JavascriptInterface fun phoneLink(): String = try { act.phone.info().toString() } catch (_: Exception) { "{}" }
+
+    /** Teste da central: placa, redes, tela dividida e o que o ZLink/MCU escrevem no registro. */
+    @JavascriptInterface fun probe(): String = try { HeadUnitProbe.run(act).toString() } catch (e: Exception) { JSONObject().put("error", e.message).toString() }
+    @JavascriptInterface fun launchSide(pkg: String): Boolean = HeadUnitProbe.side(act, pkg)
+    @JavascriptInterface fun inSplit(): Boolean = Build.VERSION.SDK_INT >= 24 && act.isInMultiWindowMode
 
     @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
     @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""

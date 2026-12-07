@@ -71,6 +71,7 @@ class PhoneListenerService : NotificationListenerService() {
         override fun onReceive(c: Context, i: Intent) {
             val ex = i.extras ?: return
             CarLink.recordBroadcast(i.action ?: "", ex)
+            if (i.action in STATUS_ACTIONS) { zlinkStatus(i.action ?: "", ex.get("status")?.toString()); return }
             fun str(vararg k: String) = k.firstNotNullOfOrNull { key -> ex.get(key)?.toString()?.trim()?.takeIf { it.isNotEmpty() && it != "null" } } ?: ""
             val title = str("track", "title", "TRACK", "TITLE", "name", "songName", "song")
             val old = bc
@@ -261,8 +262,23 @@ class PhoneListenerService : NotificationListenerService() {
 
     // ---------- CarPlay pelo CarLink ----------
     /** Vê se algum app de CarLink está com notificação fixa (conectado) ou com sessão; avisa a tela quando muda. */
+    /** zLink avisou que o CarPlay conectou/desconectou (vale também sem sessão de música). */
+    @Volatile private var zlinkUp = false
+    private fun zlinkStatus(action: String, status: String?) {
+        val up = when {
+            action.endsWith(".CONNECTED") || action.endsWith(".START") -> true
+            action.endsWith(".DISCONNECTED") || action.endsWith(".STOP") -> false
+            status == null -> return
+            status.equals("CONNECTED", true) || status.equals("MAIN_PAGE_SHOW", true) -> true
+            status.startsWith("DISCONNECT", true) -> false
+            else -> return
+        }
+        if (up != zlinkUp) { zlinkUp = up; handler.post { checkLink() } }
+    }
+
     private fun checkLink() {
         var on: String? = ctls.values.firstOrNull { linkLike(it.packageName) }?.packageName
+        if (on == null && zlinkUp) on = "com.zjinnova.zlink"
         if (on == null) try { on = activeNotifications?.firstOrNull { it.isOngoing && linkLike(it.packageName) }?.packageName } catch (_: Exception) {}
         if (on != linkOn) {
             linkOn = on
@@ -505,13 +521,18 @@ class PhoneListenerService : NotificationListenerService() {
         /** Última rota vinda do celular (JSON) ou null. */
         @Volatile var lastNav: String? = null
         /** Avisos de música por broadcast que players e apps de central costumam mandar. */
+        /** Avisos de estado do zLink e do MCU (sem música): só registrados para o diagnóstico e para saber se o CarPlay está no ar.
+         *  "com.zjinnova.zlink" com o extra "status" é o que o zLink usa de fato (visto no CarLink para centrais FYT);
+         *  os demais são nomes citados para outras centrais e ficam aqui para o teste mostrar qual delas existe. */
+        val STATUS_ACTIONS = listOf("com.zjinnova.zlink", "com.zjinnova.zlink.action.CONNECTED", "com.zjinnova.zlink.action.DISCONNECTED",
+            "com.zjinnova.zlink.action.START", "com.zjinnova.zlink.action.STOP", "com.ts.main.broadcast", "com.microntek.irkeyDown")
         val BC_ACTIONS = listOf("com.android.music.metachanged", "com.android.music.playstatechanged", "com.android.music.playbackcomplete",
             "com.android.music.queuechanged", "com.spotify.music.metadatachanged", "com.spotify.music.playbackstatechanged",
             "com.zjinnova.zlink.metachanged", "com.zjinnova.zlink.playstatechanged", "com.zjinnova.zlink.action.MEDIA_INFO",
             "com.android.carplay.metachanged", "com.carlink.metachanged", "com.ts.music.metachanged", "com.syu.music.metachanged",
             "com.fyt.music.metachanged", "android.intent.action.MEDIA_INFO", "com.microntek.music.metachanged",
             "com.htc.music.metachanged", "com.sec.android.app.music.metachanged", "com.miui.player.metachanged",
-            "com.amazon.mp3.metachanged", "com.andrew.apollo.metachanged", "com.maxmpz.audioplayer.TRACK_CHANGED")
+            "com.amazon.mp3.metachanged", "com.andrew.apollo.metachanged", "com.maxmpz.audioplayer.TRACK_CHANGED") + STATUS_ACTIONS
         /** CarPlay/CarLink conectado agora? (pacote ou null) */
         fun linkState(): String? = instance?.linkOn
 

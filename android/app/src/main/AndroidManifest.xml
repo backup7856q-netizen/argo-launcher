@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Só para o teste da central: ler o registro do ZLink/MCU. Liberada à mão pelo computador:
+         adb shell pm grant io.github.argoos android.permission.READ_LOGS -->
+    <uses-permission android:name="android.permission.READ_LOGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -17,6 +21,12 @@
 
     <!-- Para listar os apps instalados na gaveta de Aplicativos (Android 11+). -->
     <queries>
+        <!-- ZLink e parecidos das centrais (ESSGOO, FYT, Topway…) -->
+        <package android:name="com.zjinnova.zlink" />
+        <package android:name="com.zjinnova.zlink5" />
+        <package android:name="com.zjinnova.zlink.main" />
+        <package android:name="com.suding.speedplay" />
+        <package android:name="com.carletter.car" />
         <!-- CarLink/DiPlay: o widget de navegação do CarPlay (Apple Maps) -->
         <package android:name="com.carlink.app" />
         <package android:name="com.carlink.app.x86" />

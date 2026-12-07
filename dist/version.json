@@ -1,1 +1,1 @@
-{"version": "0.9.16", "apk": "dist/argo-os.apk", "notes": "Dirigir sem destino segue o GPS de verdade (mesmo em centrais que não mandam velocidade nem direção). Novo: mandar o destino do celular (Destinos → Mandar do celular), por busca ou link do Apple Maps / Google Maps."}
+{"version": "0.9.17", "apk": "dist/argo-os.apk", "notes": "Teste da central (Ajustes → Som e celular → Testar a central): placa, redes, ZLink instalado, tela dividida e registro do ZLink/MCU. Escuta os avisos de estado do zLink."}
