@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
         try { NavWidget.start(this) } catch (_: Exception) {}
         try { phone.start() } catch (_: Exception) {}
         try { AudioWatch.start(this) } catch (_: Exception) {}
+        bootDrive(intent)
 
         // a última abertura não chegou ao fim: abre no modo seguro desta vez
         val failedBoots = prefs.getInt("failedBoots", 0)
@@ -366,6 +367,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AutoOpen.foreground = true
+        Projection.onArgoShown()
         push("autoOpen", JSONObject(bridgeAuto()))
         ContextCompat.registerReceiver(
             this, volReceiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
@@ -388,6 +390,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         AutoOpen.foreground = false
+        Projection.onArgoHidden(this)
         // Em segundo plano a tela 3D para de desenhar (economiza a central).
         webOrNull?.onPause()
         webOrNull?.pauseTimers()
@@ -396,6 +399,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        bootDrive(intent)
 
     }
 
@@ -432,6 +436,18 @@ class MainActivity : ComponentActivity() {
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 7
             )
         }
+    }
+
+    /** Ligou/acordou a central: abre o ZLink logo depois da Argo OS (se o Dirigir for o ZLink). */
+    private var bootDriveAt = 0L
+    private fun bootDrive(i: Intent?) {
+        if (i?.getBooleanExtra("boot", false) != true) return
+        i.removeExtra("boot")
+        if (!Projection.driveIsLink(this) || !Projection.onBoot(this)) return
+        val now = System.currentTimeMillis()
+        if (now - bootDriveAt < 60_000) return
+        bootDriveAt = now
+        main.postDelayed({ Projection.open(this) }, 2500)
     }
 
     @Deprecated("Deprecated in Java")

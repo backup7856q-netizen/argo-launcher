@@ -160,6 +160,17 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun saveReport(t: String) { HeadUnitProbe.lastReport = t }
 
+    /** Dirigir pelo ZLink: qual app, se está ligado, se abre ao ligar e se o botão flutuante tem permissão. */
+    @JavascriptInterface fun driveInfo(): String {
+        val p = Projection.pkg(act)
+        val label = p?.let { try { act.packageManager.getApplicationLabel(act.packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { it } } ?: ""
+        return JSONObject().put("pkg", p ?: "").put("label", label).put("link", Projection.driveIsLink(act))
+            .put("boot", Projection.onBoot(act)).put("overlay", AutoOpen.canOverlay(act)).toString()
+    }
+    @JavascriptInterface fun setDriveLink(on: Boolean) = Projection.setDriveLink(act, on)
+    @JavascriptInterface fun setDriveBoot(on: Boolean) = Projection.setOnBoot(act, on)
+    @JavascriptInterface fun openDrive(): Boolean = Projection.open(act)
+
     @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
     @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""
     @JavascriptInterface fun navWidgetConnect() { act.runOnUiThread { NavWidget.connect(act) } }

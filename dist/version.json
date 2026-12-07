@@ -1,1 +1,1 @@
-{"version": "0.9.20", "apk": "dist/argo-os.apk", "notes": "Testar a central mostra o que está tocando pelo tipo de som (música, voz do GPS, ligação, Siri), mesmo sem o ZLink contar o nome da música."}
+{"version": "0.9.21", "apk": "dist/argo-os.apk", "notes": "Dirigir abre o CarPlay (ZLink) em tela cheia com um botão A por cima para voltar. Ao ligar a central, a Argo OS abre e em seguida abre o CarPlay sozinha."}

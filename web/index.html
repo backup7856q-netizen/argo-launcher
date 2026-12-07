@@ -758,7 +758,10 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <label class="trow" style="margin-bottom:12px">Abaixar o volume quando chega notificação<input type="checkbox" class="tg" id="duckOn" checked></label><div class="ctrls"><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
     <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
-    <div class="card" style="grid-column:1/-1"><h3>CarPlay (ZLink ou CarLink)</h3><p id="linkTxt">Quando o iPhone conecta no CarPlay, a Argo OS lê sozinha a música e as setas de rota que o ZLink repassa para a central.</p>
+    <div class="card" style="grid-column:1/-1"><h3>CarPlay (ZLink ou CarLink)</h3>
+    <label class="trow">O botão Dirigir abre o CarPlay em tela cheia<input type="checkbox" class="tg" id="drvLink" checked></label>
+    <label class="trow">Ao ligar a central, abrir o CarPlay sozinho<input type="checkbox" class="tg" id="drvBoot" checked></label>
+    <p id="drvTxt" class="note" style="font-size:15px;margin:2px 0 14px"></p><p id="linkTxt">Quando o iPhone conecta no CarPlay, a Argo OS lê sozinha a música e as setas de rota que o ZLink repassa para a central.</p>
     <label class="trow">Mostrar as setas de rota do CarPlay no Dirigir e no Início<input type="checkbox" class="tg" id="pnavOn" checked></label>
     <p style="margin:14px 0 6px">Rota do Apple Maps pelo CarLink</p><p id="nwTxt" style="color:var(--mut);font-size:15px;margin:0 0 10px">Com o app CarLink instalado, a Argo OS lê a seta, a distância e a rua que o iPhone manda para o widget de navegação dele.</p>
     <div class="ctrls"><button class="pbtn" data-act="nwOn" id="nwOn">Ler a rota do CarLink</button><button class="pbtn" data-act="nwOff" id="nwOff" hidden>Parar de ler</button></div>
@@ -1585,6 +1588,15 @@ function renderNW(){const t=$('#nwTxt');if(!t)return;let st='',er='';if(NB&&NB.n
   st==='off'?(er?'Não ligou: '+er+'. ':'')+'Toque em "Ler a rota do CarLink" e permita que a Argo OS use o widget do CarLink.':
   st==='wait'?'Ligado. Esperando o CarLink mandar a primeira atualização.':
   (S.pnav&&S.pnav.widget?'Lendo agora: '+S.pnav.title+' · '+S.pnav.text:'Ligado. Sem rota no iPhone agora.')}
+function drvInfo(){if(!NB||!NB.driveInfo)return null;try{return JSON.parse(NB.driveInfo())}catch(e){return null}}
+function renderDrv(){const t=$('#drvTxt');if(!t)return;const d=drvInfo();
+ if(!d){t.textContent='No APK: o Dirigir abre o ZLink em tela cheia, com um botão vermelho "A" por cima para voltar à Argo OS.';$('#drvLink').disabled=$('#drvBoot').disabled=true;return}
+ $('#drvLink').checked=d.link;$('#drvBoot').checked=d.boot;$('#drvBoot').disabled=!d.link;
+ t.innerHTML=!d.pkg?'Nenhum app de CarPlay (ZLink/CarLink) encontrado. O Dirigir mostra o mapa da Argo OS.':
+  esc(d.label)+' abre em tela cheia. O botão vermelho <b>A</b> por cima dele volta para a Argo OS (arraste para mudar de lugar).'+
+  (d.overlay?'':' <button class="pbtn" data-act="aoPerm" style="margin-top:8px">Permitir o botão por cima</button>')}
+$('#drvLink').onchange=e=>{if(NB&&NB.setDriveLink)NB.setDriveLink(e.target.checked);renderDrv()};
+$('#drvBoot').onchange=e=>{if(NB&&NB.setDriveBoot)NB.setDriveBoot(e.target.checked)};
 function loadLink(){if(!NB||!NB.linkApps)return;try{LINK=JSON.parse(NB.linkApps())}catch(e){LINK=[]}
  renderLink()}
 function renderLink(){$('#cpChip').hidden=!S.link;if(!$('#linkTxt'))return;
@@ -1738,7 +1750,9 @@ stage.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.m!=null){const it=CAR.mnt[+t.dataset.m],f=t.dataset.f;if(!it)return;
   it[f]=f==='n'?(t.value.trim()||it.n):f==='dt'?t.value:f==='km'?numI(t.value):numI(t.value)||0;saveCar('mnt');renderCar()}});
 const ACT={
- home:()=>setMode('home'),drive:()=>setMode('drive'),
+ home:()=>setMode('home'),drive:()=>{const d=drvInfo();
+  // Dirigir = ZLink (CarPlay em tela cheia), a não ser que haja uma rota da própria Argo OS em andamento
+  if(d&&d.link&&d.pkg&&(!RT||RT.free||S.arrived)){if(NB.openDrive())return}setMode('drive')},
  endRoute:()=>{goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>{if(RT&&RT.free&&pnavShown())setMode('drive');else if(RT&&RT.free)ACT.dest();else setMode('drive')},
  phOpen:()=>{let d={};if(NB&&NB.phoneLink)try{d=JSON.parse(NB.phoneLink())}catch(e){}$('#phImg').src=d.qr||'';
   $('#phUrl').textContent=!NB?'Funciona no APK instalado na central.':d.url?'Ou digite no navegador do celular: '+d.url+(d.all&&d.all.includes(',')?' (outros endereços da central: '+d.all+')':''):'A central não está conectada a nenhum Wi-Fi agora. Ligue o Wi-Fi da central no roteador do celular e abra de novo.';$('#phQ').hidden=false},
@@ -1752,7 +1766,7 @@ const ACT={
  car:()=>{renderCar();cTab(S.ctab||'ov');sheet($('#carSheet').hidden?'carSheet':null)},addFill:()=>addFill(),
  setOdo:()=>{const k=numI($('#oK').value);if(!k){toast('Digite o km do painel');return}CAR.odo={km:k,dist:CAR.dist};saveCar('odo');$('#oK').blur();renderCar();toast('Quilometragem salva: '+kmF(k)+' km')},
  addMnt:()=>{CAR.mnt.push({n:'Novo item',km:null,dt:'',ik:0,im:0});saveCar('mnt');renderCar()},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();renderSys();renderNW();$('#snQ').textContent=QN[Q][0];$('#snA').textContent=(ACC.find(a=>a[1]===S.accent)||['—'])[0];$('#snM').textContent=S.pipApp==='Mapa próprio'?'Próprio':S.pipApp;try{$('#snU').textContent=NB?'v'+NB.version():''}catch(e){}sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg,a.icon])).map(([l,p,ic])=>`<button class="app" data-pkg="${esc(p)}">${p==='__settings'?'<i style="background:#2c2e36"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></i>':ic?`<img src="${ic}" alt="">`:`<i style="background:#2c2e36">${esc((l||'?')[0])}</i>`}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{renderSources();renderSys();renderNW();renderDrv();$('#snQ').textContent=QN[Q][0];$('#snA').textContent=(ACC.find(a=>a[1]===S.accent)||['—'])[0];$('#snM').textContent=S.pipApp==='Mapa próprio'?'Próprio':S.pipApp;try{$('#snU').textContent=NB?'v'+NB.version():''}catch(e){}sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(mediaCmd('playpause'))return;S.playing=!S.playing;renderTrack()},next:()=>{if(mediaCmd('next'))return;S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},
  prev:()=>{const[cu]=mediaPos();if(cu>4&&S.media&&S.media.seek){seekTo(0);return}if(mediaCmd('prev'))return;if(cu>4){S.pos=0;return}S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  back15:()=>seekTo(mediaPos()[0]-15),fwd15:()=>seekTo(mediaPos()[0]+15),

@@ -21,8 +21,8 @@ class BootReceiver : BroadcastReceiver() {
         if (!AutoOpen.enabled(c)) return
         val p = goAsync()
         val h = Handler(Looper.getMainLooper())
-        h.postDelayed({ AutoOpen.launch(c) }, 4000)
-        h.postDelayed({ AutoOpen.launch(c); p.finish() }, 9000)
+        h.postDelayed({ AutoOpen.launch(c, boot = true) }, 4000)
+        h.postDelayed({ AutoOpen.launch(c, boot = true); p.finish() }, 9000)
     }
 }
 
@@ -37,10 +37,13 @@ object AutoOpen {
 
     @Volatile var foreground = false
 
-    fun launch(c: Context) {
+    /** [boot]: veio de ligar/acordar a central (pode abrir o ZLink em seguida); [force]: o botão flutuante pediu. */
+    fun launch(c: Context, boot: Boolean = false, force: Boolean = false) {
         if (foreground) return
+        // a Argo OS já abriu o ZLink depois de ligar: não cobre ele com a segunda tentativa
+        if (!force && Projection.armed) return
         try {
-            c.startActivity(Intent(c, MainActivity::class.java)
+            c.startActivity(Intent(c, MainActivity::class.java).putExtra("boot", boot)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
         } catch (_: Exception) {}
     }
