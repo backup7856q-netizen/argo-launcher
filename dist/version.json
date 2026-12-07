@@ -1,1 +1,1 @@
-{"version": "0.9.33", "apk": "dist/argo-os.apk", "notes": "Antes de cada conversão ou curva: simulação rápida vista de cima e de trás do carro, com a rota já marcada; depois volta o mapa. Mapa com 11 cidades da região. Casa já definida."}
+{"version": "0.9.34", "apk": "dist/argo-os.apk", "notes": "Simulação da entrada com a câmera mais baixa, atrás do carro, e carro redesenhado. Casa corrigida: Rua Cônego Pedro Bremm, 2005, Jardim do Prado, Taquara."}
