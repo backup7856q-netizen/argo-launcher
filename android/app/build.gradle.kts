@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.argoos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 60
-        versionName = "0.9.42"
+        versionCode = 61
+        versionName = "0.9.43"
         buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/argo-launcher\"")
     }
 

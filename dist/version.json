@@ -1,1 +1,1 @@
-{"version": "0.9.42", "apk": "dist/argo-os.apk", "notes": "Início com widgets: clima e chuva nas próximas horas, pôr do sol, bateria do celular, km do dia, lembrete do carro quando algo vence, destinos recentes e tempo real da rota até cada lugar. Resumo da viagem ao chegar."}
+{"version": "0.9.43", "apk": "dist/argo-os.apk", "notes": "Só o modo Leve: saiu o 3D e as opções que não eram usadas (o app ficou bem menor, de 12 MB para 4,6 MB). Música no lado direito do Início."}

@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
             .apply { setBackgroundColor(0xFF000000.toInt()) }
         setContentView(root)
         splash = TextView(this).apply {
-            text = "Argo OS " + BuildConfig.VERSION_NAME + "\niniciando…" + (if (safe) "\n(modo seguro, sem 3D)" else "")
+            text = "Argo OS " + BuildConfig.VERSION_NAME + "\niniciando…" + (if (safe) "\n(modo seguro)" else "")
             textSize = 22f; setTextColor(0xFF9A9CA5.toInt()); gravity = Gravity.CENTER
             setBackgroundColor(0xFF000000.toInt())
         }
@@ -291,7 +291,7 @@ class MainActivity : ComponentActivity() {
             .append("Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(") · ")
             .append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n")
             .append("WebView: ").append(webViewInfo()).append("\n")
-            .append("Modo seguro (sem 3D): ").append(if (safe) "ligado" else "desligado").append(" · quedas: ").append(crashes)
+            .append("Modo seguro: ").append(if (safe) "ligado" else "desligado").append(" · quedas: ").append(crashes)
         if (errs.isNotEmpty()) info.append("\n\nÚltimos erros:\n").append(errs.joinToString("\n"))
         box.addView(txt(info.toString(), 14f, 0xFFB8BAC2.toInt()))
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 12 * d, 0, 0) }
@@ -301,7 +301,7 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { try { act() } catch (_: Exception) {} }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(4 * d, 4 * d, 4 * d, 4 * d) })
         btn(row1, "Tentar de novo") { hideDiag(); crashes = 0; blackChecks = 0; createWeb() }
-        btn(row1, if (safe) "Abrir no modo normal" else "Abrir no modo seguro (sem 3D)") { crashes = 0; reloadSafe(!safe) }
+        btn(row1, if (safe) "Abrir no modo normal" else "Abrir no modo seguro") { crashes = 0; reloadSafe(!safe) }
         if (webOrNull != null && !ready) btn(row1, "Continuar esperando") { hideDiag() }
         else if (webOrNull != null) btn(row1, "Fechar") { hideDiag() }
         btn(row2, "Ajustes do Android") { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
