@@ -1,1 +1,1 @@
-{"version": "0.9.19", "apk": "dist/argo-os.apk", "notes": "Testar a central lê o APK do ZLink no lugar e lista os avisos que ele recebe e os nomes que ele usa/envia. O relatório abre no celular pelo site do Mandar do celular."}
+{"version": "0.9.20", "apk": "dist/argo-os.apk", "notes": "Testar a central mostra o que está tocando pelo tipo de som (música, voz do GPS, ligação, Siri), mesmo sem o ZLink contar o nome da música."}

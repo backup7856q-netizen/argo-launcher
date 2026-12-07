@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
         Bus.sink = { type, data -> push(type, data) }
         try { NavWidget.start(this) } catch (_: Exception) {}
         try { phone.start() } catch (_: Exception) {}
+        try { AudioWatch.start(this) } catch (_: Exception) {}
 
         // a última abertura não chegou ao fim: abre no modo seguro desta vez
         val failedBoots = prefs.getInt("failedBoots", 0)

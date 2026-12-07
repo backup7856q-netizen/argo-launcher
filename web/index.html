@@ -1606,6 +1606,7 @@ function probeReport(d){if(d.error)return'Erro: '+d.error;const L=[],b=d.board||
  L.push('','APPS DE ESPELHAMENTO:');(d.apps||[]).forEach(a=>L.push('  '+a.pkg+' v'+a.ver+' · '+(/^\/system/.test(a.path)?'do sistema':'instalado')+' ('+a.path+')'));if(!(d.apps||[]).length)L.push('  nenhum dos conhecidos');
  const zs=d.zlinkScan;if(zs){L.push('','ZLINK POR DENTRO ('+zs.path+')');if(zs.error)L.push('  não deu para ler: '+zs.error);
   else{L.push('  avisos que ele RECEBE ('+(zs.listens||[]).length+'):');(zs.listens||[]).forEach(x=>L.push('    '+x));L.push('  nomes que ele USA/ENVIA ('+(zs.sends||[]).length+'):');(zs.sends||[]).forEach(x=>L.push('    '+x))}}
+ const au=d.audio;if(au){L.push('','SOM DA CENTRAL AGORA: '+au.now+' · modo '+au.mode);if((au.hist||[]).length){L.push('  últimas mudanças:');au.hist.forEach(h=>L.push('    '+new Date(h.t).toLocaleTimeString('pt-BR')+'  '+h.what))}}
  L.push('','REDES DA CENTRAL (o celular alcança "Mandar do celular" por qualquer uma delas):');
  (d.nets||[]).forEach(n=>L.push('  '+n.name+': '+n.ips+(/p2p|ap|swlan/.test(n.name)?'  ← provável Wi-Fi do CarPlay sem fio':/wlan/.test(n.name)?'  ← Wi-Fi':'')));if(!(d.nets||[]).length)L.push('  nenhuma rede ligada');if(d.internet!=null)L.push('  internet na central: '+(d.internet?'sim':'não'));
  L.push('','REGISTRO DO SISTEMA (ZLink, MCU, música): '+(lg.error?'erro: '+lg.error:lg.granted?'liberado':'NÃO liberado'));

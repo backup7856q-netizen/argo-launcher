@@ -54,6 +54,7 @@ object HeadUnitProbe {
             } catch (_: Exception) {}
         }
         o.put("apps", apps)
+        o.put("audio", AudioWatch.snapshot(act))
         // o que o ZLink declara e usa: lido direto do APK dele, sem copiar nada
         for (i in 0 until apps.length()) {
             val a = apps.getJSONObject(i)
