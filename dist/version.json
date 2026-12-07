@@ -1,1 +1,1 @@
-{"version": "0.9.26", "apk": "dist/argo-os.apk", "notes": "Navegação: pista com mais contraste, acessos mais visíveis, nome das ruas que cruzam à frente e a rua de entrada em destaque. No mapa de cima, nomes ao longo das ruas."}
+{"version": "0.9.27", "apk": "dist/argo-os.apk", "notes": "Navegação: faixa da rota fixa na reta, rua de entrada com borda e seta, câmera sobe e se afasta perto do cruzamento."}

@@ -1146,7 +1146,11 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const kk=RK(),pw=Math.round(w*kk),ph=Math.round(h*kk);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
  cv.getContext('2d').setTransform(kk,0,0,kk,0,0);
  if(!RD.near||Math.hypot(carX-RD.nx,carY-RD.ny)>200)nearRoads(carX,carY);
- const g=cv.getContext('2d'),F=RD.F,H=RD.H,D=RD.D,hy=RD.hy,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
+ // perto de uma conversão a câmera sobe e se afasta (vê o cruzamento de cima); depois volta
+ let tt=1e9;if(!RT.free&&!S.arrived){const st=RT.steps[stepAt(at(S.s).i)+1];if(st&&st.turn&&st.turn!=='straight')tt=RT.cum[st.i]-S.s}
+ {const tg=tt<230?Math.min(1,(230-tt)/110):0,dt=Math.min(0.3,(now-(RD.jt||now))/1000);RD.jt=now;RD.j=(RD.j||0)+(tg-(RD.j||0))*Math.min(1,dt*1.6)}
+ const JJ=RD.j,CY=RD.hy+RD.H*RD.F/RD.D;
+ const g=cv.getContext('2d'),F=RD.F,D=RD.D+JJ*11,hy=RD.hy-JJ*170,H=(CY-hy)*D/F,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
  // céu e chão
  const sky=g.createLinearGradient(0,0,0,hy+10);sky.addColorStop(0,MP.sky[0]);sky.addColorStop(1,MP.sky[1]);g.fillStyle=sky;g.fillRect(0,0,w,hy+1);g.fillStyle=MP.gnd;g.fillRect(0,hy,w,h-hy);
  const P=(x,y)=>{const ax=x-carX,ay=y-carY;return[ax*fx+ay*fy+D,ax*rx+ay*ry]}; // [profundidade, lado]
@@ -1169,8 +1173,13 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
  g.fill()
  // rota à frente (faixa da cor de destaque) e tracejado central
  const by0=hy+H*F/D;
- if(!RT.free){const gr=g.createLinearGradient(0,h,0,hy);gr.addColorStop(0,S.accent+'b3');gr.addColorStop(0.55,S.accent+'66');gr.addColorStop(1,S.accent+'00');g.fillStyle=gr;g.beginPath();let d0=Math.max(0,S.s-5),prev=null;
-  for(let d=d0;d<=Math.min(RT.total,S.s+FAR);d+=6){const p=frameAt(d),q=P(p.x+Math.cos(p.h)*LANE,p.y+Math.sin(p.h)*LANE);if(prev)quad(prev,q,1.25);prev=q}g.fill();
+ if(!RT.free){// faixa da rota fixa e reta à frente do carro, até a próxima conversão (não balança com a pista)
+  const Lr=Math.max(8,Math.min(FAR,tt<1e8?tt:RT.total-S.s)),gr=g.createLinearGradient(0,h,0,Math.max(hy,0));gr.addColorStop(0,S.accent+'c8');gr.addColorStop(0.6,S.accent+'80');gr.addColorStop(1,S.accent+'26');
+  // reta: fixa até onde a rota sai mais de 2 m da linha do carro; dali em diante segue a rota até a conversão
+  let Ls=Lr;for(let d=S.s+12;d<=S.s+Lr;d+=8){const p=frameAt(d),q=P(p.x+Math.cos(p.h)*LANE,p.y+Math.sin(p.h)*LANE);if(Math.abs(q[1]-LANE)>2){Ls=Math.max(8,d-S.s-8);break}}
+  g.fillStyle=gr;g.beginPath();quad([D-4,LANE],[D+Ls,LANE],1.35);
+  if(Ls<Lr){let prev=[D+Ls,LANE];for(let d=S.s+Ls+6;d<=S.s+Lr+4;d+=6){const p=frameAt(d),q=P(p.x+Math.cos(p.h)*LANE,p.y+Math.sin(p.h)*LANE);quad(prev,q,1.35);prev=q}}
+  g.fill();
   // setas brancas no asfalto antes de cada conversão (até 280 m)
   const pr=(f,r)=>[cx+r*F/f,hy+H*F/f],k0=stepAt(at(S.s).i);g.fillStyle=MP.chev;g.beginPath();
   for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(!st.turn||st.turn==='straight')continue;
@@ -1180,7 +1189,12 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
   g.fill();
   // a rua em que vai entrar (próxima conversão até 300 m): faixa cheia da cor de destaque nos primeiros 70 m dela
   {const k1=stepAt(at(S.s).i)+1,st=RT.steps[k1];if(st&&st.turn&&st.turn!=='straight'){const td=RT.cum[st.i];if(td>S.s&&td<S.s+300){
-   g.fillStyle=S.accent+'b8';g.beginPath();let prev=null;for(let d=td+1;d<=Math.min(RT.total,td+70);d+=5){const p=at(d),q=P(p.x,p.y);if(prev)quad(prev,q,2.5);prev=q}g.fill()}}}}
+   const e1=Math.min(RT.total,td+70),pts=[];for(let d=td;d<=e1;d+=5){const p=at(d);pts.push(P(p.x,p.y))}
+   g.fillStyle=MP.edge;g.beginPath();for(let i=1;i<pts.length;i++)quad(pts[i-1],pts[i],3.1);g.fill();
+   g.fillStyle=S.accent;g.beginPath();for(let i=1;i<pts.length;i++)quad(pts[i-1],pts[i],2.5);g.fill();
+   // seta branca no fim do trecho, apontando para onde a rua segue
+   const a=at(e1-9),b=at(e1),hx=b.x-a.x,hy2=b.y-a.y,hl=Math.hypot(hx,hy2)||1,ux=hx/hl,uy=hy2/hl,T1=P(b.x+ux*3,b.y+uy*3),B1=P(a.x-uy*2.6,a.y+ux*2.6),B2=P(a.x+uy*2.6,a.y-ux*2.6);
+   if(T1[0]>NEAR&&B1[0]>NEAR&&B2[0]>NEAR){const pr=(f,r)=>[cx+r*F/f,hy+H*F/f],t1=pr(T1[0],T1[1]),b1=pr(B1[0],B1[1]),b2=pr(B2[0],B2[1]);g.fillStyle='#fff';g.beginPath();g.moveTo(t1[0],t1[1]);g.lineTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.closePath();g.fill()}}}}}
  {g.fillStyle=MP.dash;g.beginPath();let prev=null;const st=gpsFree()?null:Math.floor(S.s/9)*9;
   if(st!=null)for(let d=st;d<=Math.min(RT.total,S.s+160);d+=9){const p=at(d),q=at(Math.min(RT.total,d+3));quad(P(p.x,p.y),P(q.x,q.y),0.09)}g.fill()}
  // névoa no horizonte
