@@ -240,4 +240,30 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun setBrightness(v: Float) { act.runOnUiThread { try { val w = act.window; val lp = w.attributes; lp.screenBrightness = if (v < 0f) -1f else v.coerceIn(0.05f, 1f); w.attributes = lp } catch (_: Exception) {} } }
     @JavascriptInterface fun callAct(i: Int) { act.runOnUiThread { Calls.act(i) } }
     @JavascriptInterface fun btBattery(): String { Calls.watchBattery(act); return Calls.battery(act).toString() }
+
+    /** Rede atual: tipo, se é tarifada (roteador de celular) e o nome do Wi-Fi (precisa da localização). */
+    @Suppress("DEPRECATION")
+    @JavascriptInterface fun netInfo(): String {
+        val o = JSONObject()
+        try {
+            val cm = act.getSystemService(android.net.ConnectivityManager::class.java)
+            val n = cm.activeNetwork
+            val c = if (n != null) cm.getNetworkCapabilities(n) else null
+            val type = when {
+                c == null || !c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) -> "none"
+                c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
+                else -> "other"
+            }
+            o.put("type", type).put("metered", cm.isActiveNetworkMetered)
+            if (type == "wifi") {
+                val wm = act.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
+                var ssid = wm?.connectionInfo?.ssid ?: ""
+                if (ssid.startsWith("\"") && ssid.endsWith("\"") && ssid.length >= 2) ssid = ssid.substring(1, ssid.length - 1)
+                if (ssid == "<unknown ssid>") ssid = ""
+                o.put("ssid", ssid)
+            }
+        } catch (e: Exception) { o.put("type", "unknown").put("err", e.message ?: "") }
+        return o.toString()
+    }
 }
