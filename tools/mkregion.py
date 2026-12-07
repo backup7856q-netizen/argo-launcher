@@ -3,7 +3,7 @@ files=sys.argv[1:]
 lat0,lon0=-29.60,-50.80
 kx=111320*math.cos(math.radians(lat0));ky=110540
 P=lambda g:(round((g['lon']-lon0)*kx),round(-(g['lat']-lat0)*ky))
-CLS={'trunk':0,'trunk_link':0,'primary':1,'primary_link':1,'secondary':2,'secondary_link':2,'tertiary':3,'tertiary_link':3,'residential':4,'unclassified':4,'living_street':4}
+CLS={'motorway':0,'motorway_link':0,'trunk':0,'trunk_link':0,'primary':1,'primary_link':1,'secondary':2,'secondary_link':2,'tertiary':3,'tertiary_link':3,'residential':4,'unclassified':4,'living_street':4}
 ways={};places={};rivers={};parks={}
 for f in files:
   for e in json.load(open(f))['elements']:
@@ -59,7 +59,7 @@ for t,pts in ways.values():
   n=t.get('name') or t.get('ref') or ''
   ref=t.get('ref','')
   if ref and t.get('name') and c<=1:n=t['name']+' ('+ref+')'
-  s=rdp(pts,3 if c==4 else 4,keep)
+  s=rdp(pts,3 if c==4 else 7,keep)
   roads.append([c,nid(n),1 if t.get('oneway')=='yes' else 0,[v for p in s for v in p]])
 riv=[[nid(n),[v for p in rdp(pts,6,set()) for v in p]] for n,pts in rivers.values()]
 pk=[[v for p in rdp(pts,5,set()) for v in p] for pts in parks.values()]

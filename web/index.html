@@ -659,6 +659,18 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .min.v2map #stage[data-mode=drive] #v2m{display:block}.min.v2map #stage[data-mode=drive] #v2d{visibility:hidden}
 #view #v2m canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #v2car{position:absolute;left:-30px;top:-30px;width:60px;height:60px;will-change:transform;color:var(--ac);overflow:visible}
+/* destinos: sem "Mandar do celular" */
+#destSheet .phBtn{display:none!important}
+/* ligação, sugestão de destino, clima e bateria do celular */
+#callCard[hidden],#btBat[hidden],#wxT[hidden]{display:none!important}
+#callCard{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:60;width:760px;display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:24px;background:#15171cf5;box-shadow:0 18px 50px #000a;border:1px solid #ffffff14}
+#callCard .ci{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#22c55e22;color:#22c55e;flex:none}#callCard .ci .sv{width:32px;height:32px}
+#callCard .ct{flex:1;min-width:0}#callCard b{display:block;font:600 32px/1.1 Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#callCard span{display:block;color:var(--mut);font-size:19px;margin-top:2px}
+#callBtns{display:flex;gap:10px}#callBtns button{height:70px;min-width:140px;border-radius:18px;font:600 22px Barlow;color:#fff;background:#ffffff14}#callBtns .ok{background:#16a34a}#callBtns .no{background:#dc2626}
+#sugg{position:absolute;left:24px;bottom:112px;z-index:5;display:none;align-items:center;gap:10px;height:62px;padding:0 10px 0 18px;border-radius:31px;background:var(--ac);color:#fff;font:600 21px Barlow;box-shadow:0 10px 30px #0008}
+#stage[data-mode=home] #sugg:not([hidden]){display:flex}#sugg .sv{width:26px;height:26px}#sugg .x{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0003;font-size:18px;margin-left:6px}
+#btBat{display:inline-flex;align-items:center;gap:3px}#btBat .sv{width:20px;height:20px}#btBat.low{color:#f87171}#btBat b{font-weight:600}
+.netH{margin:6px 0 0;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -677,7 +689,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
  <div class="bar">
   <div class="l"><span class="gps"><i></i>GPS · 9 sat.</span><span id="alt">— m</span></div>
   <div id="clock">--:--</div>
-  <div class="r"><span id="cpChip" hidden>CarPlay</span><span>24°</span>
+  <div class="r"><span id="cpChip" hidden>CarPlay</span><span id="btBat" hidden><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10 1.5h4"/></svg><b id="btBatV"></b></span><span id="wxT" hidden></span>
    <svg class="sv" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
    <svg class="sv" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" class="fill"/></svg>
    <span style="font-size:14px;color:var(--mut)">Hotspot</span></div>
@@ -724,12 +736,14 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
      <button data-act="next" aria-label="Próxima"><svg class="sv fill" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button></div></div>
    <div class="duo"><div class="card small"><h3>Viagem atual</h3><div class="big"><span id="trip">0,0</span> <small>km</small></div>
     <div class="two"><span>Tempo <b id="ttime">0 min</b></span><span>Máx <b id="vmax">0</b> km/h</span></div></div>
-   <div class="card small"><h3>Paranhana</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div></div>
+   <div class="card small"><h3 id="wxCity">Agora</h3><div class="big"><span id="wxBig">–</span> <small id="wxTx">sem internet</small></div><div class="two"><span id="wxMm"></span><span id="date"></span></div></div></div>
   </div>
   <button id="goNav" class="glass" data-act="goNav"><div class="m"><span class="ti"><svg class="sv" viewBox="0 0 24 24"><path id="hmTurnP" d="M12 20V5M7 10l5-5 5 5"/></svg></span><div class="tx"><b id="hmTurnD">—</b><span id="hmTurn">Navegação</span></div><div class="et"><b id="hmArr">--:--</b><small id="hmEta">—</small></div></div>
    <div class="ft"><span id="hmDest">—</span><div class="pb"><i id="hmBar"></i></div><span class="cta">Abrir navegação ›</span></div></button>
  </div>
 
+ <div id="callCard" hidden><div class="ci"><svg class="sv" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div class="ct"><b id="callName"></b><span id="callSub"></span></div><div id="callBtns"></div></div>
+ <button id="sugg" hidden data-k=""><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="suggT"></span><i class="x" aria-label="Agora não">✕</i></button>
  <div class="dock">
   <button class="ic on" data-act="home" aria-label="Início"><svg class="sv" viewBox="0 0 24 24"><path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16v3H4zM4 16h16"/><circle cx="7.5" cy="16.5" r="1"/><circle cx="16.5" cy="16.5" r="1"/></svg><span>Início</span></button>
   <button class="ic" data-act="carplay" aria-label="CarPlay"><svg class="sv" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>CarPlay</span></button>
@@ -1627,7 +1641,7 @@ function mediaPoll(){if(!NB)return;let st=null;try{st=NB.mediaStatus&&JSON.parse
  if(S.mediaOk!==false&&(!m||m.none||(m.playing&&du&&cu>=du-0.5&&performance.now()-m.t>4000)))try{NB.mediaRefresh&&NB.mediaRefresh()}catch(e){}}
 const etaMin=len=>Math.max(1,Math.round(len/1000/45*60));
 function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
- const html=TOWNS.map((t,i)=>{const d=Math.hypot(t[2]-here.x,t[3]-here.y)*1.25;
+ const html=TOWNS.map((t,i)=>[t,i,Math.hypot(t[2]-here.x,t[3]-here.y)]).sort((a,b)=>a[2]-b[2]).map(([t,i,d0])=>{const d=d0*1.25;
   const me=d<600;return`<button class="dest${me?' here':''}" data-dest="${i}"><i><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i>`+
    `<div><b>${esc(t[0])}</b><span>${me?'Você está aqui':'Centro da cidade'}</span></div><em>${me?'':'~'+fmtD(d)+'<small>~'+etaMin(d)+' min</small>'}</em></button>`}).join('');
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
@@ -1695,7 +1709,7 @@ function search(q){const el=$('#qRes'),home=$('#qHome');
  if(!q.trim()){el.hidden=true;home.hidden=false;renderRecent();return}
  RES=findPlaces(q);const here=hereXY();
  el.innerHTML=RES.length?RES.map((p,i)=>placeBtn(p,i,here)).join(''):'<p class="note" style="grid-column:1/-1">Nada encontrado no mapa offline. Tente só o nome da rua ou do bairro.</p>';
- el.hidden=false;home.hidden=true}
+ el.hidden=false;home.hidden=true;netSearch(q)}
 function goPlace(p,r0){const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRoute([here.x,here.y],t);PV=null;
  if(!r||r.total<50){toast('Você já está em '+p[0]);return}
  if(p[1]!=='town'){const L=store.get('recent',[]).filter(x=>x[0]!==p[0]||x[4]!==p[4]);L.unshift([p[0],p[1],p[2],p[3],p[4]||'']);store.set('recent',L.slice(0,4))}
@@ -1786,6 +1800,8 @@ window.argoNativeEvent=(type,d)=>{try{
  else if(type==='link'){S.link=d&&d.on?d:null;renderLink()}
  else if(type==='phoneNav'){if(d&&d.none&&!d.widget&&S.pnav&&S.pnav.widget)return;S.pnav=d&&!d.none&&(d.title||d.text)?d:null;renderPNav();renderNW();if(S.pnav)destFromNav(S.pnav)}
  else if(type==='navWidget'){renderNW()}
+ else if(type==='call'){callShow(d)}
+ else if(type==='btbat'){batShow(d.lvl)}
  else if(type==='notif'){destFromNotif(d);notify([d.app||'Celular',NCOL[d.pkg]||'#2c2e36',(d.app||'?')[0].toUpperCase(),d.title||d.app,d.text||''])}
  else if(type==='vol'){S.volMax=d.max||S.volMax;if(!NB&&duck&&d.v!==S.vol){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}S.vol=d.v;$('#volv').textContent=S.vol}
  else if(type==='boost'){renderSys();toast(d.freed>0?'Central otimizada: '+d.freed+' MB liberados':'Central otimizada: memória já estava livre')}
@@ -2035,7 +2051,7 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&
  const md=e.target.closest('[data-mdone]');if(md){const it=CAR.mnt[+md.dataset.mdone];const o=odoNow();it.dt=isoD(new Date());if(o!=null)it.km=Math.round(o);saveCar('mnt');renderCar();toast(it.n+': registrado hoje'+(o!=null?' com '+kmF(o)+' km':' (informe o km atual para contar por km)'));return}
  const mdl=e.target.closest('[data-mdel]');if(mdl){CAR.mnt.splice(+mdl.dataset.mdel,1);saveCar('mnt');renderCar();return}
  const df=e.target.closest('[data-delfill]');if(df){CAR.fills=CAR.fills.filter(f=>f.id!==+df.dataset.delfill);saveCar('fills');renderCar();toast('Abastecimento apagado');return}
- const pl=e.target.closest('[data-place]');if(pl){preview(RES[+pl.dataset.place]);pl.classList.add('sel');return}
+ const pl=e.target.closest('[data-place]');if(pl){const P_=RES[+pl.dataset.place];P_&&P_[1]==='net'?netPick(P_):preview(P_);pl.classList.add('sel');return}
  const d=e.target.closest('[data-dest]');if(d){if(d.closest('#destSheet')){const t=TOWNS[+d.dataset.dest];preview([t[0],'town',t[2],t[3],'Centro da cidade']);d.classList.add('sel')}else goTo(+d.dataset.dest);return}
  const fv=e.target.closest('[data-fav]');if(fv){const f=store.get('favs',{})[fv.dataset.fav];if(f)preview(f);else toast('Escolha um lugar e toque em '+FAVN[fv.dataset.fav][0]+' na prévia para salvar');return}
  const sf=e.target.closest('[data-setfav]');if(sf&&PV){const F=store.get('favs',{});F[sf.dataset.setfav]=[PV[0],PV[1],PV[2],PV[3],PV[4]||''];store.set('favs',F);renderFavs();toast(PV[0]+' salvo como '+FAVN[sf.dataset.setfav][0]);return}
@@ -2080,7 +2096,99 @@ $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenE
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
 addEventListener('visibilitychange',()=>{if(document.hidden)store.set('dist',CAR.dist)});renderRem();
 if(window.ARGO_SAFE){const t=$('#safeTgl');if(t)t.textContent='Voltar ao modo normal (com 3D)'}
-window.argoDebug={S,CAR,RD,CLIP,BLD,G,get T(){return TOWNS},pose:()=>carPose(0),free:()=>goFree(),pr:d=>probeReport(d),at:d=>at(d),nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},R3:()=>MIN?{min:true}:({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+/* ===================== COM INTERNET E BLUETOOTH DO CELULAR =====================
+   ruas baixadas sob demanda (guardadas na central), busca com número, clima, ligações, bateria do celular,
+   sugestão de destino pelo horário. Tudo opcional: sem internet o app segue igual, offline. */
+const NET={on:()=>navigator.onLine!==false,OV:['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter']};
+const llOf=(x,y)=>[-29.6-y/KY,x/KX-50.8];
+async function netJSON(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
+// cache em disco (IndexedDB) dos pedaços de ruas baixados
+const IDB={p:null,db(){return this.p||(this.p=new Promise((res,rej)=>{const q=indexedDB.open('argo',1);q.onupgradeneeded=()=>q.result.createObjectStore('tiles');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
+ async get(k){try{const d=await this.db();return await new Promise(r=>{const q=d.transaction('tiles').objectStore('tiles').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}},
+ async put(k,v){try{const d=await this.db();await new Promise(r=>{const t=d.transaction('tiles','readwrite');t.objectStore('tiles').put(v,k);t.oncomplete=t.onerror=()=>r()})}catch(e){}}};
+// ---- ruas sob demanda: pedaços de 0,04° (~4 km); só onde o mapa base não tem ruas de bairro ----
+const TD=0.04,TL=new Set(),TW=new Map();
+const tkey=(la,lo)=>Math.floor(la/TD)+'_'+Math.floor(lo/TD);
+function tileNeeds(la,lo){const a=Math.floor(la/TD)*TD+TD/2,b=Math.floor(lo/TD)*TD+TD/2,[x,y]=geo(a,b);let n=0;for(const i of gridQ(x-1800,y-1800,x+1800,y+1800))if(M.roads[i][0]===4&&++n>=25)return false;return true}
+const HCLS={residential:4,unclassified:4,living_street:4,tertiary:3,tertiary_link:3,secondary:2,secondary_link:2,primary:1,primary_link:1,trunk:0,trunk_link:0,motorway:0,motorway_link:0};
+async function tileFetch(la,lo){const a=Math.floor(la/TD)*TD,b=Math.floor(lo/TD)*TD,bb=[a,b,a+TD,b+TD].map(v=>v.toFixed(3)).join(',');
+ const q='[out:json][timeout:60];way["highway"~"^(residential|unclassified|living_street|tertiary|tertiary_link)$"]('+bb+');out tags geom;';
+ for(const u of NET.OV){try{const d=await netJSON(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},45000);
+   return d.elements.filter(e=>e.geometry&&HCLS[e.tags.highway]!=null).map(e=>{const t=e.tags,f=[];for(const p of e.geometry){const[x,y]=geo(p.lat,p.lon);f.push(Math.round(x),Math.round(y))}
+    return[HCLS[t.highway],t.name||'',t.oneway==='yes'?1:0,f]})}catch(e){}}
+ return null}
+// junta ruas novas ao mapa: desenho, grade, malha de rotas (ligando nas ruas que já existem) e busca
+const SK=new Set();
+function mergeRoads(L){if(!L||!L.length)return 0;const n0=NX.length,ni=new Map(M.names.map((n,i)=>[n,i]));let added=0;const sb=[];
+ for(const[c,nm,ow,f]of L){if(f.length<4)continue;
+  // já existe (mesmos pontos da via no mapa base)? pula
+  if(c<=3&&KEY.has(f[0]*65536+f[1])&&KEY.has(f[f.length-2]*65536+f[f.length-1]))continue;
+  let n=ni.get(nm);if(n===undefined){n=M.names.length;M.names.push(nm);ni.set(nm,n)}
+  const i=M.roads.length;M.roads.push([c,n,ow,f]);const p=new Path2D();let a=1e9,b=1e9,A=-1e9,B=-1e9;
+  for(let k=0;k<f.length;k+=2){const x=f[k],y=f[k+1];k?p.lineTo(x,y):p.moveTo(x,y);if(x<a)a=x;if(x>A)A=x;if(y<b)b=y;if(y>B)B=y}
+  const R={c,p,bb:[a,b,A,B],ow,i};ROADS.push(R);RBY[i]=R;M.rbb[i]=R.bb;
+  for(let gx=Math.floor(a/GC);gx<=Math.floor(A/GC);gx++)for(let gy=Math.floor(b/GC);gy<=Math.floor(B/GC);gy++){const k=gx*100003+gy;let z=RG.get(k);if(!z)RG.set(k,z=[]);z.push(i)}
+  // liga as pontas e os pontos muito perto de ruas que já existiam (o mapa base foi simplificado)
+  const snap=(x,y,lim)=>{if(KEY.has(x*65536+y))return;const j=nearest(x,y);if(j>=0&&j<n0&&Math.hypot(NX[j]-x,NY[j]-y)<lim)sb.push([x,y,j,c,n])};
+  for(let k=0;k<f.length;k+=2)snap(f[k],f[k+1],k===0||k===f.length-2?14:5);
+  let prev=node(f[0],f[1]);for(let k=2;k<f.length;k+=2){const cur=node(f[k],f[k+1]),Lk=Math.hypot(f[k]-f[k-2],f[k+1]-f[k-1]);ADJ[prev].push(cur,Lk,c,n);if(!ow)ADJ[cur].push(prev,Lk,c,n);prev=cur}
+  if(nm){const k=(f.length>>1)&~1,tn=townAt(f[k],f[k+1]),sk=nm+'|'+tn;if(!SK.has(sk)){SK.add(sk);STREETS.push({nm,x:f[k],y:f[k+1],sub:tn,k:norm(nm+' '+tn),kn:norm(nm)})}}
+  added++}
+ for(const[x,y,j,c,n]of sb){const u=KEY.get(x*65536+y),Lk=Math.hypot(NX[j]-x,NY[j]-y)+0.1;ADJ[u].push(j,Lk,c,n);ADJ[j].push(u,Lk,c,n)}
+ for(let i=n0;i<NX.length;i++){const k=Math.floor(NX[i]/300)*100003+Math.floor(NY[i]/300);let z=NG.get(k);if(!z)NG.set(k,z=[]);z.push(i)}
+ if(GST.length<ROADS.length){GST=new Uint32Array(ROADS.length+4096)}
+ D2.c&&(D2.rt=null);RD.near=null;return added}
+// garante as ruas do pedaço em volta de (lat,lon): cache da central primeiro, internet se precisar
+async function ensureTile(la,lo){const k=tkey(la,lo);if(TL.has(k))return true;if(TW.has(k))return TW.get(k);
+ const job=(async()=>{if(!tileNeeds(la,lo)){TL.add(k);return true}
+  let v=await IDB.get(k);if(!v&&NET.on()){const L=await tileFetch(la,lo);if(L){v={t:Date.now(),r:L};IDB.put(k,v)}}
+  if(!v)return false;TL.add(k);const n=mergeRoads(v.r);if(n)D2.rt=null;return true})();
+ TW.set(k,job);try{return await job}finally{TW.delete(k)}}
+// pedaços em volta de um ponto (o do ponto e os vizinhos se estiver perto da borda)
+async function ensureAround(la,lo){const ks=new Set([[la,lo],[la+0.012,lo],[la-0.012,lo],[la,lo+0.012],[la,lo-0.012]].map(([a,b])=>a+','+b));let ok=true;
+ for(const s of ks){const[a,b]=s.split(',').map(Number);ok=(await ensureTile(a,b))&&ok}return ok}
+// enquanto dirige com GPS: baixa as ruas de onde está (a cada 30 s, se precisar)
+setInterval(()=>{if(!M||!real()||!G.fix)return;const[la,lo]=llOf(G.x,G.y);ensureAround(la,lo)},30000);
+// ---- busca na internet (com número da casa); resultados entram na lista junto com os offline ----
+let NQ=0;
+async function netSearch(q){const id=++NQ;if(!NET.on()||q.trim().length<4)return;await new Promise(r=>setTimeout(r,700));if(id!==NQ)return;
+ const here=hereXY(),[la,lo]=llOf(here.x,here.y);let L=[];
+ try{const d=await netJSON('https://photon.komoot.io/api/?limit=6&lang=default&lat='+la.toFixed(4)+'&lon='+lo.toFixed(4)+'&bbox=-52.2,-30.6,-49.8,-28.6&q='+encodeURIComponent(q),null,9000);
+  L=d.features.map(f=>{const p=f.properties,[x,y]=geo(f.geometry.coordinates[1],f.geometry.coordinates[0]);const nm=p.street?(p.street+(p.housenumber?', '+p.housenumber:'')):(p.name||'');
+   return[nm||p.name||'Lugar','net',Math.round(x),Math.round(y),[p.street&&p.name&&p.name!==p.street?p.name:'',p.district||p.locality||'',p.city||p.county||''].filter(Boolean).join(' · ')]}).filter(p=>p[0])}catch(e){}
+ if(!L.length)try{const d=await netJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&accept-language=pt-BR&viewbox=-52.2,-28.6,-49.8,-30.6&q='+encodeURIComponent(q),null,9000);
+  L=d.map(r=>{const a=r.address||{},[x,y]=geo(+r.lat,+r.lon);return[a.road?(a.road+(a.house_number?', '+a.house_number:'')):(r.name||r.display_name.split(',')[0]),'net',Math.round(x),Math.round(y),[a.suburb||a.neighbourhood||'',a.city||a.town||a.village||''].filter(Boolean).join(' · ')]})}catch(e){}
+ if(id!==NQ||!L.length||($('#q').value||'').trim()!==q.trim())return;
+ const el=$('#qRes'),k0=RES.length;RES=RES.concat(L);
+ if(!k0)el.innerHTML='';el.insertAdjacentHTML('beforeend','<p class="note netH" style="grid-column:1/-1;display:block!important">Na internet</p>'+L.map((p,i)=>placeBtn(p,k0+i,here)).join(''));el.hidden=false}
+async function netPick(p){const[la,lo]=llOf(p[2],p[3]);toast('Baixando as ruas de lá…');await ensureAround(la,lo);preview(p)}
+// ---- clima (Open-Meteo, sem cadastro): temperatura agora e chuva no destino ----
+const WX={t:0,rain:''};
+const WXT=c=>c===0?'limpo':c<=2?'poucas nuvens':c===3?'nublado':c<=48?'neblina':c<=57?'garoa':c<=67?'chuva':c<=77?'neve':c<=82?'pancadas':'tempestade';
+async function wxTick(){if(!NET.on()||!M)return;const h=hereXY(),[la,lo]=llOf(h.x,h.y);
+ try{const d=await netJSON('https://api.open-meteo.com/v1/forecast?latitude='+la.toFixed(3)+'&longitude='+lo.toFixed(3)+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto',null,10000);
+  const t=Math.round(d.current.temperature_2m)+'°';St('#wxT',t);St('#wxBig',t);St('#wxTx',WXT(d.current.weather_code));St('#wxMm',Math.round(d.daily.temperature_2m_min[0])+'° / '+Math.round(d.daily.temperature_2m_max[0])+'°');St('#wxCity',townAt(h.x,h.y)||'Agora');$('#wxT').hidden=false}catch(e){}
+ if(RT&&!RT.free&&!S.arrived){const E=RT.P[RT.P.length-1],[a,b]=llOf(E[0],E[1]);
+  try{const d=await netJSON('https://api.open-meteo.com/v1/forecast?latitude='+a.toFixed(3)+'&longitude='+b.toFixed(3)+'&hourly=precipitation_probability&forecast_hours=3&timezone=auto',null,10000);
+   const pr=Math.max(...d.hourly.precipitation_probability);const k=RT.dest[0]+'|'+(pr>=60);if(pr>=60&&WX.rain!==k){WX.rain=k;toast('Previsão de chuva em '+RT.dest[0]+' ('+pr+'%)')}}catch(e){}}}
+setTimeout(wxTick,8000);setInterval(wxTick,15*60000);addEventListener('online',()=>setTimeout(wxTick,3000));
+// ---- ligações (Bluetooth da central) ----
+function callShow(d){const c=$('#callCard');if(d.state==='end'){c.hidden=true;return}
+ St('#callName',d.title||'Ligação');St('#callSub',d.state==='ringing'?'Ligação recebida'+(d.text?' · '+d.text:''):(d.text||'Em ligação'));
+ $('#callBtns').innerHTML=(d.acts||[]).map((t,i)=>{const ok=/atender|answer|accept/i.test(t);return'<button data-callact="'+i+'" class="'+(ok?'ok':'no')+'">'+esc(ok?'Atender':/recusar|rejeitar|decline|reject/i.test(t)?'Recusar':/desligar|encerrar|hang|end/i.test(t)?'Desligar':t)+'</button>'}).join('');c.hidden=false}
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-callact]');if(b){NB&&NB.callAct&&NB.callAct(+b.dataset.callact);if(/Recusar|Desligar/.test(b.textContent))$('#callCard').hidden=true}});
+// ---- bateria do celular (se a central receber pelo Bluetooth) ----
+function batShow(l){const e=$('#btBat');if(l==null||l<0){e.hidden=true;return}e.hidden=false;St('#btBatV',l+'%');e.classList.toggle('low',l<=20)}
+function batTick(){if(!NB||!NB.btBattery)return;try{const o=JSON.parse(NB.btBattery());batShow(o.lvl!=null?o.lvl:null)}catch(e){}}
+setTimeout(batTick,5000);setInterval(batTick,120000);
+// ---- sugestão pelo horário: de manhã o Trabalho, no fim do dia a Casa ----
+function suggTick(){const el=$('#sugg');if(!el||!M||!RT)return;const F=store.get('favs',{}),h=new Date().getHours(),k=h>=5&&h<11?'trab':h>=16&&h<23?'casa':null,f=k&&F[k];
+ const here=hereXY(),d=f?Math.hypot(f[2]-here.x,f[3]-here.y):0;if(!f||!RT.free||d<800||store.get('suggOff','')===new Date().toDateString()+k){el.hidden=true;return}
+ St('#suggT',(k==='casa'?'Ir para Casa':'Ir para o Trabalho')+' · ~'+etaMin(d*1.25)+' min');el.dataset.k=k;el.hidden=false}
+setInterval(suggTick,60000);setTimeout(suggTick,6000);
+stage.addEventListener('click',e=>{const b=e.target.closest('#sugg');if(!b)return;if(e.target.closest('.x')){store.set('suggOff',new Date().toDateString()+b.dataset.k);b.hidden=true;return}
+ const f=store.get('favs',{})[b.dataset.k];b.hidden=true;if(f)goPlace(f)});
+window.argoDebug={S,CAR,RD,CLIP,ensureAround,netSearch,mergeRoads,callShow,suggTick,BLD,G,get T(){return TOWNS},pose:()=>carPose(0),free:()=>goFree(),pr:d=>probeReport(d),at:d=>at(d),nb:(x,y)=>{BLD.rt=null;needBld(x,y);return BLD.L.length},R3:()=>MIN?{min:true}:({tri:R.info.render.triangles,calls:R.info.render.calls,geo:R.info.memory.geometries,road:roadMesh&&roadMesh.geometry.attributes.position.count/3}),get RT(){return RT},set RT(v){RT=v},mk:(a,b,m)=>makeRoute(a,b,m),st:(x,y)=>streetAt(x,y)};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};

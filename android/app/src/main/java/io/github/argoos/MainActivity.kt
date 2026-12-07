@@ -435,6 +435,9 @@ class MainActivity : ComponentActivity() {
             requestPermissions(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 7
             )
+        } else if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != PackageManager.PERMISSION_GRANTED) {
+            // bateria do celular pelo Bluetooth (Android 12+)
+            requestPermissions(arrayOf("android.permission.BLUETOOTH_CONNECT"), 8)
         }
     }
 

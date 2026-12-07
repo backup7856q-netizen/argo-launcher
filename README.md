@@ -7,7 +7,7 @@ Launcher própria para a central Essgoo (9"/10", Android) do Fiat Argo 2022 1.0 
 Visual escuro com detalhes em vermelho, inspirado no painel da Tesla.
 
 - `web/index.html`: a interface completa (simulador). É o mesmo código que vai dentro do APK.
-- `web/region.json`: mapa OpenStreetMap da região: Taquara, Parobé, Igrejinha, Três Coroas, Rolante, Santo Antônio da Patrulha, Sapiranga, Nova Hartz, Gramado, Canela e São Francisco de Paula, com as rodovias entre elas (ruas pequenas só perto das cidades). Dados © colaboradores do OpenStreetMap (ODbL).
+- `web/region.json`: mapa OpenStreetMap: ruas de bairro das 11 cidades do Paranhana e arredores; vias principais de Porto Alegre e região metropolitana até Caxias do Sul e o litoral (39 cidades); no corredor Taquara–NH–POA também as vias de ligação dos bairros. Ruas de outras áreas são baixadas sob demanda com internet. Dados © colaboradores do OpenStreetMap (ODbL).
 - `tools/mkregion.py`: gera o `region.json` a partir de exportações do Overpass (junta, simplifica e mantém os cruzamentos para a rota funcionar).
 
 ## Telas

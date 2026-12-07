@@ -488,6 +488,7 @@ class PhoneListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        Calls.removed(sbn)
         if (linkLike(sbn.packageName)) handler.post { checkLink() }
         if (sbn.key == navKey) {
             navKey = null; lastNav = null
@@ -501,6 +502,7 @@ class PhoneListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
+        if (Calls.posted(sbn)) return
         if (linkLike(sbn.packageName)) { CarLink.record(sbn.packageName, sbn.isOngoing, sbn.notification.category, sbn.notification.extras); checkLink() }
         if (fromNotification(sbn)) return
         if (navFrom(sbn)) return

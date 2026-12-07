@@ -236,4 +236,6 @@ class Bridge(private val act: MainActivity) {
 
     // ---------- Atualização pelo GitHub ----------
     @JavascriptInterface fun checkUpdate() = updater.check()
+    @JavascriptInterface fun callAct(i: Int) { act.runOnUiThread { Calls.act(i) } }
+    @JavascriptInterface fun btBattery(): String { Calls.watchBattery(act); return Calls.battery(act).toString() }
 }
