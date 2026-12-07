@@ -754,7 +754,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Prédios no Dirigir</h3><p>Prédios simples no centro das cidades, na beira das ruas (como no GPS do Cerato). Aparecem na Estrada em perspectiva e no Mapa de cima. Desligue se a central ficar lenta.</p><div class="seg" id="segBld"></div></div>
    <div class="card"><h3>Vista do cruzamento</h3><p>No modo Leve, a 300 m de cada conversão o cruzamento visto de cima abre no lugar do mapa por alguns segundos (e de novo nos últimos 120 m), com o nome das ruas e a seta de onde virar. Toque nele para voltar ao mapa.</p><div class="seg" id="segJx"></div></div>
    <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
-   <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div></div>
+   <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela cheia por cima; volte pelo botão Início.</p><div class="seg" id="segPip"></div></div></div>
    <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <label class="trow" style="margin-bottom:12px">Abaixar o volume quando chega notificação<input type="checkbox" class="tg" id="duckOn" checked></label><div class="ctrls"><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
     <p style="margin:14px 0 6px">Fonte da música</p><div class="ctrls" id="srcList"></div><div class="ctrls"><button class="pbtn" data-act="srcRefresh">Atualizar fontes</button></div></div>
@@ -762,7 +762,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <label class="trow">Mostrar as setas de rota do CarPlay no Dirigir e no Início<input type="checkbox" class="tg" id="pnavOn" checked></label>
     <p style="margin:14px 0 6px">Rota do Apple Maps pelo CarLink</p><p id="nwTxt" style="color:var(--mut);font-size:15px;margin:0 0 10px">Com o app CarLink instalado, a Argo OS lê a seta, a distância e a rua que o iPhone manda para o widget de navegação dele.</p>
     <div class="ctrls"><button class="pbtn" data-act="nwOn" id="nwOn">Ler a rota do CarLink</button><button class="pbtn" data-act="nwOff" id="nwOff" hidden>Parar de ler</button></div>
-    <div class="ctrls" style="margin-top:12px"><button class="pbtn" data-act="linkDiag">Ver o que o CarPlay envia</button><button class="pbtn" data-act="probe">Testar a central</button><span id="sideBtns" style="display:contents"></span></div><pre id="linkDiag"></pre></div></div>
+    <div class="ctrls" style="margin-top:12px"><button class="pbtn" data-act="linkDiag">Ver o que o CarPlay envia</button><button class="pbtn" data-act="probe">Testar a central</button></div><pre id="linkDiag"></pre></div></div>
    <div class="sgrp" data-s="upd" hidden><div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div></div>
    <div class="sgrp" data-s="about" hidden><div class="card"><h3>Se a tela travar</h3><p>Toque 5 vezes rápido no canto de cima à esquerda para abrir o diagnóstico da central, em qualquer tela. Se a tela ficar preta ou cair, a Argo OS abre sozinha no modo seguro, sem o 3D.</p>
@@ -1011,10 +1011,11 @@ function drawDrive2D2(cv,me,ox,oy,k,w,h){const g=cv.getContext('2d'),M2=D2.M;g.s
 const RD={near:null,nx:0,ny:0,car:null,F:1108,H:5.2,D:12.5,hy:150};
 /* Qualidade automática do Dirigir 2D (central fraca): mede o tempo entre quadros e, se a central não acompanhar,
    baixa um nível e guarda. 0: normal · 1: resolução 75%, sem prédios · 2: resolução 60%, sem prédios/bordas, 10 qps. */
-const LQL=[{k:1,ms:66},{k:0.75,ms:80},{k:0.6,ms:100}];let LQ=Math.min(2,store.get('lq',0)),LQS=LQL[LQ];
+const LQL=[{k:1,ms:66},{k:0.75,ms:80},{k:0.6,ms:100}];if(store.get('lqv',0)<1){store.set('lq',0);store.set('lqv',1)} // o nível podia ter caído só por voltar de outro app
+let LQ=Math.min(2,store.get('lq',0)),LQS=LQL[LQ];
 const RK=()=>Math.min(1,SC||1)*LQS.k;
 const LQM={n:0,sum:0,t0:0};
-function lqTick(dt){if(S.mode!=='drive'||S.sheetOpen||document.hidden){LQM.n=0;LQM.sum=0;return}LQM.n++;LQM.sum+=dt;
+function lqTick(dt){if(S.mode!=='drive'||S.sheetOpen||document.hidden||dt>0.5){LQM.n=0;LQM.sum=0;return} // >0,5 s: a tela esteve parada (outro app na frente), não é lentidãoLQM.n++;LQM.sum+=dt;
  if(LQM.n>=150){const avg=LQM.sum/LQM.n;LQM.n=0;LQM.sum=0; // ~6 s de amostra
   if(avg>0.075&&LQ<2){LQ++;LQS=LQL[LQ];store.set('lq',LQ);D2.c=null;RD.t=0;toast(LQ===1?'Central lenta: Dirigir em modo econômico (sem prédios)':'Central muito lenta: Dirigir no modo mais econômico')}}}
 /* ---- prédios (regra do GPS do Cerato): nas quadras com muita rua (centro das cidades), caixas na beira das ruas,
@@ -1605,7 +1606,6 @@ function probeReport(d){if(d.error)return'Erro: '+d.error;const L=[],b=d.board||
  L.push('','APPS DE ESPELHAMENTO:');(d.apps||[]).forEach(a=>L.push('  '+a.pkg+' v'+a.ver+' · '+(/^\/system/.test(a.path)?'do sistema':'instalado')+' ('+a.path+')'));if(!(d.apps||[]).length)L.push('  nenhum dos conhecidos');
  L.push('','REDES DA CENTRAL (o celular alcança "Mandar do celular" por qualquer uma delas):');
  (d.nets||[]).forEach(n=>L.push('  '+n.name+': '+n.ips+(/p2p|ap|swlan/.test(n.name)?'  ← provável Wi-Fi do CarPlay sem fio':/wlan/.test(n.name)?'  ← Wi-Fi':'')));if(!(d.nets||[]).length)L.push('  nenhuma rede ligada');if(d.internet!=null)L.push('  internet na central: '+(d.internet?'sim':'não'));
- L.push('','TELA DIVIDIDA: '+(sp.api?'o Android tem':'Android antigo, não tem')+(sp.freeform?' · janelas livres':'')+(sp.now?' · a Argo OS está dividida agora':'')+'.','  Use os botões "Abrir … ao lado" e veja se o app abre do lado ou por cima.');
  L.push('','REGISTRO DO SISTEMA (ZLink, MCU, música): '+(lg.error?'erro: '+lg.error:lg.granted?'liberado':'NÃO liberado'));
  if(!lg.granted)L.push('  Sem a permissão a Argo OS só vê o registro dela. Para liberar, uma vez, pelo computador:','  adb shell pm grant io.github.argoos android.permission.READ_LOGS');
  if(lg.total!=null)L.push('  linhas lidas: '+lg.total+' · de outros apps: '+lg.others+' · sobre ZLink/MCU/música: '+lg.hits);
@@ -1742,8 +1742,7 @@ const ACT={
  phClose:()=>{$('#phQ').hidden=true},
  nwOn:()=>{if(NB&&NB.navWidgetConnect){NB.navWidgetConnect();setTimeout(renderNW,800);setTimeout(renderNW,3000)}},nwOff:()=>{if(NB&&NB.navWidgetOff){NB.navWidgetOff();setTimeout(renderNW,300)}},
  probe:()=>{const el=$('#linkDiag');if(!NB||!NB.probe){el.textContent='O teste da central roda no APK instalado na central.';return}
-  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d);
-   $('#sideBtns').innerHTML=LINK.map(a=>`<button class="pbtn" data-side="${esc(a.pkg)}">Abrir ${esc(a.label)} ao lado</button>`).join('')},50)},
+  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d),50)},
  linkDiag:()=>{const el=$('#linkDiag');if(!NB||!NB.linkInfo){el.textContent='No APK aparece aqui o que o app do CarLink publica na central (música e notificações).';return}
   let d;try{d=JSON.parse(NB.linkInfo())}catch(e){el.textContent='Erro ao ler: '+e.message;return}el.textContent=linkReport(d)},
  dest:()=>{renderDests();renderFavs();search($('#q').value);renderPv();sheet($('#destSheet').hidden?'destSheet':null)},pvGo:()=>{const r=PVA[PVS];if(PV&&r&&r!=='wait')goPlace(PV,r)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
@@ -1774,7 +1773,6 @@ const ACT={
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){ACT[b.dataset.act]();return}
  const sr=e.target.closest('[data-src]');if(sr){if(NB){NB.setMediaSource(sr.dataset.src);setTimeout(renderSources,300)}return}
  const mt=e.target.closest('.medc .pt,.medc .pa,.medc .art,#mini .pt,#mini .pa,#mini .art');if(mt){if(NB&&S.mediaOk===false)NB.openNotifAccess();else ACT.mus();return}
- const sd=e.target.closest('[data-side]');if(sd&&NB&&NB.launchSide){NB.launchSide(sd.dataset.side);return}
  const pk=e.target.closest('[data-pkg]');if(pk&&NB){pk.dataset.pkg==='__settings'?NB.openSettings():NB.launchApp(pk.dataset.pkg);return}
  const md=e.target.closest('[data-mdone]');if(md){const it=CAR.mnt[+md.dataset.mdone];const o=odoNow();it.dt=isoD(new Date());if(o!=null)it.km=Math.round(o);saveCar('mnt');renderCar();toast(it.n+': registrado hoje'+(o!=null?' com '+kmF(o)+' km':' (informe o km atual para contar por km)'));return}
  const mdl=e.target.closest('[data-mdel]');if(mdl){CAR.mnt.splice(+mdl.dataset.mdel,1);saveCar('mnt');renderCar();return}
@@ -1788,8 +1786,8 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&
  const ct=e.target.closest('[data-ctab]');if(ct){cTab(ct.dataset.ctab,!!ct.dataset.fill);return}
  const sn=e.target.closest('[data-sec]');if(sn){$$('#snav button').forEach(b=>b.classList.toggle('on',b===sn));$$('#setSheet .sgrp').forEach(g=>g.hidden=g.dataset.s!==sn.dataset.sec);return}
  const a=e.target.closest('[data-app]');if(a){const n=a.dataset.app;
-  if(NB&&PKG[n]){NB.launchSide?NB.launchSide(PKG[n]):NB.launchApp(PKG[n]);return}
-  if(n==='Waze'||n==='Maps')toast('No APK: '+(n==='Maps'?'Google Maps':'Waze')+' abre em tela dividida ao lado da launcher');
+  if(NB&&PKG[n]){NB.launchApp(PKG[n]);return}
+  if(n==='Waze'||n==='Maps')toast('No APK: '+(n==='Maps'?'Google Maps':'Waze')+' abre em tela cheia');
   else if(n==='Spotify'||n==='YT Music')toast(n+' controlado pelo Bluetooth do celular');else toast('No APK: abre '+n)}});
 const sw=(el,list,cur,fn)=>{el.innerHTML=list.map(([n,c])=>`<button aria-label="${n}" data-v="${n}" style="background:${c}" class="${n===cur||c===cur?'on':''}"></button>`).join('');
  const nm=$('#'+el.id+'N'),lab=v=>{if(nm)nm.innerHTML='Escolhida: <b>'+esc(v)+'</b>'};const o=list.find(([n,c])=>n===cur||c===cur);if(o)lab(o[0]);
@@ -1811,7 +1809,7 @@ $('#segV2').innerHTML=[['estrada','Estrada'],['mapa','Mapa']].map(([k,n])=>`<but
 $('#segV2').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('v2d',b.dataset.v);$$('#segV2 button').forEach(x=>x.classList.toggle('on',x===b));document.documentElement.classList.toggle('v2map',V2()==='mapa');D2.t=0};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
- if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
+ if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela cheia; no simulador segue o mapa próprio')};
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix)reroute()};
 if(NB){$('#simCard').hidden=true;S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
 $('#aoOn').onchange=e=>{if(NB&&NB.setAutoOpen){NB.setAutoOpen(e.target.checked);renderAuto()}else toast('No APK: liga ou desliga a abertura automática')};renderAuto();

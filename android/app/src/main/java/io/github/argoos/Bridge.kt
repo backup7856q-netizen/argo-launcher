@@ -157,8 +157,6 @@ class Bridge(private val act: MainActivity) {
 
     /** Teste da central: placa, redes, tela dividida e o que o ZLink/MCU escrevem no registro. */
     @JavascriptInterface fun probe(): String = try { HeadUnitProbe.run(act).toString() } catch (e: Exception) { JSONObject().put("error", e.message).toString() }
-    @JavascriptInterface fun launchSide(pkg: String): Boolean = HeadUnitProbe.side(act, pkg)
-    @JavascriptInterface fun inSplit(): Boolean = Build.VERSION.SDK_INT >= 24 && act.isInMultiWindowMode
 
     @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
     @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""

@@ -2,7 +2,6 @@ package io.github.argoos
 
 import android.Manifest
 import android.app.Activity
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import org.json.JSONArray
@@ -18,7 +17,6 @@ import java.net.NetworkInterface
  *  - registro do sistema (logcat): o ZLink e o MCU escrevem nele o que fazem. Ler o registro de
  *    outros apps precisa de uma permissão dada uma vez pelo computador:
  *      adb shell pm grant io.github.argoos android.permission.READ_LOGS
- *  - tela dividida: abre um app ao lado da Argo OS e confere se a central aceitou.
  */
 object HeadUnitProbe {
     private fun prop(k: String): String = try {
@@ -56,13 +54,6 @@ object HeadUnitProbe {
             } catch (_: Exception) {}
         }
         o.put("apps", apps)
-        // tela dividida
-        val pm = act.packageManager
-        o.put("split", JSONObject()
-            .put("api", Build.VERSION.SDK_INT >= 24)
-            .put("freeform", pm.hasSystemFeature("android.software.freeform_window_management"))
-            .put("pip", pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
-            .put("now", Build.VERSION.SDK_INT >= 24 && act.isInMultiWindowMode))
         // registro do sistema
         val granted = act.checkSelfPermission(Manifest.permission.READ_LOGS) == PackageManager.PERMISSION_GRANTED
         o.put("logs", logs(granted))
@@ -89,13 +80,5 @@ object HeadUnitProbe {
             o.put("last", JSONArray(hits.takeLast(40).map { it.take(220) }))
         } catch (e: Exception) { o.put("error", e.message ?: "logcat falhou") }
         return o
-    }
-
-    /** Abre o app ao lado (tela dividida). Responde depois se a central dividiu a tela. */
-    fun side(act: Activity, pkg: String): Boolean {
-        val i = act.packageManager.getLaunchIntentForPackage(pkg) ?: return false
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-        act.runOnUiThread { try { act.startActivity(i) } catch (_: Exception) {} }
-        return true
     }
 }

@@ -1,1 +1,1 @@
-{"version": "0.9.17", "apk": "dist/argo-os.apk", "notes": "Teste da central (Ajustes → Som e celular → Testar a central): placa, redes, ZLink instalado, tela dividida e registro do ZLink/MCU. Escuta os avisos de estado do zLink."}
+{"version": "0.9.18", "apk": "dist/argo-os.apk", "notes": "Voltar do ZLink não deixa mais o Dirigir em modo econômico por engano. Sem tela dividida: Waze, Google Maps e ZLink abrem em tela cheia."}
