@@ -1,1 +1,1 @@
-{"version": "0.9.34", "apk": "dist/argo-os.apk", "notes": "Simulação da entrada com a câmera mais baixa, atrás do carro, e carro redesenhado. Casa corrigida: Rua Cônego Pedro Bremm, 2005, Jardim do Prado, Taquara."}
+{"version": "0.9.35", "apk": "dist/argo-os.apk", "notes": "Mais leve: índice espacial do mapa, rota com A* (quase 2x mais rápida), mapa desliza pela GPU sem redesenhar e a tela só é reescrita quando algo muda."}
