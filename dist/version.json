@@ -1,1 +1,1 @@
-{"version": "0.9.41", "apk": "dist/argo-os.apk", "notes": "Botões da música centralizados no Início e na tela de Música; ícone de casa no Início do menu."}
+{"version": "0.9.42", "apk": "dist/argo-os.apk", "notes": "Início com widgets: clima e chuva nas próximas horas, pôr do sol, bateria do celular, km do dia, lembrete do carro quando algo vence, destinos recentes e tempo real da rota até cada lugar. Resumo da viagem ao chegar."}
