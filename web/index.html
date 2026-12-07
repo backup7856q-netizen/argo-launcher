@@ -752,7 +752,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
     <div class="card"><h3>Carro no Início</h3><p>Imagem do seu Argo (aparece suavemente ao abrir o Início), ou o carro desenhado/3D, que muda de cor.</p><div class="seg" id="segHC"></div></div>
     <div class="card"><h3>Cor do Argo</h3><p>O carro muda na hora: no 3D, no desenho do Início e na visão Estrada.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
-   <div class="card"><h3>Prédios no Dirigir</h3><p>Prédios simples no centro das cidades, na beira das ruas (como no GPS do Cerato). Aparecem na Estrada em perspectiva e no Mapa de cima. Desligue se a central ficar lenta.</p><div class="seg" id="segBld"></div></div>
+   <div class="card" hidden><h3>Prédios no Dirigir</h3><p>Prédios simples no centro das cidades, na beira das ruas (como no GPS do Cerato). Aparecem na Estrada em perspectiva e no Mapa de cima. Desligue se a central ficar lenta.</p><div class="seg" id="segBld"></div></div>
    <div class="card"><h3>Vista do cruzamento</h3><p>No modo Leve, a 300 m de cada conversão o cruzamento visto de cima abre no lugar do mapa por alguns segundos (e de novo nos últimos 120 m), com o nome das ruas e a seta de onde virar. Toque nele para voltar ao mapa.</p><div class="seg" id="segJx"></div></div>
    <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela cheia por cima; volte pelo botão Início.</p><div class="seg" id="segPip"></div></div></div>
@@ -1040,7 +1040,7 @@ function lqTick(dt){if(S.mode!=='drive'||S.sheetOpen||document.hidden||dt>0.5){L
   if(avg>0.075&&LQ<2){LQ++;LQS=LQL[LQ];store.set('lq',LQ);D2.c=null;RD.t=0;toast(LQ===1?'Central lenta: Dirigir em modo econômico (sem prédios)':'Central muito lenta: Dirigir no modo mais econômico')}}}
 /* ---- prédios (regra do GPS do Cerato): nas quadras com muita rua (centro das cidades), caixas na beira das ruas,
    nunca em cima delas, sempre iguais no mesmo lugar. Calculados só quando o carro anda ~200 m. ---- */
-const BLD={L:[],x:1e12,y:1e12,rt:null};const BLDON=()=>store.get('bld',true)&&(typeof LQ==='undefined'||LQ<1);
+const BLD={L:[],x:1e12,y:1e12,rt:null};const BLDON=()=>false; // prédios desligados: deixa a navegação o mais leve possível
 const hash2=(x,y)=>{let h=Math.imul((x|0)^0x9e3779b1,0x85ebca6b)^Math.imul((y|0)^0xc2b2ae35,0x27d4eb2f);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296};
 function genBld(x,y){BLD.x=x;BLD.y=y;BLD.rt=RT;BLD.L=[];if(!BLDON()||!M)return;
  const RAD=420,RW=[13,11,9,7.5,6.5],CG=new Map(),DG=new Map(),gk=(a,b,z)=>Math.floor(a/z)+','+Math.floor(b/z),near=[];
@@ -1109,7 +1109,7 @@ function bakeJx(k){const st=RT.steps[k],td=RT.cum[st.i],T=at(td),A=at(Math.max(0
  if(out&&out!=='Via sem nome'){const p=at(Math.min(RT.total,td+48)),[x,y]=W2S(p.x,p.y);pill(out,x,y-16,true)}
  JX.k=k;JX.rt=RT;JX.mp=MP;JX.acc=S.accent;JX.h=h;JX.T=T;JX.W2S=W2S;
  $('#jxN').textContent=(TURNW[st.turn]||'Siga')+(out&&out!=='Via sem nome'?' · '+out:'')}
-function drawJx(me){const el=$('#jx');let k=MIN&&store.get('jx',true)?jxStep():null;
+function drawJx(me){const el=$('#jx');let k=MIN&&store.get('jx',false)?jxStep():null; // a câmera alta já mostra o cruzamento: só o mapa normal
  if(k!=null){const now=performance.now(),dd=RT.cum[RT.steps[k].i]-S.s;if(JX.k0!==k){JX.k0=k;JX.t0=now}if(JX.skip===k||(now-JX.t0>8000&&dd>120))k=null}
  stage.classList.toggle('jxon',k!=null);
  if(k==null){if(JX.on){el.classList.remove('on');JX.on=false}return}
@@ -1146,9 +1146,11 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const kk=RK(),pw=Math.round(w*kk),ph=Math.round(h*kk);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
  cv.getContext('2d').setTransform(kk,0,0,kk,0,0);
  if(!RD.near||Math.hypot(carX-RD.nx,carY-RD.ny)>200)nearRoads(carX,carY);
- // perto de uma conversão a câmera sobe e se afasta (vê o cruzamento de cima); depois volta
+ // câmera alta (vê os cruzamentos de cima); só desce e se aproxima numa reta longa, sem conversão por perto
  let tt=1e9;if(!RT.free&&!S.arrived){const st=RT.steps[stepAt(at(S.s).i)+1];if(st&&st.turn&&st.turn!=='straight')tt=RT.cum[st.i]-S.s}
- {const tg=tt<230?Math.min(1,(230-tt)/110):0,dt=Math.min(0.3,(now-(RD.jt||now))/1000);RD.jt=now;RD.j=(RD.j||0)+(tg-(RD.j||0))*Math.min(1,dt*1.6)}
+ if(now-(RD.slt||0)>400){RD.slt=now;const o=frameAt(S.s),ux=Math.sin(o.h),uy=-Math.cos(o.h),end=Math.min(RT.total,S.s+600);let L=end-S.s;
+  for(let d=S.s+15;d<=end;d+=15){const p=frameAt(d),lat=Math.abs((p.x-o.x)*uy-(p.y-o.y)*ux);if(lat>4){L=d-S.s;break}}RD.sl=Math.min(L,tt)}
+ {RD.low=RD.low?RD.sl>=250:RD.sl>=380;const tg=RD.low?0:1,dt=Math.min(0.3,(now-(RD.jt||now))/1000);RD.jt=now;RD.j=(RD.j??1)+(tg-(RD.j??1))*Math.min(1,dt*1.6)}
  const JJ=RD.j,CY=RD.hy+RD.H*RD.F/RD.D;
  const g=cv.getContext('2d'),F=RD.F,D=RD.D+JJ*11,hy=RD.hy-JJ*170,H=(CY-hy)*D/F,cx=w/2,hd=S.ch!=null?S.ch:S.hd,fx=Math.sin(hd),fy=-Math.cos(hd),rx=Math.cos(hd),ry=Math.sin(hd),FAR=460,NEAR=1.2;
  // céu e chão
@@ -1906,7 +1908,7 @@ $('#segQ').innerHTML=Object.entries(QN).map(([k,[n,d]])=>`<button data-q="${k}" 
 $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
 $('#segBld').innerHTML=[[1,'Mostrar'],[0,'Não mostrar']].map(([k,n])=>`<button data-v="${k}" class="${!!k===BLDON()?'on':''}">${n}</button>`).join('');
 $('#segBld').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('bld',b.dataset.v==='1');$$('#segBld button').forEach(x=>x.classList.toggle('on',x===b));BLD.rt=null;D2.c=null};
-$('#segJx').innerHTML=[[1,'Mostrar'],[0,'Não mostrar']].map(([k,n])=>`<button data-v="${k}" class="${!!k===store.get('jx',true)?'on':''}">${n}</button>`).join('');
+$('#segJx').innerHTML=[[1,'Mostrar'],[0,'Não mostrar']].map(([k,n])=>`<button data-v="${k}" class="${!!k===store.get('jx',false)?'on':''}">${n}</button>`).join('');
 $('#segJx').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('jx',b.dataset.v==='1');$$('#segJx button').forEach(x=>x.classList.toggle('on',x===b))};
 $('#segTh').innerHTML=[['escuro','Escuro'],['claro','Claro'],['auto','Automático']].map(([k,n])=>`<button data-v="${k}" class="${k===THM()?'on':''}">${n}</button>`).join('');
 $('#segTh').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('theme',b.dataset.v);$$('#segTh button').forEach(x=>x.classList.toggle('on',x===b));applyTheme()};
