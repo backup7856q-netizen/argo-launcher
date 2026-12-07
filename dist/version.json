@@ -1,1 +1,1 @@
-{"version": "0.9.22", "apk": "dist/argo-os.apk", "notes": "Dirigir abre só o CarPlay (ZLink), sem a tela de mapa por trás. Ao ligar a central o ZLink abre primeiro, para já ir conectando o iPhone."}
+{"version": "0.9.23", "apk": "dist/argo-os.apk", "notes": "Botão CarPlay no lugar do Dirigir. A navegação da Argo OS abre pelo cartão do Início. Quando o iPhone avisa o destino da rota, a Argo OS busca e monta a mesma rota."}
