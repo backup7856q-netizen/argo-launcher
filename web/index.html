@@ -792,7 +792,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
    <div class="card" hidden><h3>Prédios no Dirigir</h3><p>Prédios simples no centro das cidades, na beira das ruas (como no GPS do Cerato). Aparecem na Estrada em perspectiva e no Mapa de cima. Desligue se a central ficar lenta.</p><div class="seg" id="segBld"></div></div>
    <div class="card"><h3>Vista do cruzamento</h3><p>No modo Leve, a 300 m de cada conversão o cruzamento visto de cima abre no lugar do mapa por alguns segundos (e de novo nos últimos 120 m), com o nome das ruas e a seta de onde virar. Toque nele para voltar ao mapa.</p><div class="seg" id="segJx"></div></div>
-   <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Estrada: em perspectiva, com o carro visto de trás e o mapa pequeno no canto. Mapa: mapa inteiro girando com o carro.</p><div class="seg" id="segV2"></div></div>
+   <div class="card"><h3>Visão do Dirigir no modo Leve</h3><p>Automático: mapa simples e, perto de cada conversão, a estrada com o carro e a rota.</p><div class="seg" id="segV2"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela cheia por cima; volte pelo botão Início.</p><div class="seg" id="segPip"></div></div></div>
    <div class="sgrp" data-s="snd" hidden><div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <label class="trow" style="margin-bottom:12px">Abaixar o volume quando chega notificação<input type="checkbox" class="tg" id="duckOn" checked></label><div class="ctrls"><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div>
@@ -861,7 +861,7 @@ const store={get(k,d){try{const v=localStorage.getItem('argoos.'+k);return v==nu
 if(store.get('qv',0)<4){store.set('quality','leve');store.set('qv',4)} // v0.9.5: o 2D (Leve) é o padrão; o 3D fica opcional
 const Q=(()=>{if(window.ARGO_SAFE)return'leve';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return 'basico'})(),LITE=Q!=='alta',BASIC=Q!=='alta',MIN=Q==='leve'||!!window.ARGO_MIN;
 if(store.get('hcv',0)<1){store.set('homeCar','foto');store.set('hcv',1)}
-const V2=()=>store.get('v2d','estrada'),PHOTO=()=>store.get('homeCar','foto')==='foto';if(PHOTO())document.documentElement.classList.add('photo');
+const V2=()=>store.get('v2d','auto'),PHOTO=()=>store.get('homeCar','foto')==='foto';if(PHOTO())document.documentElement.classList.add('photo');
 /* toca a chegada do carro (ao abrir e sempre que volta para o Início vindo de outra tela) */
 function carArrive(){const e=document.getElementById('carPh');if(!e||!PHOTO())return;e.classList.remove('in');requestAnimationFrame(()=>e.classList.add('in'))}if(MIN){document.documentElement.classList.add('min');if(V2()==='mapa')document.documentElement.classList.add('v2map')}
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Rosa','#e8457f'],['Laranja','#ff6a1a'],['Âmbar','#f5a524'],['Verde','#1fb85a'],['Turquesa','#12a5a0'],['Ciano','#0ea5d8'],['Azul','#3b6ff5'],['Roxo','#8b5cf6'],['Gelo','#d9e2ea']];
@@ -1050,6 +1050,10 @@ function mapStreetNames(g,x,y,rot,cx,cy,Z,CW,CH){const cs=Math.cos(-rot),sn=Math
  U.sort((p,q)=>p[0]-q[0]);g.textAlign='center';g.textBaseline='middle';
  for(const[,n,sx,sy,a,c]of U){if(T.length>=14)break;if(seen.has(n))continue;if(T.some(t=>Math.abs(t[0]-sx)<70&&Math.abs(t[1]-sy)<22))continue;seen.add(n);T.push([sx,sy]);
   g.save();g.translate(sx,sy);g.rotate(a);g.font=(c<=1?'600 14px':'500 12.5px')+' Barlow';g.lineWidth=4;g.strokeStyle=MP.halo;g.strokeText(n,0,0);g.fillStyle=n===cur?MP.big:MP.lbl;g.fillText(n,0,0);g.restore()}}
+/* Automático: mapa simples (um ponto) e, perto de uma conversão (até 250 m), a estrada com o carro e a rota; depois volta ao mapa */
+function viewNow(){const v=V2();if(v!=='auto')return v;if(!RT||RT.free||S.arrived)return'mapa';
+ const st=RT.steps[stepAt(at(S.s).i)+1];if(!st||!st.turn||st.turn==='straight')return'mapa';const tt=RT.cum[st.i]-S.s;
+ return tt<(S.vm==='estrada'?300:250)&&tt>-5?'estrada':'mapa'}
 function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<LQS.ms)return;D2.t=now;
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!M)return;const k=RK(),pw=Math.round(w*k),ph=Math.round(h*k);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
  const Z=D2.Z,rot=S.hd;let da=rot-D2.rot;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));
@@ -1060,8 +1064,9 @@ function drawDrive2D(cv,me){const now=performance.now();if(now-(D2.t||0)<LQS.ms)
 function drawDrive2D2(cv,me,ox,oy,k,w,h){const g=cv.getContext('2d'),M2=D2.M;g.setTransform(1,0,0,1,0,0);
  g.drawImage(D2.c,Math.round((-M2-ox)*k),Math.round((-M2-oy)*k));
  // o carro (seta), girado só pelo que falta entre a imagem e a direção real
- g.setTransform(k,0,0,k,0,0);g.save();g.translate(w/2,h*0.68);g.rotate(me.h-D2.rot);g.fillStyle=S.accent+'38';g.beginPath();g.arc(0,0,30,0,7);g.fill();
- g.fillStyle='#fff';g.strokeStyle=S.accent;g.lineWidth=4;g.beginPath();g.moveTo(0,-20);g.lineTo(14,15);g.lineTo(0,8);g.lineTo(-14,15);g.closePath();g.fill();g.stroke();g.restore()}
+ g.setTransform(k,0,0,k,0,0);g.save();g.translate(w/2,h*0.68);g.rotate(me.h-D2.rot);g.fillStyle=S.accent+'30';g.beginPath();g.arc(0,0,26,0,7);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.moveTo(0,-23);g.lineTo(6,-13);g.lineTo(-6,-13);g.closePath();g.fill();
+ g.beginPath();g.arc(0,0,12,0,7);g.fill();g.fillStyle=S.accent;g.beginPath();g.arc(0,0,8.5,0,7);g.fill();g.restore()}
 
 /* ============ ESTRADA EM PERSPECTIVA (modo Leve, visão "Estrada") ============
    Mesmo enquadramento da câmera 3D (atrás e acima do carro), mas desenhado com Canvas 2D:
@@ -1273,7 +1278,7 @@ function drawRoad2D(cv,carX,carY){const now=performance.now();if(now-(RD.t||0)<L
 
  // o carro, visto de trás
  const body=getComputedStyle(document.documentElement).getPropertyValue('--carc').trim()||'#d9dbde';if(!RD.car||RD.carc!==body)carSprite();
- const sc=1.72*F/D/180;const cw=200*sc,ch=150*sc,by=hy+H*F/D;g.drawImage(RD.car,cx-cw/2,by-ch*0.92,cw,ch)}
+ const sc=1.72*F/D/180*1.3;const cw=200*sc,ch=150*sc,by=hy+H*F/D;g.drawImage(RD.car,cx-cw/2,by-ch*0.92,cw,ch)}
 
 /* ============ TEMA (claro / escuro / automático) ============
    Os mapas e a estrada 2D usam a paleta MP. No 3D (Básico/Alta), o Dirigir continua escuro. */
@@ -1959,8 +1964,8 @@ $('#segTh').innerHTML=[['escuro','Escuro'],['claro','Claro'],['auto','Automátic
 $('#segTh').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('theme',b.dataset.v);$$('#segTh button').forEach(x=>x.classList.toggle('on',x===b));applyTheme()};
 $('#segHC').innerHTML=[['foto','Imagem do meu Argo'],['3d','Desenho / 3D']].map(([k,n])=>`<button data-v="${k}" class="${k===store.get('homeCar','foto')?'on':''}">${n}</button>`).join('');
 $('#segHC').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('homeCar',b.dataset.v);$$('#segHC button').forEach(x=>x.classList.toggle('on',x===b));document.documentElement.classList.toggle('photo',PHOTO());S.dirty=true;carArrive()};
-$('#segV2').innerHTML=[['estrada','Estrada'],['mapa','Mapa']].map(([k,n])=>`<button data-v="${k}" class="${k===V2()?'on':''}">${n}</button>`).join('');
-$('#segV2').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('v2d',b.dataset.v);$$('#segV2 button').forEach(x=>x.classList.toggle('on',x===b));document.documentElement.classList.toggle('v2map',V2()==='mapa');D2.t=0};
+$('#segV2').innerHTML=[['auto','Automático'],['estrada','Estrada'],['mapa','Mapa']].map(([k,n])=>`<button data-v="${k}" class="${k===V2()?'on':''}">${n}</button>`).join('');
+$('#segV2').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('v2d',b.dataset.v);$$('#segV2 button').forEach(x=>x.classList.toggle('on',x===b));S.vm=null;D2.t=0};
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela cheia; no simulador segue o mapa próprio')};
@@ -2007,7 +2012,7 @@ function frame(now){if(MIN&&now-last<40){requestAnimationFrame(frame);return}if(
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   if(!isFinite(S.ch))S.ch=S.hd;let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch);cam.position.set(cx-fx*12.5,5.2,cz-fz*12.5);cam.lookAt(cx+fx*14,0.3,cz+fz*14);
-  if(MIN){drawJx(fc);if(V2()==='mapa')drawDrive2D($('#v2d'),fc);else{drawRoad2D($('#v2d'),cx,cz);pipT+=dt;if(S.pip&&!JX.on&&pipT>0.5){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}}
+  if(MIN){drawJx(fc);const vm=viewNow();if(vm!==S.vm){S.vm=vm;document.documentElement.classList.toggle('v2map',vm==='mapa');D2.t=0;RD.t=0;if(vm==='estrada'){RD.j=1;RD.low=false;RD.slt=0}}if(vm==='mapa')drawDrive2D($('#v2d'),fc);else{drawRoad2D($('#v2d'),cx,cz);pipT+=dt;if(S.pip&&!JX.on&&pipT>0.5){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}}
   else{aheadT+=dt;if(aheadT>(BASIC?0.35:LITE?0.25:0.12)&&Math.abs(S.s-(S.sAh||-99))>(BASIC?4:1.5)){aheadT=0;S.sAh=S.s;rebuildAhead()}
   if(Math.hypot(cx-S.r3d[0],cz-S.r3d[1])>450){buildRoads3D(cx,cz);S.r3d=[cx,cz]}
   pipT+=dt;if(S.pip&&pipT>(BASIC?0.2:LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}}

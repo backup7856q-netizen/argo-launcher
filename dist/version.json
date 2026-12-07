@@ -1,1 +1,1 @@
-{"version": "0.9.30", "apk": "dist/argo-os.apk", "notes": "Mapa de volta na navegação."}
+{"version": "0.9.31", "apk": "dist/argo-os.apk", "notes": "Navegação automática: mapa simples com um ponto e, perto de cada conversão, a estrada vista do alto com o carro, a rota e o mapa no canto."}
