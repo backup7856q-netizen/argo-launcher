@@ -1,1 +1,1 @@
-{"version": "0.9.40", "apk": "dist/argo-os.apk", "notes": "Início refeito em três grupos: Tocando, Ir (busca, rota e lugares com ícones pelo nome) e Carro. Clima com ícone e data na barra. No Dirigir, arrastar para cima ou para baixo muda o volume. Animações leves."}
+{"version": "0.9.41", "apk": "dist/argo-os.apk", "notes": "Botões da música centralizados no Início e na tela de Música; ícone de casa no Início do menu."}
