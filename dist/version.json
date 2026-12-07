@@ -1,1 +1,1 @@
-{"version": "0.9.23", "apk": "dist/argo-os.apk", "notes": "Botão CarPlay no lugar do Dirigir. A navegação da Argo OS abre pelo cartão do Início. Quando o iPhone avisa o destino da rota, a Argo OS busca e monta a mesma rota."}
+{"version": "0.9.24", "apk": "dist/argo-os.apk", "notes": "Botão Navegação de volta na barra, logo depois do CarPlay."}
