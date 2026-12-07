@@ -1,1 +1,1 @@
-{"version": "0.9.38", "apk": "dist/argo-os.apk", "notes": "Visual novo no estilo Apple: Início sem o carro, com lugares, música e cartões do carro; fonte Inter; textos maiores; animações leves nos botões. Tela de dirigir mantida."}
+{"version": "0.9.39", "apk": "dist/argo-os.apk", "notes": "Dirigir: música vira só um ícone com o nome; deslizar troca a faixa e dois toques no centro pausam/tocam. Polimento do visual: seletores no estilo iPhone, campos vazios mostram Informar, barra de cima sólida nas telas."}

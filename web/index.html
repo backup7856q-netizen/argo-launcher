@@ -344,7 +344,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .sl{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
 .snav{display:flex;flex-direction:column;gap:4px}
 .snav button{height:58px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 16px;font:600 17px Inter;color:var(--mut);text-align:left}
-.snav button.on{background:#ffffff10;color:#fff;box-shadow:inset 3px 0 0 var(--ac)}.snav button:active{background:#ffffff14}
+.snav button.on{background:#2c2c2e;color:#fff}.snav button:active{background:#ffffff14}
 .snav small{margin-left:auto;font:500 13px Inter;color:#6c6e78;white-space:nowrap}
 .spane{overflow:auto;min-height:0}.sgrp .card{padding:18px 20px}.sgrp h3{margin:0 0 4px;font-size:18px}.sgrp p{margin:0 0 12px;color:var(--mut);font-size:14px}.sgrp{display:flex;flex-direction:column;gap:14px}.sgrp[hidden]{display:none}
 #segQ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -775,6 +775,23 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
 .kband .wn{box-shadow:inset 0 0 0 2px #ff9f0a66}.kband .bd{box-shadow:inset 0 0 0 2px #ff453a77}
 .fav.empty{background:var(--card)!important;color:var(--mut)}
 .appsAll{gap:26px 10px}.app{font-size:17px!important;color:var(--ink)!important;gap:10px}.app i,.app img{width:78px!important;height:78px!important;border-radius:20px;font-size:30px!important;box-shadow:none!important}
+#stage #mini{left:24px;bottom:96px;width:auto;max-width:420px;height:56px;padding:0 22px 0 18px;display:flex;align-items:center;gap:12px;border-radius:28px!important}
+#mini .mi{width:24px;height:24px;color:var(--ac);flex:none;transition:opacity .2s}#mini .pt{font:600 20px/1 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#mini.paused .mi{opacity:.4}#mini.paused .pt{color:var(--mut)}
+#gfx{position:absolute;left:50%;top:46%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#000000a6;color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none;z-index:7}
+#gfx .sv{width:60px;height:60px}#gfx.on{animation:gfx .7s var(--ez)}
+@keyframes gfx{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
+/* polimento 0.9.39 */
+#stage.sh .bar{background:#000}.light #stage.sh .bar{background:#f2f2f7}
+.seg{gap:2px}.seg button{background:transparent!important;min-height:46px;padding:0 20px;font-weight:600;color:var(--mut)}.seg button.on{background:#3a3a3c!important;color:#fff}
+.light .seg button.on{background:#fff!important;color:#000}
+.snav small{display:none}
+.kband .mt b{color:var(--mut);font-weight:600;font-size:24px}
+.hT .big.nk{font-size:26px;color:var(--mut);font-weight:600;margin:10px 0 12px}
+.fav b{font-size:19px}.fav span{font-size:15px}
+.dest.here{background:var(--card)!important}.dest.here b::after{content:" · você está aqui";font-weight:500;font-size:.78em}
+.mhead,.mrow{grid-template-columns:minmax(0,1.7fr) 96px 168px 96px 84px minmax(0,1fr) 118px 40px}.mhead{font-size:14px;font-weight:600}
+.mrow input{background:#2c2c2e;border:0}.fld input{background:#2c2c2e;border:0}.light .mrow input,.light .fld input{background:#e5e5ea}
 </style>
 </head>
 <body>
@@ -802,11 +819,8 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
   <div id="eta" class="glass"><button class="end" data-act="endRoute">Encerrar</button><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small><div id="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div><div id="tbL"><span id="tbDone">0 km</span><span id="tbLeft">—</span></div></div>
   <button id="whereBtn" class="glass" data-act="dest"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div><b>Para onde?</b><small>Sem rota · escolher destino</small></div></button>
   <div id="pnav" class="glass" role="status" aria-label="Rota do celular"><div id="pnI"><svg class="sv" viewBox="0 0 24 24"><path d="M12 20V5M7 10l5-5 5 5"/></svg></div><div><em id="pnSrc">Rota do celular</em><b id="pnD">—</b><span id="pnT"></span><small id="pnS"></small></div></div>
-  <div id="mini" class="glass player"><div class="art" data-art></div>
-   <div style="flex:1"><div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div></div>
-   <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
-    <button class="pp" data-act="play" aria-label="Tocar ou pausar"><svg class="sv fill" viewBox="0 0 24 24"><path data-pp d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-    <button data-act="next" aria-label="Próxima"><svg class="sv fill" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button></div></div>
+  <div id="mini" class="glass"><svg class="sv mi" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><div class="pt" data-t></div></div>
+  <div id="gfx" aria-hidden="true"><svg class="sv fill" viewBox="0 0 24 24"><path id="gfxP" d=""/></svg></div>
   <div id="pip" class="glass"><div class="ph" id="pipH"><span class="dotl"></span><span id="pipName">Mapa (OpenStreetMap)</span><span class="sp"></span>
     <button data-act="pipBig" aria-label="Ampliar"><svg class="sv" viewBox="0 0 24 24"><path d="M4 10V4h6M20 14v6h-6M4 4l6 6M20 20l-6-6"/></svg></button>
     <button data-act="pipClose" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -917,7 +931,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
     <label class="trow">Otimizar sempre que abrir a Argo OS<input type="checkbox" class="tg" id="autoBoost"></label><div class="ctrls" style="margin-top:14px"><button class="btn" data-act="boost">Liberar memória agora</button>
      <button class="pbtn" data-act="devOpts">Animações do Android</button><button class="pbtn" data-act="appList">Desativar apps parados</button></div>
     <p class="note">Para a central ficar mais rápida: nas opções do desenvolvedor, deixe as três escalas de animação em 0,5x (ou desativadas) e o limite de processos em segundo plano em "no máximo 2". Desative os apps de fábrica que você não usa.</p></div></div>
-   <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div><p class="swn" id="swAcN"></p></div>
+   <div class="sgrp" data-s="look" hidden><div class="card"><h3>Cor de destaque</h3><p>Menu, rota e alertas.</p><div class="sw" id="swAc"></div><p class="swn" id="swAcN"></p></div>
     <div class="card"><h3>Tema</h3><p>Escuro, claro ou automático (claro de dia, escuro do pôr ao nascer do sol). Nos modos 3D, a tela de dirigir continua escura.</p><div class="seg" id="segTh"></div><label class="trow" style="margin-top:14px">Baixar o brilho da tela à noite<input type="checkbox" class="tg" id="nDim"></label></div>
     <div class="card"><h3>Cor do Argo</h3><p>O carro muda na hora: no 3D, no desenho do Início e na visão Estrada.</p><div class="sw" id="swCar"></div><p class="swn" id="swCarN"></p></div></div>
    <div class="sgrp" data-s="map" hidden><div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos da região.</p><label class="trow">Avisar com som ao chegar perto de um radar<input type="checkbox" class="tg" id="radSnd"></label><p style="margin:12px 0 0">Segure o dedo no mapa do Dirigir para salvar o local onde o carro está, ou no mapa da prévia em Destinos para salvar o ponto tocado. Eles aparecem em Destinos → Salvos, na busca e como pino nos mapas.</p></div>
@@ -1686,7 +1700,7 @@ const resetPip=()=>Object.assign(pip.style,{left:'',top:'',right:'',bottom:''});
 
 const toastEl=$('#toast');let tT;
 function toast(m,ms){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),ms||2400)}
-function sheet(id){S.sheetOpen=!!id;S.dirty=true;$$('.sheet').forEach(s=>s.hidden=s.id!==id);
+function sheet(id){S.sheetOpen=!!id;stage.classList.toggle('sh',!!id);S.dirty=true;$$('.sheet').forEach(s=>s.hidden=s.id!==id);
  const a={destSheet:'dest',carSheet:'car',musSheet:'mus',appsSheet:'apps',setSheet:'settings'}[id]||(S.mode==='home'?'home':'drive');$$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===a))}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
@@ -1700,6 +1714,7 @@ const hm=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padS
 const PLAYD='M7 5h4v14H7zM13 5h4v14h-4z',PLAYP='M8 5v14l11-7z',NOTE=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff40' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5.5l11-2V16'/%3E%3Ccircle cx='6.5' cy='18' r='2.5'/%3E%3Ccircle cx='17.5' cy='16' r='2.5'/%3E%3C/svg%3E") center/38% no-repeat`;
 function setArt(bg){$$('[data-art]').forEach(a=>{if(a._bg!==bg){a._bg=bg;a.style.background=bg}})}
 /* Música: mostra exatamente o que a sessão de mídia manda (título, artista, álbum, capa, posição). */
+function setPP(d){$$('[data-pp]').forEach(p=>p.setAttribute('d',d));const m=$('#mini');if(m)m.classList.toggle('paused',d===PLAYP)}
 function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
  if(S.native&&(!S.media||S.media.none)){
   setArt(NOTE+',linear-gradient(135deg,#1a1b20,#0b0b0e)');
@@ -1708,7 +1723,7 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
   $$('[data-a]').forEach(e=>e.textContent=off?'Toque aqui e ative a Argo OS na lista':'Dê play no iPhone (CarPlay ou Bluetooth)');
   $$('[data-al]').forEach(e=>e.textContent='');
   $$('[data-d]').forEach(e=>e.textContent='0:00');$$('[data-c]').forEach(e=>e.textContent='0:00');$$('[data-p]').forEach(p=>p.style.width='0');
-  $$('[data-pp]').forEach(p=>p.setAttribute('d',PLAYP));$$('.src').forEach(e=>e.lastChild.textContent='Música do celular');
+  setPP(PLAYP);$$('.src').forEach(e=>e.lastChild.textContent='Música do celular');
   st=off?'A Argo OS precisa do acesso a notificações para ler a música e controlar o player. Toque em Permitir e ative a Argo OS na lista.':
    S.mediaConn===false?'Acesso liberado, religando o leitor de música… Se demorar, toque em Atualizar.':
    'Nenhum player ativo. Conecte o iPhone no CarPlay ou no Bluetooth e dê play.';
@@ -1721,7 +1736,7 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
   $$('[data-t]').forEach(e=>e.textContent=m.title||'Sem título');$$('[data-a]').forEach(e=>e.textContent=m.artist||'');
   $$('[data-al]').forEach(e=>e.textContent=m.album&&m.album!==m.title?m.album:'');
   $$('[data-d]').forEach(e=>e.textContent=m.dur?fmtT(m.dur):'--:--');
-  $$('[data-pp]').forEach(p=>p.setAttribute('d',m.playing?PLAYD:PLAYP));
+  setPP(m.playing?PLAYD:PLAYP);
   const sk=!!m.seek;ms.classList.toggle('noseek',!sk);$$('.seekz').forEach(z=>z.classList.toggle('off',!sk));
   ms.classList.toggle('buf',!!m.buf);$$('[data-cnext]').forEach(b=>b.disabled=m.canNext===false);$$('[data-cprev]').forEach(b=>b.disabled=m.canPrev===false);
   $('#musSrc').innerHTML='<b>'+esc(src)+'</b>'+(m.link?' · iPhone':m.bt?' · celular pelo Bluetooth':'')+(m.buf?' · carregando…':m.playing?' · tocando':' · pausado');
@@ -1730,7 +1745,7 @@ function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
  const t=TR[S.track];
  setArt(`radial-gradient(circle at 30% 70%,${t[3][0]} 0%,transparent 60%),linear-gradient(135deg,${t[3][1]},#000)`);
  $$('[data-t]').forEach(e=>e.textContent=t[0]);$$('[data-a]').forEach(e=>e.textContent=t[1]);$$('[data-al]').forEach(e=>e.textContent='Prévia no navegador');$$('[data-d]').forEach(e=>e.textContent=fmtT(t[2]));
- $$('[data-pp]').forEach(p=>p.setAttribute('d',S.playing?PLAYD:PLAYP));ms.classList.remove('noseek','buf');$$('.seekz').forEach(z=>z.classList.remove('off'));
+ setPP(S.playing?PLAYD:PLAYP);ms.classList.remove('noseek','buf');$$('.seekz').forEach(z=>z.classList.remove('off'));
  $('#musSrc').innerHTML='<b>Prévia</b> · no APK mostra a música do celular';$('#musSt').textContent='No carro, aqui aparecem a música, o artista, o álbum e a capa exatos do Spotify, com controle.'}
 /* posição atual (segundos) e duração, contando o tempo desde o último aviso do player */
 function mediaPos(){const m=S.media;if(m&&!m.none){const du=m.dur||0;let cu=(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0);if(du)cu=Math.min(du,cu);return[cu,du]}
@@ -2071,7 +2086,7 @@ function carSum(){const f=re=>CAR.mnt.find(it=>re.test(it.n)),oil=f(/óleo|oleo/
  return[['Óleo',oil?mntState(oil):{t:'—',c:'mt',u:9}],['Água',wat?mntState(wat):{t:'—',c:'mt',u:9}],[D&&D[1].c!=='mt'?D[0]:'Documentos',D&&D[1].c!=='mt'?{...D[1],sh:shortT(D[1].t)}:{t:'—',c:'mt',u:9}]]}
 const shortT=t=>String(t).replace(/^(vence )?(em )?/,'');
 function renderRem(){const cls={bd:'bad',wn:'warn',ok:''},o_=odoNow();
- $('#hCar').innerHTML='<span class="tl">Meu carro</span><b class="big">'+(o_!=null?kmF(o_)+'<small>km</small>':'—')+'</b>'+carSum().map(([n,s])=>`<div class="rr"><span>${n}</span><b class="${s.c==='mt'?'mt':cls[s.c]||''}">${esc(s.c==='mt'?'Informar':shortT(s.sh||s.t))}</b></div>`).join('');return;
+ $('#hCar').innerHTML='<span class="tl">Meu carro</span>'+(o_!=null?'<b class="big">'+kmF(o_)+'<small>km</small></b>':'<b class="big nk">Informar km</b>')+carSum().map(([n,s])=>`<div class="rr"><span>${n}</span><b class="${s.c==='mt'?'mt':cls[s.c]||''}">${esc(s.c==='mt'?'Informar':shortT(s.sh||s.t))}</b></div>`).join('');return;
  const o=odoNow(),pc=s=>s.c==='mt'?0:Math.round(Math.max(0.04,Math.min(1,1-s.u))*100);
  $('#rem').innerHTML='<div class="rkm"><span>Km total</span><b>'+(o!=null?kmF(o)+'<small> km</small>':'Informar')+'</b></div>'+carSum().map(([n,s])=>`<div class="rr"><span>${n}</span><b class="${cls[s.c]||''}">${esc(s.c==='mt'?'Informar':shortT(s.sh||s.t))}</b><div class="rp ${cls[s.c]||''}"><i style="width:${pc(s)}%"></i></div></div>`).join('');return;
  const L=remList();$('#rem').innerHTML='<div class="rh lab"><span>Lembretes</span><span>Ver tudo ›</span></div>'+(L.length?L.slice(0,3).map(([n,s])=>`<div class="rr"><i class="${cls[s.c]}"></i><span>${esc(n)}</span><b class="${cls[s.c]}">${esc(shortT(s.sh||s.t))}</b></div>`).join(''):'<div class="rr"><i></i><span>Km, óleo e documentos</span><b>Informar</b></div>')}
@@ -2092,7 +2107,7 @@ function renderCar(){const st=carStats(),o=odoNow();
   :'<p class="note">Nenhum abastecimento ainda. Registre o primeiro com o tanque cheio para o consumo começar a ser calculado.</p>';
 
  const L=remList(),top=L[0],mk=new Date().toLocaleDateString('pt-BR',{month:'long'});
- const SM=carSum();$('#kband').innerHTML=[['','Odômetro',o!=null?kmF(o)+' km':'—',''],...SM.map(([n,s])=>[s.c==='ok'||s.c==='mt'?'':s.c,n,s.c==='mt'?'—':shortT(s.sh||s.t),''])]
+ const SM=carSum();$('#kband').innerHTML=[[o!=null?'':'mt','Odômetro',o!=null?kmF(o)+' km':'Informar',''],...SM.map(([n,s])=>[s.c==='ok'?'':s.c,n,s.c==='mt'?'Informar':shortT(s.sh||s.t),''])]
   .map(([c,a,b,d])=>`<div class="${c}"><div class="lab">${a}</div><b>${esc(b)}</b><small>${esc(d)}</small></div>`).join('');
  $('#dbars').innerHTML=DOCS.map(([k,n])=>[{n},docState(CAR.docs[k])]).map(([it,s])=>`<div class="mb m-${s.c}"><span>${esc(it.n)}</span><b>${esc(s.c==='mt'?'Informe o vencimento':s.t)}</b></div>`).join('');
  $('#mbars').innerHTML=CAR.mnt.map(it=>[it,mntState(it)]).sort((a,b)=>a[1].u-b[1].u).slice(0,5).map(([it,s])=>
@@ -2312,10 +2327,16 @@ stage.addEventListener('click',e=>{const b=e.target.closest('#sugg');if(!b)retur
 function oilWarn(){const it=CAR.mnt.find(x=>/óleo|oleo/i.test(x.n));if(!it)return;const s=mntState(it);if(s.c!=='wn'&&s.c!=='bd')return;
  const k=s.c+(it.dt||'');if(store.get('oilW','')===k)return;store.set('oilW',k);toast('Troca de óleo: '+s.t,6000)}
 setTimeout(oilWarn,9000);
-/* gesto na tela de dirigir: arrastar para o lado troca a música */
-{let sw=null;view.addEventListener('pointerdown',e=>{sw=S.mode==='drive'&&!e.target.closest('button')?[e.clientX,e.clientY,performance.now()]:null},{passive:true});
- view.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1],dt=performance.now()-sw[2];sw=null;
-  if(dt<800&&Math.abs(dx)>120&&Math.abs(dy)<Math.abs(dx)*.5){ACT[dx<0?'next':'prev']();toast(dx<0?'Próxima música':'Música anterior',1200)}},{passive:true})}
+/* gestos na tela de dirigir: arrastar para o lado troca a música, dois toques no centro tocam/pausam */
+function gfx(d){const g=$('#gfx');$('#gfxP').setAttribute('d',d);g.classList.remove('on');void g.offsetWidth;g.classList.add('on')}
+const G_NEXT='M5 5l8 7-8 7zM13 5l8 7-8 7z',G_PREV='M19 5l-8 7 8 7zM11 5l-8 7 8 7z';
+{let sw=null,lt=null;view.addEventListener('pointerdown',e=>{sw=S.mode==='drive'&&!e.target.closest('button')?[e.clientX,e.clientY,performance.now()]:null},{passive:true});
+ view.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1],now=performance.now(),dt=now-sw[2];sw=null;
+  if(dt<800&&Math.abs(dx)>110&&Math.abs(dy)<Math.abs(dx)*.5){lt=null;ACT[dx<0?'next':'prev']();gfx(dx<0?G_NEXT:G_PREV);return}
+  if(Math.hypot(dx,dy)>14||dt>350)return;const r=stage.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  if(fx<.2||fx>.8||fy<.15||fy>.85){lt=null;return}
+  if(lt&&now-lt[2]<350&&Math.hypot(e.clientX-lt[0],e.clientY-lt[1])<70){lt=null;const was=$('#mini').classList.contains('paused');ACT.play();gfx(was?PLAYP:PLAYD);return}
+  lt=[e.clientX,e.clientY,now]},{passive:true})}
 /* onde estacionei: guarda o ponto com GPS real; ao ligar mostra no Início */
 const PK0=store.get('park',null),PK={t:0,mv:0};
 function parkGps(x,y,ms){const n=Date.now();if(ms>2.5){PK.mv=n;if(n-PK.t>15000){PK.t=n;store.set('park',[Math.round(x),Math.round(y),n])}}
