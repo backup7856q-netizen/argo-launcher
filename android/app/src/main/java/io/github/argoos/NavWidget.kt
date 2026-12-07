@@ -173,6 +173,9 @@ object NavWidget {
         if (!route) { if (lastNav != null) { lastNav = null; Bus.emit("phoneNav", JSONObject().put("none", true).put("widget", true)) }; return }
         val o = JSONObject().put("app", pkg).put("src", "CarLink").put("link", true).put("widget", true)
             .put("title", dist).put("text", road).put("sub", eta)
+        // outros textos do widget (o destino final costuma vir num deles)
+        val more = t.filterKeys { it !in setOf("widget_distance", "widget_road", "widget_eta", "widget_song") }.values.filter { it.isNotEmpty() }
+        if (more.isNotEmpty()) o.put("more", more.joinToString("\n"))
         arrow?.let { d -> bmp(d, 96)?.let { b -> o.put("icon", "data:image/png;base64," + png(b)); turn(b)?.let { o.put("turn", it) } } }
         val js = o.toString()
         if (js != lastNav) { lastNav = js; Bus.emit("phoneNav", o) }

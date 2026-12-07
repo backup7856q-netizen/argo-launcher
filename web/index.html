@@ -1533,7 +1533,7 @@ const DRX=[/(?:rota|navegando|navega[çc][ãa]o|indo|dire[çc][õo]es|caminho|tr
 function destFrom(t){if(!t)return'';for(const rx of DRX){const m=String(t).match(rx);if(m){let v=m[1].split(/\s[·•|–—-]\s|\n|\s(?:chegada|chegar|em \d+ ?min|às? \d)/i)[0];
   v=v.replace(/\b\d{1,2}[:h]\d{2}\b.*$/,'').replace(/[.,;:!]+$/,'').trim();if(v.length>=3&&v.length<=80)return v}}return''}
 const AD={last:'',t:0};
-function placeFor(q){let L=findPlaces(q);if(L.length)return L[0];
+function placeFor(q){let L=findPlaces(q);if(L.length)return L[0];{const c=cleanAddr(q);if(c&&c!==q&&(L=findPlaces(c)).length)return L[0]}
  const a=q.split(',')[0].trim();if(a!==q&&(L=findPlaces(a)).length)return L[0];
  const w=a.split(/\s+/);for(let n=w.length-1;n>=2;n--){L=findPlaces(w.slice(0,n).join(' '));if(L.length)return L[0]}return null}
 function autoDest(name,src){if(!name||!store.get('autoDest',true))return false;const k=norm(name);
@@ -1542,9 +1542,23 @@ function autoDest(name,src){if(!name||!store.get('autoDest',true))return false;c
  const p=placeFor(name);if(!p){toast('Destino do iPhone: '+name+' (não está no mapa offline)');$('#q').value=name;return false}
  const here=hereXY(),r=makeRoute([here.x,here.y],[p[0],p[1],p[2],p[3]]);if(!r||r.total<50)return false;
  goPlace(p,r);toast('Destino do iPhone'+(src?' ('+src+')':'')+': '+p[0]);return true}
-function destFromNav(d){if(!d)return;const n=destFrom(d.sub)||destFrom(d.title)||destFrom(d.text);if(n)autoDest(n,d.src||'')}
-function destFromNotif(d){if(!d)return;if(!/map|waze|naveg|zlink|carlink|carplay|bluetooth|iphone|celular|phone/i.test((d.app||'')+' '+(d.pkg||'')))return;
- const n=destFrom(d.title)||destFrom(d.text);if(n)autoDest(n,d.app||'')}
+// o destino final pode vir com palavra-chave ("Rota para X") ou sozinho no texto de baixo/extra ("14:20 · Igrejinha"):
+// sem palavra-chave só vale o que existe no mapa offline, e nunca a rua da manobra
+function cleanAddr(c){c=String(c).replace(/\b\d{1,2}[:h]\d{2}\b|\b\d+([.,]\d+)?\s?(km|m|min|h)\b/gi,'').replace(/^(chegada|previs[ãa]o|eta|destino)\b\s*:?/i,'').trim();
+ c=c.replace(/^R\.?\s+/i,'Rua ').replace(/^Av\.?\s+/i,'Avenida ').replace(/^Trav\.?\s+/i,'Travessa ').replace(/^Estr\.?\s+/i,'Estrada ').replace(/^Al\.?\s+/i,'Alameda ').replace(/^Rod\.?\s+/i,'Rodovia ');
+ return c.replace(/[,\s]+(n[º°o.]?\s*)?\d+[a-z]?(\s*[-–].*)?$/i,'').replace(/\s+[-–]\s+.*$/,'').replace(/[.,;:!]+$/,'').trim()}
+// aceita só o que existe no mapa offline: nome igual, ou rua cujo nome contém o texto (2+ palavras)
+function mapHit(c){if(c.length<3||/\d{3,}/.test(c)||/^(carplay|diplay|carlink|zlink|conectado|desconectado)$/i.test(c))return'';const k=norm(c),L=findPlaces(c);if(!L.length)return'';
+ const h=L.find(x=>norm(x[0])===k)||(k.split(/\s+/).length>=2?L.find(x=>x[1]==='street'&&norm(x[0]).includes(k)):null);return h?h[0]:''}
+// o destino final pode vir com palavra-chave ("Rota para X") ou sozinho ("14:20 · Igrejinha", "R. Tal, 120"):
+// sem palavra-chave só vale o que existe no mapa offline, e nunca a rua da manobra
+function bareDest(fields,road){road=road?norm(cleanAddr(road)):'';
+ for(const f of fields){if(!f)continue;for(const raw of String(f).split(/\n|\s[·•|–—]\s|\s-\s/)){
+  const c=cleanAddr(raw);if(!c||norm(c)===road)continue;const h=mapHit(c);if(h)return h;
+  const a=cleanAddr(raw.split(',')[0]);if(a!==c&&norm(a)!==road){const h2=mapHit(a);if(h2)return h2}}}return''}
+function destFromNav(d){if(!d)return;const n=destFrom(d.sub)||destFrom(d.more)||destFrom(d.title)||destFrom(d.text)||bareDest([d.sub,d.more],d.text);if(n)autoDest(n,d.src||'')}
+function destFromNotif(d){if(!d)return;if(!/map|waze|naveg|link|carplay|bluetooth|iphone|celular|phone|telefone|mtc|syu|fyt/i.test((d.app||'')+' '+(d.pkg||'')))return;
+ const n=destFrom(d.title)||destFrom(d.text)||bareDest([d.text,d.title]);if(n)autoDest(n,d.app||'')}
 $('#q').addEventListener('input',e=>search(e.target.value));
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()&&RES.length)goPlace(RES[0])});
 // ---- Ponte com o APK (window.ArgoNative). No navegador fica tudo simulado. ----

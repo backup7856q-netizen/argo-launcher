@@ -474,6 +474,12 @@ class PhoneListenerService : NotificationListenerService() {
         val icon = try { drawableBmp(n.getLargeIcon()?.loadDrawable(this)) } catch (_: Exception) { null }
         val o = JSONObject().put("app", pkg).put("src", label(pkg)).put("link", linkLike(pkg))
             .put("title", title).put("text", text).put("sub", sub)
+        // textos extras da notificação de rota (o destino final costuma vir num deles)
+        val more = listOfNotNull(ex.getCharSequence(Notification.EXTRA_BIG_TEXT), ex.getCharSequence(Notification.EXTRA_INFO_TEXT),
+            ex.getCharSequence(Notification.EXTRA_SUMMARY_TEXT), ex.getCharSequence(Notification.EXTRA_TITLE_BIG))
+            .plus(ex.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.toList() ?: emptyList())
+            .map { it.toString().trim() }.filter { it.isNotEmpty() && it != title && it != text && it != sub }.distinct()
+        if (more.isNotEmpty()) o.put("more", more.joinToString("\n"))
         icon?.let { o.put("icon", toDataUri(it)) }
         navKey = sbn.key
         val js = o.toString()
