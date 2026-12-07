@@ -241,7 +241,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ok{color:var(--ok)}.wn{color:var(--warn)}.bd{color:var(--ac)}.mt{color:var(--mut)}
 .ftab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.ftab th{font-size:12px;color:var(--mut);font-weight:500;text-align:right;padding:4px 8px}.ftab td{text-align:right;padding:8px;border-top:1px solid var(--line)}
 .ftab th:first-child,.ftab td:first-child{text-align:left}
-#load{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
+#stage[data-mode=home] #load{display:none}#load{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
 /* ---- v0.6: refino das telas ---- */
 .lab{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:#6c6e78}
 .est{font:500 11px Inter;color:#7a7c86;border:1px solid #ffffff1c;border-radius:6px;padding:1px 5px;letter-spacing:.04em}
@@ -380,7 +380,6 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ro .tag{display:inline-block;margin-left:8px;font:600 11px Inter;color:#111;background:var(--warn);border-radius:5px;padding:1px 6px;vertical-align:2px}
 .ro.wait{opacity:.6}
 #pvC{height:160px}.pv .b{padding:12px 20px 18px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :root.light{color-scheme:light;--bg:#f2f3f5;--ink:#15161a;--mut:#5d6069;--card:#ffffff;--line:#00000014}
 /* tema claro (gerado a partir das cores do tema escuro) */
 .light body{background:#f6f6f8}
@@ -769,7 +768,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
 #tbDots i,#tbDots b,#tbDots span{animation:pop .4s var(--ez) both}
 .dotl{animation:fade .5s both}
 #callCard:not([hidden]){animation:rise .3s var(--ez)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* sem o corte de "reduzir animações": a central costuma vir com as animações do Android desligadas, e as nossas são leves */
 .snav button{font-size:19px;height:62px;border-radius:14px}.snav button.on{background:#2c2c2e;color:#fff;box-shadow:none}.light .snav button.on{background:#fff;color:#000}
 .tabs{background:#1c1c1e;border-radius:14px;padding:4px;gap:2px;align-self:flex-start}.tabs button{height:50px;border-radius:11px;font-size:19px}.tabs button.on{background:#3a3a3c;color:#fff;box-shadow:0 2px 6px #0005}
 .light .tabs{background:#e5e5ea}.light .tabs button.on{background:#fff;color:#000}
@@ -824,6 +823,10 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
 .hm.in .dt{animation:rise .4s var(--ez) both}.hm.in .dt:nth-child(2){animation-delay:.04s}.hm.in .dt:nth-child(3){animation-delay:.08s}.hm.in .dt:nth-child(4){animation-delay:.12s}
 .dt:active .ci{transform:scale(.9)}.dt .ci{transition:transform .2s var(--ez),background-color .3s,color .3s}
 #dBatF{transition:y .4s,height .4s}
+/* equalizador da música no Início: só enquanto toca e com o Início na tela (escondido, para de animar) */
+.eq{display:none;gap:3px;height:13px;align-items:flex-end;flex:none}.plg .hMus .eq{display:inline-flex}.plg .hMus .dotl{display:none}
+.eq i{width:3px;height:13px;background:var(--ac);border-radius:2px;transform-origin:50% 100%;animation:eq .8s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:-.5s;animation-duration:.65s}.eq i:nth-child(3){animation-delay:-.25s;animation-duration:.95s}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .light .dt{background:#fff}.light .hRow.rec .hi{box-shadow:inset 0 0 0 2px #e5e5ea}.light #dWx .ci{color:#0a84ff}.light #dSun .ci{color:#f08c00}
 #hAlert[hidden]{display:none!important}
 
@@ -868,7 +871,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
 </head>
 <body>
 <div id="unit"><div id="wrap"><div id="stage" data-mode="home">
- <div id="load">Carregando mapa e 3D…</div>
+ <div id="load">Carregando o mapa…</div>
  <div id="view"><canvas id="v2d"></canvas><div id="v2m"><svg id="v2car" viewBox="-30 -30 60 60"><circle r="26" fill="currentColor" fill-opacity=".19"/><path d="M0-23L6-13H-6z" fill="#fff"/><circle r="12" fill="#fff"/><circle r="8.5" fill="currentColor"/></svg></div><div id="clipV" hidden><div id="clipP"><canvas id="clipC"></canvas><i id="clipCar"></i></div></div></div>
 
  <div class="bar">
@@ -906,7 +909,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
  <div class="hm">
   <section class="hMus">
    <div class="art" data-art></div>
-   <div class="src"><span class="dotl"></span>Spotify (celular)</div>
+   <div class="src"><span class="dotl"></span><span class="eq"><i></i><i></i><i></i></span>Spotify (celular)</div>
    <div class="pt" data-t></div><div class="pa" data-a></div>
    <div class="prog"><i data-p></i></div><div class="tm"><span data-c>0:00</span><span data-d>0:00</span></div>
    <div class="ctl"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
@@ -926,7 +929,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
    <div class="hDay">
     <div class="dt" id="dWx"><span class="ci"><svg class="sv" id="dWxI" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/></svg></span><b id="dWxT">—</b><small id="dWxS">sem internet</small></div>
     <div class="dt" id="dSun"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7.5V5M5.6 11.1L4 9.6M18.4 11.1l1.6-1.5M8 21h8"/></svg></span><b id="dSunT">--:--</b><small id="dSunS">pôr do sol</small></div>
-    <div class="dt" id="dBat"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17.5" rx="2.5"/><path d="M10 1.8h4"/><rect id="dBatF" class="fill" x="9" y="19" width="6" height="0" rx="1"/></svg></span><b id="dBatT">—</b><small id="dBatS">celular sem Bluetooth</small></div>
+    <button class="dt" id="dBat" data-act="carplay"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17.5" rx="2.5"/><path d="M10 1.8h4"/><rect id="dBatF" class="fill" x="9" y="19" width="6" height="0" rx="1"/></svg></span><b id="dBatT">iPhone</b><small id="dBatS">CarPlay desligado</small></button>
     <button class="dt" data-act="car"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16"/></svg></span><b id="today">0,0<small> km</small></b><small><span id="ttime">0 min</span> dirigindo</small></button>
    </div>
    <div class="hCar">
@@ -1101,26 +1104,32 @@ function gridQ(x0,y0,x1,y1){const out=[];GSN++;for(let gx=Math.floor(x0/GC);gx<=
  for(const i of a){if(GST[i]===GSN)continue;GST[i]=GSN;const b=RBY[i].bb;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;out.push(i)}}return out}
 // objetos de ROADS na caixa, das maiores por baixo (mesma ordem de antes)
 function rIn(vb){const L=gridQ(vb[0],vb[1],vb[2],vb[3]).map(i=>RBY[i]);L.sort((p,q)=>q.c-p.c);return L}
-let BASEN=0; // nós do mapa base: só eles contam para descartar via repetida
+let BASEN=0;
+// traçado (Path2D) só é montado quando a via aparece na tela pela primeira vez
+class Rd{constructor(c,f,bb,ow,i){this.c=c;this.f=f;this.bb=bb;this.ow=ow;this.i=i;this._p=null}get p(){let p=this._p;if(!p){p=this._p=new Path2D();const f=this.f;for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],f[i+1]):p.moveTo(f[i],f[i+1])}return p}} // nós do mapa base: só eles contam para descartar via repetida
 function buildMap(d){M=d;
- for(const[c,n,ow,f]of d.roads){const p=new Path2D();let a=1e9,b=1e9,A=-1e9,B=-1e9;
-  for(let i=0;i<f.length;i+=2){const x=f[i],y=f[i+1];i?p.lineTo(x,y):p.moveTo(x,y);if(x<a)a=x;if(x>A)A=x;if(y<b)b=y;if(y>B)B=y}
-  ROADS.push({c,p,bb:[a,b,A,B],ow,i:ROADS.length});
+ for(const[c,n,ow,f]of d.roads){let a=1e9,b=1e9,A=-1e9,B=-1e9;
+  for(let i=0;i<f.length;i+=2){const x=f[i],y=f[i+1];if(x<a)a=x;if(x>A)A=x;if(y<b)b=y;if(y>B)B=y}
+  ROADS.push(new Rd(c,f,[a,b,A,B],ow,ROADS.length));
   let prev=node(f[0],f[1]);
   for(let i=2;i<f.length;i+=2){const cur=node(f[i],f[i+1]);const L=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1]);
    ADJ[prev].push(cur,L,c,n);if(!ow)ADJ[cur].push(prev,L,c,n);prev=cur}}
- BASEN=NX.length;for(const R of ROADS)RBY[R.i]=R;M.rbb=ROADS.map(R=>R.bb);gridBuild();ROADS.sort((p,q)=>q.c-p.c);
+ BASEN=NX.length;d.base=d.roads.length;for(const R of ROADS)RBY[R.i]=R;M.rbb=ROADS.map(R=>R.bb);gridBuild();ROADS.sort((p,q)=>q.c-p.c);
  for(const[n,f]of d.rivers){const p=new Path2D();for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],f[i+1]):p.moveTo(f[i],f[i+1]);RIV.push(p)}
  for(const f of d.parks){const p=new Path2D();for(let i=0;i<f.length;i+=2)i?p.lineTo(f[i],f[i+1]):p.moveTo(f[i],f[i+1]);p.closePath();PARK.push(p)}
  PLACES=d.places;TOWNS=d.places.filter(p=>p[1]==='town'||p[1]==='city');
+
+}
+// índice de ruas da busca: montado só na primeira busca (deixa a abertura mais rápida)
+let STX=false;function streetsIdx(){if(STX||!M)return;STX=true;const d=M;
  // índice de ruas para a busca: um ponto por rua e cidade (o trecho mais longo)
  const sub=PLACES.filter(p=>p[1]==='suburb'),by=new Map();
- for(const[c,n,ow,f]of d.roads){const nm=d.names[n];if(!n||!nm||nm==='Rua lateral')continue;
+ for(const[c,n,ow,f]of d.roads.slice(0,d.base||d.roads.length)){const nm=d.names[n];if(!n||!nm||nm==='Rua lateral')continue;
   const k=(f.length>>1)&~1,x=f[k],y=f[k+1];let L=0;for(let i=2;i<f.length;i+=2)L+=Math.abs(f[i]-f[i-2])+Math.abs(f[i+1]-f[i-1]);
   let tn='',bd=1e18;for(const t of TOWNS){const q=(t[2]-x)**2+(t[3]-y)**2;if(q<bd){bd=q;tn=t[0]}}
   const key=nm+'|'+tn,o=by.get(key);if(!o||L>o.L)by.set(key,{nm,tn,x,y,L})}
- STREETS=[...by.values()].map(o=>{let sb='',bd=1200**2;for(const p of sub){const q=(p[2]-o.x)**2+(p[3]-o.y)**2;if(q<bd){bd=q;sb=p[0]}}
-  const lab=(sb&&sb!==o.tn?sb+', ':'')+o.tn;return{nm:o.nm,x:o.x,y:o.y,sub:lab,k:norm(o.nm+' '+lab),kn:norm(o.nm)}})
+ STREETS=STREETS.concat([...by.values()].map(o=>{let sb='',bd=1200**2;for(const p of sub){const q=(p[2]-o.x)**2+(p[3]-o.y)**2;if(q<bd){bd=q;sb=p[0]}}
+  const lab=(sb&&sb!==o.tn?sb+', ':'')+o.tn;return{nm:o.nm,x:o.x,y:o.y,sub:lab,k:norm(o.nm+' '+lab),kn:norm(o.nm)}}))
 }
 function nearest(x,y){let b=-1,bd=1e18;const cx=Math.floor(x/300),cy=Math.floor(y/300);
  for(let r=0;r<40;r++){for(let gx=cx-r;gx<=cx+r;gx++)for(let gy=cy-r;gy<=cy+r;gy++){if(r&&gx>cx-r&&gx<cx+r&&gy>cy-r&&gy<cy+r)continue;const a=NG.get(gx*100003+gy);if(!a)continue;
@@ -1650,7 +1659,7 @@ const PLAYD='M7 5h4v14H7zM13 5h4v14h-4z',PLAYP='M8 5v14l11-7z',NOTE=`url("data:i
 function setArt(bg){$$('[data-art]').forEach(a=>{if(a._bg!==bg){const first=a._bg==null;a._bg=bg;a.style.background=bg;if(!first){a.classList.remove('sw');void a.offsetWidth;a.classList.add('sw')}}})}
 /* Música: mostra exatamente o que a sessão de mídia manda (título, artista, álbum, capa, posição). */
 function setPP(d){$$('[data-pp]').forEach(p=>{if(p.getAttribute('d')===d)return;p.setAttribute('d',d);const b=p.closest('button');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});const m=$('#mini');if(m)m.classList.toggle('paused',d===PLAYP)}
-function renderTrack(){const ms=$('#musSheet');let st='',src='Música';
+function renderTrack(){const ms=$('#musSheet');stage.classList.toggle('plg',!!(S.media?S.media.playing&&!S.media.none:!S.native&&S.playing));let st='',src='Música';
  if(S.native&&(!S.media||S.media.none)){
   setArt(NOTE+',linear-gradient(135deg,#1a1b20,#0b0b0e)');
   const off=S.mediaOk===false;
@@ -1703,7 +1712,7 @@ function renderDests(){const here=real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWN
   const me=d<600;return`<button class="dest${me?' here':''}" data-dest="${i}"><i><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i>`+
    `<div><b>${esc(t[0])}</b><span>${me?'Você está aqui':'Centro da cidade'}</span></div><em>${me?'':'~'+fmtD(d)+'<small>~'+etaMin(d)+' min</small>'}</em></button>`}).join('');
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
-const hereXY=()=>real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):{x:TOWNS[0][2],y:TOWNS[0][3]};
+const hereXY=()=>real()&&G.fix?{x:G.x,y:G.y}:RT?at(S.s):TOWNS[0]?{x:TOWNS[0][2],y:TOWNS[0][3]}:{x:0,y:0};
 let RES=[],PV=null,PVR=null,PVA=[],PVS=0,PVID=0;
 const RMODES=[['fast','Mais rápida'],['short','Mais curta'],['notoll','Sem pedágio']];const fmtMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const HOMEI='<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',WORKI='<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5h6v2.5M3.5 12.5h17"/>';
@@ -1736,7 +1745,7 @@ function rtcRun(){if(!rtcQ.length||S.mode!=='home'||S.sheetOpen)return;const f=r
  try{const r=makeRoute([h.x,h.y],[f[0],f[1],f[2],f[3]]);if(r){RTC[rtcKey(f)]={t:Date.now(),eta:r.eta||r.total/1000/42*3600,len:r.total,hx:h.x,hy:h.y};
   const k=rtcKey(f);$$('#hPl [data-rk]').forEach(b=>{if(b.dataset.rk===k)b.querySelector('small').textContent=rtcSub(f,h)})}}catch(e){}
  if(rtcQ.length)setTimeout(rtcRun,400)}
-function renderHome(){const el=$('#hPl');if(!el)return;const F=store.get('favs',{}),h=hereXY(),L=[],seen=new Set();
+function renderHome(){const el=$('#hPl');if(!el||!M)return;const F=store.get('favs',{}),h=hereXY(),L=[],seen=new Set();
  for(const k in FAVN){const f=F[k];if(f)seen.add(f[0]);L.push([k,FAVN[k][1],FAVN[k][0],f,f?'':'Toque para definir'])}
  QF().forEach((q,i)=>{seen.add(q[0]);L.push(['q'+i,placeIcon(q[0]),q[0],q,''])});
  store.get('recent',[]).filter(r=>!seen.has(r[0])).slice(0,3).forEach((r,i)=>L.push(['r'+i,REC_I,r[0],r,'']));
@@ -1766,7 +1775,7 @@ function renderOpts(){const el=$('#ropts');if(!el)return;const f=PVA[0];
  el.innerHTML=PVA.map((r,i)=>{if(r==='wait')return`<div class="ro wait"><i></i><div><b>${RMODES[i][1]}</b><span>calculando…</span></div></div>`;if(!r)return'';
   const same=i>0&&f&&Math.abs(r.total-f.total)<30;if(same&&i!==PVS)return'';const tag=r.toll?`<span class="tag">${r.toll>1?r.toll+' pedágios':'pedágio'}</span>`:'';
   return`<button class="ro${i===PVS?' on':''}" data-ro="${i}"><i></i><div><b>${RMODES[i][1]}${tag}</b><span>${fmtD(r.total)} · ${same?'mesmo caminho':'chega '+hm(new Date(Date.now()+r.eta*1000))}</span></div><em>${fmtMin(r.eta)}</em></button>`}).join('')}
-function preview(p){{const w=mapNeed(p[2],p[3]);if(w){PV=p;toast('Abrindo o mapa da região…');w.then(()=>{if(PV===p)preview(p)});return}}PV=p;const here=hereXY(),t=[p[0],p[1],p[2],p[3]],id=++PVID;PVS=0;const f=makeRoute([here.x,here.y],t,'fast');PVA=[f,f?'wait':null,f&&f.toll?'wait':null];PVR=f;renderPv();
+function preview(p){if(!RT){toast('Carregando o mapa…');return}{const w=mapNeed(p[2],p[3]);if(w){PV=p;toast('Abrindo o mapa da região…');w.then(()=>{if(PV===p)preview(p)});return}}PV=p;const here=hereXY(),t=[p[0],p[1],p[2],p[3]],id=++PVID;PVS=0;const f=makeRoute([here.x,here.y],t,'fast');PVA=[f,f?'wait':null,f&&f.toll?'wait':null];PVR=f;renderPv();
  if(f)setTimeout(()=>{if(id!==PVID)return;PVA[1]=makeRoute([here.x,here.y],t,'short');if(PVA[2])PVA[2]=makeRoute([here.x,here.y],t,'notoll');if(PVA[2]&&PVA[2].toll>=f.toll)PVA[2]=null;renderOpts()},30);$$('#destSheet .dest').forEach(b=>b.classList.remove('sel'));}
 const PIN='<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',ROADI='<path d="M6 21L10 3M18 21L14 3M12 5v2M12 10v3M12 16v3"/>';
 function hl(n){const q=norm(($('#q').value||'').trim());if(!q)return esc(n);let k=norm(n).indexOf(q),L=q.length;if(k<0){const w=q.split(/\s+/)[0];k=norm(n).indexOf(w);L=w.length}
@@ -1784,7 +1793,7 @@ function savePlace(){const me=at(S.s),p=real()&&G.fix?{x:G.x,y:G.y}:me;let tn=''
  const stop=()=>{if(t){clearTimeout(t);t=0}};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop)}
 {let t=0,x0=0,y0=0;const el=$('#pipC');el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=0;savePlace()},700)});
  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>14){clearTimeout(t);t=0}});for(const ev of['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{clearTimeout(t);t=0})}
-function findPlaces(q){const t=norm(q.trim()).split(/\s+/).filter(Boolean);if(!t.length)return[];
+function findPlaces(q){streetsIdx();const t=norm(q.trim()).split(/\s+/).filter(Boolean);if(!t.length)return[];
  const ok=k=>t.every(w=>k.includes(w)),hits=[];
  for(const q of myPins())if(ok(norm(q[0]+' '+q[4]+(q[1]==='saved'?' salvo':''))))hits.push([q[0],q[1],q[2],q[3],q[1]==='saved'?q[4]:[q[4],(store.get('favs',{})[q[1]]||[])[4]].filter(Boolean).join(' · '),-1]);
  for(const p of PLACES){const kn=norm(p[0]),tp=p[1]==='town'?'Cidade':'Bairro';if(ok(kn+' '+norm(tp)))hits.push([p[0],p[1],p[2],p[3],tp,kn.startsWith(t[0])?0:1])}
@@ -1804,7 +1813,7 @@ async function resumeRoute(force){const R=store.get('rota',null);if(!R||!R.p)ret
  goPlace(p,r);toast('Continuando a rota para '+p[0],4000);return true}
 function tripEnd(){const t0=S.tr0;if(!t0)return;S.tr0=null;const km=S.trip-t0.km,min=(Date.now()-t0.t)/6e4;if(km<0.3||min<1)return;
  const tx=km.toFixed(1).replace('.',',')+' km em '+Math.round(min)+' min · média '+Math.round(km/(min/60))+' km/h';St('#arrS',tx);toast('Viagem: '+tx,6000)}
-function goPlace(p,r0){if(!r0){const w=mapNeed(p[2],p[3]);if(w){toast('Abrindo o mapa da região…');w.then(()=>goPlace(p));return}}const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRoute([here.x,here.y],t);PV=null;S.tr0={t:Date.now(),km:S.trip};
+function goPlace(p,r0){if(!RT){toast('Carregando o mapa…');return}if(!r0){const w=mapNeed(p[2],p[3]);if(w){toast('Abrindo o mapa da região…');w.then(()=>goPlace(p));return}}const here=hereXY(),t=[p[0],p[1],p[2],p[3]],r=r0||makeRoute([here.x,here.y],t);PV=null;S.tr0={t:Date.now(),km:S.trip};
  if(!r||r.total<50){toast('Você já está em '+p[0]);return}
  if(p[1]!=='town'){const L=store.get('recent',[]).filter(x=>x[0]!==p[0]||x[4]!==p[4]);L.unshift([p[0],p[1],p[2],p[3],p[4]||'']);store.set('recent',L.slice(0,4))}
  $('#q').value='';$('#q').blur();search('');
@@ -1840,7 +1849,7 @@ const AD={last:'',t:0};
 function placeFor(q){let L=findPlaces(q);if(L.length)return L[0];{const c=cleanAddr(q);if(c&&c!==q&&(L=findPlaces(c)).length)return L[0]}
  const a=q.split(',')[0].trim();if(a!==q&&(L=findPlaces(a)).length)return L[0];
  const w=a.split(/\s+/);for(let n=w.length-1;n>=2;n--){L=findPlaces(w.slice(0,n).join(' '));if(L.length)return L[0]}return null}
-function autoDest(name,src){if(!name||!store.get('autoDest',true))return false;const k=norm(name);
+function autoDest(name,src){if(!RT||!name||!store.get('autoDest',true))return false;const k=norm(name);
  if(k===AD.last&&Date.now()-AD.t<600000)return false;AD.last=k;AD.t=Date.now();
  if(RT&&!RT.free&&S.dest&&norm(S.dest[0])===k)return false;
  const p=placeFor(name);if(!p){toast('Destino do iPhone: '+name+' (não está no mapa offline)');$('#q').value=name;return false}
@@ -1941,7 +1950,7 @@ $('#autoDest').checked=store.get('autoDest',true);$('#autoDest').onchange=e=>sto
 $('#drvBoot').onchange=e=>{if(NB&&NB.setDriveBoot)NB.setDriveBoot(e.target.checked)};
 function loadLink(){if(!NB||!NB.linkApps)return;try{LINK=JSON.parse(NB.linkApps())}catch(e){LINK=[]}
  renderLink()}
-function renderLink(){$('#cpChip').hidden=!S.link;if(!$('#linkTxt'))return;
+function renderLink(){$('#cpChip').hidden=!S.link;batShow();if(!$('#linkTxt'))return;
  $('#linkTxt').textContent=(S.link?'CarPlay conectado ('+S.link.label+'). ':LINK.length?'Encontrado: '+LINK.map(a=>a.label).join(', ')+'. ':'Nenhum app de CarPlay/ZLink encontrado na central. ')+
   'Quando o iPhone conecta no CarPlay, a Argo OS lê sozinha a música e as setas de rota que o ZLink repassa para a central, sem precisar abrir nada.'}
 /* abrir sozinha ao ligar: precisa da permissão de sobrepor (Android 10+); tela inicial é opcional */
@@ -2224,9 +2233,9 @@ function mergeRoads(L){if(!L||!L.length)return 0;const n0=NX.length,ni=new Map(M
   // já existe (mesmas pontas da via no mapa)? pula: as regiões de viagem começam por dentro do mapa base
   {const u=KEY.get(f[0]*262144+f[1]),v=KEY.get(f[f.length-2]*262144+f[f.length-1]);if(u!==undefined&&v!==undefined&&u<BASEN&&v<BASEN)continue}
   let n=ni.get(nm);if(n===undefined){n=M.names.length;M.names.push(nm);ni.set(nm,n)}
-  const i=M.roads.length;M.roads.push([c,n,ow,f]);const p=new Path2D();let a=1e9,b=1e9,A=-1e9,B=-1e9;
-  for(let k=0;k<f.length;k+=2){const x=f[k],y=f[k+1];k?p.lineTo(x,y):p.moveTo(x,y);if(x<a)a=x;if(x>A)A=x;if(y<b)b=y;if(y>B)B=y}
-  const R={c,p,bb:[a,b,A,B],ow,i};ROADS.push(R);RBY[i]=R;M.rbb[i]=R.bb;
+  const i=M.roads.length;M.roads.push([c,n,ow,f]);let a=1e9,b=1e9,A=-1e9,B=-1e9;
+  for(let k=0;k<f.length;k+=2){const x=f[k],y=f[k+1];if(x<a)a=x;if(x>A)A=x;if(y<b)b=y;if(y>B)B=y}
+  const R=new Rd(c,f,[a,b,A,B],ow,i);ROADS.push(R);RBY[i]=R;M.rbb[i]=R.bb;
   for(let gx=Math.floor(a/GC);gx<=Math.floor(A/GC);gx++)for(let gy=Math.floor(b/GC);gy<=Math.floor(B/GC);gy++){const k=gx*100003+gy;let z=RG.get(k);if(!z)RG.set(k,z=[]);z.push(i)}
   // liga as pontas e os pontos muito perto de ruas que já existiam (o mapa base foi simplificado)
   // procura só nas células vizinhas (300 m): longe do mapa base não há o que ligar, e a busca em espiral era o que pesava
@@ -2349,7 +2358,9 @@ function callShow(d){const c=$('#callCard');if(d.state==='end'){c.hidden=true;re
  $('#callBtns').innerHTML=(d.acts||[]).map((t,i)=>{const ok=/atender|answer|accept/i.test(t);return'<button data-callact="'+i+'" class="'+(ok?'ok':'no')+'">'+esc(ok?'Atender':/recusar|rejeitar|decline|reject/i.test(t)?'Recusar':/desligar|encerrar|hang|end/i.test(t)?'Desligar':t)+'</button>'}).join('');c.hidden=false}
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-callact]');if(b){NB&&NB.callAct&&NB.callAct(+b.dataset.callact);if(/Recusar|Desligar/.test(b.textContent))$('#callCard').hidden=true}});
 // ---- bateria do celular (se a central receber pelo Bluetooth) ----
-function batShow(l){const e=$('#btBat'),f=$('#dBatF');if(l==null||l<0){e.hidden=true;St('#dBatT','—');St('#dBatS','celular sem Bluetooth');$('#dBat').className='dt';return}
+// A central nem sempre repassa a bateria do iPhone ao Android (o Bluetooth é do módulo da central):
+// sem ela, o quadradinho mostra se o CarPlay está ligado e abre o CarPlay ao tocar
+function batShow(l){if(l!==undefined)batShow.l=l;else l=batShow.l;const e=$('#btBat'),f=$('#dBatF');if(l==null||l<0){e.hidden=true;f.setAttribute('height',0);St('#dBatT','iPhone');St('#dBatS',S.link?'CarPlay ligado':'CarPlay desligado');$('#dBat').className='dt'+(S.link?' ok':'');return}
  e.hidden=false;St('#btBatV',l+'%');e.classList.toggle('low',l<=20);St('#dBatT',l+'%');St('#dBatS',l<=20?'bateria baixa':'bateria do celular');
  const h=Math.round(15*l/100);f.setAttribute('y',19-h);f.setAttribute('height',h);$('#dBat').className='dt '+(l<=20?'bd':l<=40?'wn':'ok');
  if(l<=20&&!batShow.w){batShow.w=1;toast('Bateria do celular em '+l+'%',5000)}else if(l>30)batShow.w=0}
@@ -2466,13 +2477,17 @@ function frame(now){if(now-last<(S.mode!=='drive'?40:S.vm==='mapa'&&!CLIP.on?62:
  requestAnimationFrame(frame)}
 
 const jopt=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),jopt('radares.json'),jopt('pedagios.json')]).then(([d,rd,pd])=>{
+// A tela inicial aparece já; o mapa (2,4 MB) carrega depois do primeiro quadro, sem segurar a abertura
+St('#clock',hm(new Date()));St('#date',new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''));
+requestAnimationFrame(()=>{uiReady();if(S.mode==='home')homeIn();setTimeout(loadMap,60)});
+function loadMap(){Promise.all([fetch('region.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),jopt('radares.json'),jopt('pedagios.json')]).then(([d,rd,pd])=>{
  buildMap(d);if(rd&&rd.r){RADARS=rd.r;$('#radTxt').textContent=RADARS.length+' radares fixos na região (base Pardal: DNIT, ANTT, INMETRO, EPTC e OpenStreetMap). Aviso a 200 m, com o tempo até o radar e o limite. Não é fonte oficial: a sinalização da via sempre vale mais.'}
  if(pd&&pd.p){for(let i=0;i<NX.length;i++)for(let j=0;j<pd.p.length;j+=2)if(Math.abs(NX[i]-pd.p[j])<30&&Math.abs(NY[i]-pd.p[j+1])<30){TOLLN.add(i);break}}
 const tq=TOWNS.find(t=>t[0]==='Taquara')||TOWNS[0],ig=TOWNS.find(t=>t[0]==='Igrejinha')||TOWNS[1];
- if(NB){RT=freeRoute(tq[2],tq[3],0)||makeRoute([tq[2],tq[3]],ig);S.s=RT.s0||0}else{RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig}S.hd=at(S.s).h;startDrive();renderDests();bootDone();requestAnimationFrame(frame);if(NB)setTimeout(()=>resumeRoute(),1500);setTimeout(mapsLoad,3000);
-}).catch(e=>{bootFail('Não consegui carregar o mapa ('+e.message+').')});
-function bootDone(){const l=$('#load');if(l)l.remove();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}}
+ if(NB){RT=freeRoute(tq[2],tq[3],0)||makeRoute([tq[2],tq[3]],ig);S.s=RT.s0||0}else{RT=makeRoute([tq[2],tq[3]],ig);S.dest=ig}S.hd=at(S.s).h;startDrive();renderDests();renderHome();bootDone();requestAnimationFrame(frame);if(NB)setTimeout(()=>resumeRoute(),1500);setTimeout(mapsLoad,3000);setTimeout(streetsIdx,8000);
+}).catch(e=>{bootFail('Não consegui carregar o mapa ('+e.message+').')})}
+function uiReady(){if(uiReady.d)return;uiReady.d=true;window.__ui=true;try{NB&&NB.ready&&NB.ready()}catch(e){}}
+function bootDone(){const l=$('#load');if(l)l.remove();window.__ready=true;const b=$('#bootErr');if(b)b.remove();uiReady()}
 function bootFail(m){const l=$('#load');if(l)l.textContent=m;window.argoErr&&argoErr(m);try{NB&&NB.bootFailed&&NB.bootFailed(m)}catch(e){}}
 }
 </script>

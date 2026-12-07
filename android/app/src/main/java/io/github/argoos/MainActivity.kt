@@ -124,10 +124,6 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         Bus.sink = { type, data -> push(type, data) }
-        try { NavWidget.start(this) } catch (_: Exception) {}
-        try { phone.start() } catch (_: Exception) {}
-        try { AudioWatch.start(this) } catch (_: Exception) {}
-        bootDrive(intent)
 
         // a última abertura não chegou ao fim: abre no modo seguro desta vez
         val failedBoots = prefs.getInt("failedBoots", 0)
@@ -150,6 +146,13 @@ class MainActivity : ComponentActivity() {
             }
         })
         createWeb()
+        // serviços do celular, do widget e do áudio sobem depois que o WebView começou a abrir a tela
+        main.post {
+            try { NavWidget.start(this) } catch (_: Exception) {}
+            try { phone.start() } catch (_: Exception) {}
+            try { AudioWatch.start(this) } catch (_: Exception) {}
+            bootDrive(intent)
+        }
         askLocation()
     }
 
