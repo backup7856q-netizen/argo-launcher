@@ -9,7 +9,7 @@ for f in files:
   for e in json.load(open(f))['elements']:
     t=e.get('tags',{})
     if e['type']=='node':
-      if t.get('name'):places[e['id']]=(t['name'],t['place'],P(e))
+      if t.get('name') and t.get('place') in ('town','city','suburb'):places[e['id']]=(t['name'],t['place'],P(e))
       continue
     g=e.get('geometry')
     if not g:continue
@@ -47,9 +47,16 @@ names=[];ni={}
 def nid(n):
   if n not in ni:ni[n]=len(names);names.append(n)
   return ni[n]
+# cidades: raio de 3,2 km; bairros: 1,8 km
+anc=[(xy,3200**2 if ty in('town','city') else 1800**2) for n,ty,xy in places.values()]
+def nearTown(pts):
+  return any((x-a)**2+(y-b)**2<r2 for x,y in pts[::3]+[pts[-1]] for (a,b),r2 in anc)
 roads=[]
 for t,pts in ways.values():
-  c=CLS[t['highway']];n=t.get('name') or t.get('ref') or ''
+  c=CLS[t['highway']]
+  # ruas pequenas só perto das cidades (onde estão os endereços); estradinhas rurais longe de tudo ficam de fora
+  if c==4 and not nearTown(pts):continue
+  n=t.get('name') or t.get('ref') or ''
   ref=t.get('ref','')
   if ref and t.get('name') and c<=1:n=t['name']+' ('+ref+')'
   s=rdp(pts,3 if c==4 else 4,keep)

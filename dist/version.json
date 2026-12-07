@@ -1,1 +1,1 @@
-{"version": "0.9.32", "apk": "dist/argo-os.apk", "notes": "Modo carro também nas curvas, com a câmera bem alta para ver a rota à frente. Destinos: a prévia da rota cabe inteira na tela."}
+{"version": "0.9.33", "apk": "dist/argo-os.apk", "notes": "Antes de cada conversão ou curva: simulação rápida vista de cima e de trás do carro, com a rota já marcada; depois volta o mapa. Mapa com 11 cidades da região. Casa já definida."}
