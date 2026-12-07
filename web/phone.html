@@ -48,6 +48,8 @@ li b{font-weight:600}li small{display:block;color:var(--mut);font-size:14px}li e
  <button class="go" id="send">Mandar para o carro</button>
 </div>
 
+<p class="or"><a id="rep" href="#" style="color:var(--mut)">Relatório da central (para copiar)</a></p>
+
 <div id="msg"></div>
 <script>
 const K=new URLSearchParams(location.search).get('k')||'',$=s=>document.querySelector(s);
@@ -55,7 +57,7 @@ const api=(p,o)=>fetch(p+(p.includes('?')?'&':'?')+'k='+encodeURIComponent(K),o)
 let mt;function msg(t,err){const m=$('#msg');m.textContent=t;m.className='on'+(err?' err':'');clearTimeout(mt);mt=setTimeout(()=>m.className='',4200)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function state(){api('/api/state').then(d=>{$('#st').textContent=d.err?'sem resposta':d.dest?'Rota: '+d.dest+(d.left?' · '+d.left:''):'Carro conectado · sem rota'}).catch(()=>{$('#st').textContent='fora do Wi-Fi do carro'})}
-state();setInterval(state,8000);
+state();setInterval(state,8000);$('#rep').href='/api/relatorio?k='+encodeURIComponent(K);
 let qt,qn=0;
 $('#q').addEventListener('input',e=>{clearTimeout(qt);const v=e.target.value.trim();if(!v){$('#res').innerHTML='';return}
  qt=setTimeout(()=>{const n=++qn;api('/api/search?q='+encodeURIComponent(v)).then(d=>{if(n!==qn)return;

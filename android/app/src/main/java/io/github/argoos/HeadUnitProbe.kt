@@ -54,6 +54,11 @@ object HeadUnitProbe {
             } catch (_: Exception) {}
         }
         o.put("apps", apps)
+        // o que o ZLink declara e usa: lido direto do APK dele, sem copiar nada
+        for (i in 0 until apps.length()) {
+            val a = apps.getJSONObject(i)
+            if (a.getString("pkg").contains("zlink") || a.getString("pkg").contains("zjinnova")) { o.put("zlinkScan", scan(a.getString("path"))); break }
+        }
         // registro do sistema
         val granted = act.checkSelfPermission(Manifest.permission.READ_LOGS) == PackageManager.PERMISSION_GRANTED
         o.put("logs", logs(granted))
@@ -81,4 +86,49 @@ object HeadUnitProbe {
         } catch (e: Exception) { o.put("error", e.message ?: "logcat falhou") }
         return o
     }
+
+    // ---------- leitura do APK do ZLink ----------
+    /** Nomes de fornecedor (ações de aviso, propriedades, pacotes): o que interessa para conversar com o ZLink. */
+    private val vendor = Regex("zlink|zjinnova|\\.syu|com\\.ts\\.|microntek|\\.fyt|\\.mcu|carplay|autochips|topway|essgoo|canbus", RegexOption.IGNORE_CASE)
+    private val dotted = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+){2,}")
+    private val lead = Regex("^[A-Za-z](?=(com|android|androidx|org|net|io|cn|persist|ro|sys|rw)\\.)")
+    /** Tira a letra de tamanho que vem grudada no começo e descarta nomes de classe (Último.Segmento em CamelCase). */
+    private fun clean(v: String): String? {
+        val s = v.replace(lead, "")
+        val last = s.substringAfterLast('.')
+        if (!s.contains(".action.") && last.length > 1 && last[0].isUpperCase() && last.any { it.isLowerCase() }) return null
+        return s
+    }
+
+    /**
+     * Abre o APK do ZLink no lugar (os apps do sistema podem ser lidos) e separa:
+     *  - "listens": textos do manifesto (o que ele RECEBE: ações dos receivers, permissões);
+     *  - "sends": textos do código com nome de fornecedor (o que ele ENVIA ou usa: ações, extras, propriedades).
+     */
+    fun scan(path: String): JSONObject {
+        val o = JSONObject().put("path", path)
+        try {
+            java.util.zip.ZipFile(path).use { z ->
+                z.getEntry("AndroidManifest.xml")?.let { e ->
+                    val b = z.getInputStream(e).use { it.readBytes() }
+                    // manifesto binário: os textos ficam em UTF-16
+                    val txt = String(b, Charsets.UTF_16LE)
+                    val m = dotted.findAll(txt).mapNotNull { clean(it.value) }.filter { it.contains(".action.") || it.contains("intent") || vendor.containsMatchIn(it) || it.matches(Regex(".*\\.[A-Z_]{4,}$")) }
+                        .toSortedSet()
+                    o.put("listens", JSONArray(m.take(120)))
+                }
+                val found = sortedSetOf<String>()
+                z.entries().toList().filter { it.name.matches(Regex("classes\\d*\\.dex")) && it.size in 1..40_000_000 }.forEach { e ->
+                    val b = z.getInputStream(e).use { it.readBytes() }
+                    val txt = String(b, Charsets.ISO_8859_1)
+                    dotted.findAll(txt).forEach { r -> val v = clean(r.value) ?: return@forEach; if (v.length < 90 && vendor.containsMatchIn(v)) found.add(v) }
+                }
+                o.put("sends", JSONArray(found.take(200)))
+            }
+        } catch (e: Exception) { o.put("error", (e.javaClass.simpleName + ": " + (e.message ?: "")).take(160)) }
+        return o
+    }
+
+    /** Último relatório (texto), para abrir no celular em /relatorio. */
+    @Volatile var lastReport: String = ""
 }

@@ -158,6 +158,8 @@ class Bridge(private val act: MainActivity) {
     /** Teste da central: placa, redes, tela dividida e o que o ZLink/MCU escrevem no registro. */
     @JavascriptInterface fun probe(): String = try { HeadUnitProbe.run(act).toString() } catch (e: Exception) { JSONObject().put("error", e.message).toString() }
 
+    @JavascriptInterface fun saveReport(t: String) { HeadUnitProbe.lastReport = t }
+
     @JavascriptInterface fun navWidgetState(): String = NavWidget.state(act)
     @JavascriptInterface fun navWidgetError(): String = NavWidget.error ?: ""
     @JavascriptInterface fun navWidgetConnect() { act.runOnUiThread { NavWidget.connect(act) } }

@@ -109,6 +109,8 @@ class PhoneServer(private val act: MainActivity) {
                         json(out, 200, js("argoPhone.go($o)"))
                     }
                     method == "GET" && path == "/api/state" -> json(out, 200, js("argoPhone.state()"))
+                    method == "GET" && path == "/api/relatorio" -> send(out, 200, "text/plain; charset=utf-8",
+                        HeadUnitProbe.lastReport.ifEmpty { "Nenhum teste ainda. Na central: Ajustes → Som e celular → Testar a central." }.toByteArray())
                     else -> send(out, 404, "text/plain", "não encontrado".toByteArray())
                 }
             } catch (_: Exception) {}

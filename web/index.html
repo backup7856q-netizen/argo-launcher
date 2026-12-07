@@ -1604,13 +1604,15 @@ function renderPNav(){const n=S.pnav,on=pnavShown();stage.classList.toggle('pn',
 function probeReport(d){if(d.error)return'Erro: '+d.error;const L=[],b=d.board||{},sp=d.split||{},lg=d.logs||{};
  L.push('CENTRAL: '+b.maker+' '+b.model+' · Android '+b.android,'  placa: '+[b.platform,b.hardware,b.board].filter(Boolean).join(' / ')+' · '+b.abi,'  sistema: '+b.build);
  L.push('','APPS DE ESPELHAMENTO:');(d.apps||[]).forEach(a=>L.push('  '+a.pkg+' v'+a.ver+' · '+(/^\/system/.test(a.path)?'do sistema':'instalado')+' ('+a.path+')'));if(!(d.apps||[]).length)L.push('  nenhum dos conhecidos');
+ const zs=d.zlinkScan;if(zs){L.push('','ZLINK POR DENTRO ('+zs.path+')');if(zs.error)L.push('  não deu para ler: '+zs.error);
+  else{L.push('  avisos que ele RECEBE ('+(zs.listens||[]).length+'):');(zs.listens||[]).forEach(x=>L.push('    '+x));L.push('  nomes que ele USA/ENVIA ('+(zs.sends||[]).length+'):');(zs.sends||[]).forEach(x=>L.push('    '+x))}}
  L.push('','REDES DA CENTRAL (o celular alcança "Mandar do celular" por qualquer uma delas):');
  (d.nets||[]).forEach(n=>L.push('  '+n.name+': '+n.ips+(/p2p|ap|swlan/.test(n.name)?'  ← provável Wi-Fi do CarPlay sem fio':/wlan/.test(n.name)?'  ← Wi-Fi':'')));if(!(d.nets||[]).length)L.push('  nenhuma rede ligada');if(d.internet!=null)L.push('  internet na central: '+(d.internet?'sim':'não'));
  L.push('','REGISTRO DO SISTEMA (ZLink, MCU, música): '+(lg.error?'erro: '+lg.error:lg.granted?'liberado':'NÃO liberado'));
  if(!lg.granted)L.push('  Sem a permissão a Argo OS só vê o registro dela. Para liberar, uma vez, pelo computador:','  adb shell pm grant io.github.argoos android.permission.READ_LOGS');
  if(lg.total!=null)L.push('  linhas lidas: '+lg.total+' · de outros apps: '+lg.others+' · sobre ZLink/MCU/música: '+lg.hits);
  if((lg.tags||[]).length)L.push('  quem escreveu: '+lg.tags.join(', '));(lg.last||[]).forEach(x=>L.push('  '+x));
- L.push('','Conecte o iPhone, toque uma música e inicie uma rota antes de testar. Mande uma foto desta tela.');return L.join('\n')}
+ L.push('','Conecte o iPhone, toque uma música e inicie uma rota antes de testar.','Para copiar este relatório no celular: Destinos → Mandar do celular → leia o QR code → "Relatório da central".');return L.join('\n')}
 function linkReport(d){const L=[],t=x=>new Date(x).toLocaleTimeString('pt-BR');
  L.push('Apps de CarLink: '+((d.apps||[]).map(a=>a.label+' ('+a.pkg+')').join(', ')||'nenhum encontrado'));
  L.push('Acesso a notificações: '+(d.access&&d.access.granted?'liberado':'NÃO liberado')+(d.access&&d.access.connected?' · leitor ligado':''));
@@ -1742,7 +1744,7 @@ const ACT={
  phClose:()=>{$('#phQ').hidden=true},
  nwOn:()=>{if(NB&&NB.navWidgetConnect){NB.navWidgetConnect();setTimeout(renderNW,800);setTimeout(renderNW,3000)}},nwOff:()=>{if(NB&&NB.navWidgetOff){NB.navWidgetOff();setTimeout(renderNW,300)}},
  probe:()=>{const el=$('#linkDiag');if(!NB||!NB.probe){el.textContent='O teste da central roda no APK instalado na central.';return}
-  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d)},50)},
+  el.textContent='Testando…';setTimeout(()=>{let d;try{d=JSON.parse(NB.probe())}catch(e){el.textContent='Erro: '+e.message;return}el.textContent=probeReport(d);try{NB.saveReport&&NB.saveReport(el.textContent)}catch(e){}},50)},
  linkDiag:()=>{const el=$('#linkDiag');if(!NB||!NB.linkInfo){el.textContent='No APK aparece aqui o que o app do CarLink publica na central (música e notificações).';return}
   let d;try{d=JSON.parse(NB.linkInfo())}catch(e){el.textContent='Erro ao ler: '+e.message;return}el.textContent=linkReport(d)},
  dest:()=>{renderDests();renderFavs();search($('#q').value);renderPv();sheet($('#destSheet').hidden?'destSheet':null)},pvGo:()=>{const r=PVA[PVS];if(PV&&r&&r!=='wait')goPlace(PV,r)},qClear:()=>{$('#q').value='';search('');$('#q').focus()},
