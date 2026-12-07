@@ -1,1 +1,1 @@
-{"version": "0.9.39", "apk": "dist/argo-os.apk", "notes": "Dirigir: música vira só um ícone com o nome; deslizar troca a faixa e dois toques no centro pausam/tocam. Polimento do visual: seletores no estilo iPhone, campos vazios mostram Informar, barra de cima sólida nas telas."}
+{"version": "0.9.40", "apk": "dist/argo-os.apk", "notes": "Início refeito em três grupos: Tocando, Ir (busca, rota e lugares com ícones pelo nome) e Carro. Clima com ícone e data na barra. No Dirigir, arrastar para cima ou para baixo muda o volume. Animações leves."}
