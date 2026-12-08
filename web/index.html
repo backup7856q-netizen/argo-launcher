@@ -443,7 +443,7 @@ function at(s){var i=idxAt(s),a=RT.P[i],b=RT.P[Math.min(i+1,RT.P.length-1)],L=(R
 /* ---------- posição (GPS da central, ou simulação no navegador) ---------- */
 var KX=111320*Math.cos(-29.6*Math.PI/180),KY=110540;
 function geo(lat,lon){return[(lon+50.8)*KX,-(lat+29.6)*KY]}
-var P={fix:false,x:0,y:0,hd:0,spd:0,t:0,es:0,gpsT:0},S={s:0,off:0,rrT:0,on:false,radar:null,rwarn:-1};
+var P={fix:false,x:0,y:0,hd:0,spd:0,t:0,es:0,gpsT:0,dt:1000},S={s:0,off:0,rrT:0,on:false,radar:null,rwarn:-1};
 (function(){var l=store.get('lastPos',null);if(l){P.x=l[0];P.y=l[1];P.hd=l[2]||0}else{var t=geo(-29.6505,-50.7808);P.x=t[0];P.y=t[1]}})();
 var posSaveT=0;
 function onLoc(d){var now=Date.now();
@@ -453,6 +453,7 @@ function onLoc(d){var now=Date.now();
  // centrais que não mandam velocidade: calcula pelo deslocamento
  if(!(d.spd>0)&&P.fix&&(d.acc||99)<40){var sec=(now-P.t)/1000,m=Math.hypot(x-P.x,y-P.y);if(sec>0.3&&sec<6){var v=m>sec*1.2?m/sec:0;P.es=P.es*0.5+v*0.5;ms=P.es>1.4?P.es:0}}
  var br=d.brg!=null&&ms>1.4?d.brg*Math.PI/180:null;if(br==null&&P.fix&&ms>1.4&&Math.hypot(x-P.x,y-P.y)>3)br=Math.atan2(x-P.x,-(y-P.y));
+ if(d.p==='gps'&&P.t){var iv=now-P.t;if(iv>300&&iv<3000)P.dt=P.dt*0.7+iv*0.3}
  if(br!=null)P.hd=br;P.x=x;P.y=y;P.spd=ms*3.6;P.t=now;
  if((d.acc||99)<40){carGps(x,y,d.acc||99,ms);parkGps(x,y,ms)}
  P.fix=true;
@@ -481,7 +482,7 @@ function follow(){var R=RT,best=1e9,bs=S.s,a=idxAt(Math.max(0,S.s-150)),b=Math.m
 var MAP={S:1600,Z:[0.32,0.62,1.1],zi:Math.min(2,Math.max(0,+store.get('zoom',1)||0)),bx:null,by:null,ang:0,rt:null,z:-1};
 var MPAL={d:{bg:'#0b0c0f',riv:'#15324d',road:['#9a9ca6','#878994','#73757f','#5d5f68','#45474f'],cs:'',lbl:'#d5d7dc',sub:'#8a8c95',halo:'#0b0c0f',rc:'#7a1712'},
  l:{bg:'#e8eaed',riv:'#a7c9e4',road:['#ffffff','#ffffff','#fcfcfd','#f8f9fa','#f3f4f6'],cs:'#c2c6cd',lbl:'#25272c',sub:'#5f626b',halo:'#e8eaed',rc:'#ffb0aa'}},MP=MPAL.d,RW=[9,8,6.5,5,3.5];
-function bake(x,y){var S_=MAP.S,Z=MAP.Z[MAP.zi],cv=$('#mc');if(cv.width!==S_){cv.width=S_;cv.height=S_}
+function bake(x,y,hd){if(hd==null)hd=P.hd;var S_=MAP.S,Z=MAP.Z[MAP.zi],cv=$('#mc');if(cv.width!==S_){cv.width=S_;cv.height=S_}
  var g=cv.getContext('2d',{alpha:false});g.fillStyle=MP.bg;g.fillRect(0,0,S_,S_);
  var h=S_/2,r=h/Z,L=gridQ(x-r,y-r,x+r,y+r),k=Math.sqrt(Z/0.62),c,i,j,f,R;
  function X(u){return(u-x)*Z+h}function Y(v){return(v-y)*Z+h}
@@ -498,18 +499,21 @@ function bake(x,y){var S_=MAP.S,Z=MAP.Z[MAP.zi],cv=$('#mc');if(cv.width!==S_){cv
  // nomes das cidades e bairros, de pé para a direção do carro neste momento
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
  for(i=0;i<PLACES.length;i++){var pl=PLACES[i],big=pl[1]!=='suburb';if(!big&&Z<0.6)continue;var lx=X(pl[2]),ly=Y(pl[3]);if(lx<-60||ly<-20||lx>S_+60||ly>S_+20)continue;
-  g.save();g.translate(lx,ly);g.rotate(P.hd);g.font=big?'bold 19px Roboto,sans-serif':'15px Roboto,sans-serif';g.lineWidth=4;g.strokeStyle=MP.halo;g.strokeText(pl[0],0,0);g.fillStyle=big?MP.lbl:MP.sub;g.fillText(pl[0],0,0);g.restore()}
- MAP.bx=x;MAP.by=y;MAP.rt=RT;MAP.z=MAP.zi;MAP.hd=P.hd;MAP.mp=MP}
+  g.save();g.translate(lx,ly);g.rotate(hd);g.font=big?'bold 19px Roboto,sans-serif':'15px Roboto,sans-serif';g.lineWidth=4;g.strokeStyle=MP.halo;g.strokeText(pl[0],0,0);g.fillStyle=big?MP.lbl:MP.sub;g.fillText(pl[0],0,0);g.restore()}
+ MAP.bx=x;MAP.by=y;MAP.rt=RT;MAP.z=MAP.zi;MAP.hd=hd;MAP.mp=MP}
 // posiciona a imagem: o carro fica parado embaixo, no meio, com a frente para cima
 function place(anim){var el=$('#nav'),W=el.clientWidth,H=el.clientHeight;if(!W||!H||!M)return;
+ var px=P.x,py=P.y,ph=P.hd,dur=1;
+ if(anim&&P.spd>5&&Date.now()-P.t<2500){dur=Math.min(2,Math.max(0.5,P.dt/1000));var ld=P.spd/3.6*dur;
+  if(RT&&S.on){var q=at(Math.min(RT.total,S.s+ld));px=q.x;py=q.y;ph=at(Math.min(RT.total,S.s+ld+8)).h}else{px+=Math.sin(ph)*ld;py-=Math.cos(ph)*ld}}
  var cx=W/2,cy=RT?H*0.70:H*0.60,car=$('#car');car.style.left=cx+'px';car.style.top=cy+'px';
  var Z=MAP.Z[MAP.zi],need=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))+24,lim=MAP.S/2-need;
- var dh=Math.abs(Math.atan2(Math.sin(P.hd-(MAP.hd||0)),Math.cos(P.hd-(MAP.hd||0))));
- if(MAP.bx==null||MAP.rt!==RT||MAP.z!==MAP.zi||MAP.mp!==MP||dh>0.9||Math.hypot(P.x-MAP.bx,P.y-MAP.by)*Z>lim){var off=(RT||P.spd>3)?lim*0.75/Z:0;bake(P.x+Math.sin(P.hd)*off,P.y-Math.cos(P.hd)*off);anim=false}
- var a=-P.hd*180/Math.PI;while(a-MAP.ang>180)a-=360;while(a-MAP.ang<-180)a+=360;MAP.ang=a;
- var tx=MAP.S/2+(P.x-MAP.bx)*Z,ty=MAP.S/2+(P.y-MAP.by)*Z,cv=$('#mc');
+ var dh=Math.abs(Math.atan2(Math.sin(ph-(MAP.hd||0)),Math.cos(ph-(MAP.hd||0))));
+ if(MAP.bx==null||MAP.rt!==RT||MAP.z!==MAP.zi||MAP.mp!==MP||dh>0.9||Math.hypot(px-MAP.bx,py-MAP.by)*Z>lim){var off=(RT||P.spd>3)?lim*0.75/Z:0;bake(px+Math.sin(ph)*off,py-Math.cos(ph)*off,ph);anim=false}
+ var a=-ph*180/Math.PI;while(a-MAP.ang>180)a-=360;while(a-MAP.ang<-180)a+=360;MAP.ang=a;
+ var tx=MAP.S/2+(px-MAP.bx)*Z,ty=MAP.S/2+(py-MAP.by)*Z,cv=$('#mc');
  var tf='translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px) rotate('+a.toFixed(1)+'deg) translate('+(-tx).toFixed(1)+'px,'+(-ty).toFixed(1)+'px)';if(tf===MAP.tf)return;MAP.tf=tf;
- cv.style.transition=anim?'transform 1s linear':'none';cv.style.transform=tf}
+ cv.style.transition=anim?'transform '+dur.toFixed(2)+'s linear':'none';cv.style.transform=tf}
 function navShow(){if(!M){txt($('#nmsg'),'Carregando o mapa…');return}txt($('#nmsg'),'');updNav();place(false)}
 function zoom(d){var z=Math.max(0,Math.min(MAP.Z.length-1,MAP.zi+d));if(z===MAP.zi)return;MAP.zi=z;store.set('zoom',z);place(false)}
 
@@ -915,7 +919,7 @@ function diagRun(k){var el=$('#diagT');if(!NB){el.textContent='O teste só funci
   el.textContent=r;if(k==='probe')nb('saveReport',r)},50)}
 
 /* ---------- simulação no navegador (sem a central): o carro anda na rota a 50 km/h ---------- */
-var simT=0;function sim(){if(NB||simT)return;simT=setInterval(function(){if(!RT)return;S.s=Math.min(RT.total,S.s+14);var p=at(S.s);P.x=p.x;P.y=p.y;P.hd=p.h;P.spd=50;tick(true)},1000)}
+var simT=0;function sim(){if(NB||simT)return;simT=setInterval(function(){if(!RT)return;S.s=Math.min(RT.total,S.s+14);var p=at(S.s);P.x=p.x;P.y=p.y;P.hd=p.h;P.spd=50;P.t=Date.now();tick(true)},1000)}
 
 /* ---------- início ---------- */
 function mapReady(){window.__ready=true;$('#boot').style.display='none';

@@ -1,1 +1,1 @@
-{"version": "0.9.54", "apk": "dist/argo-os.apk", "notes": "GPS ao ligar o carro: o carro já aparece na última posição guardada, o app pede ao Android os dados de apoio dos satélites pela internet (o primeiro sinal chega mais rápido) e a tela mostra quando o GPS ainda está procurando sinal."}
+{"version": "0.9.55", "apk": "dist/argo-os.apk", "notes": "Navegação mais fluida e sem atraso: o mapa desliza até onde o carro vai estar no próximo sinal do GPS (seguindo a linha da rota nas curvas) e no ritmo real do GPS da central. Antes mostrava o carro cerca de 1 s atrás."}
