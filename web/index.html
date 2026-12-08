@@ -929,7 +929,7 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
    <div class="hDay">
     <div class="dt" id="dWx"><span class="ci"><svg class="sv" id="dWxI" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/></svg></span><b id="dWxT">—</b><small id="dWxS">sem internet</small></div>
     <div class="dt" id="dSun"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7.5V5M5.6 11.1L4 9.6M18.4 11.1l1.6-1.5M8 21h8"/></svg></span><b id="dSunT">--:--</b><small id="dSunS">pôr do sol</small></div>
-    <button class="dt" id="dBat" data-act="carplay"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17.5" rx="2.5"/><path d="M10 1.8h4"/><rect id="dBatF" class="fill" x="9" y="19" width="6" height="0" rx="1"/></svg></span><b id="dBatT">iPhone</b><small id="dBatS">CarPlay desligado</small></button>
+    <div class="dt" id="dBat"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17.5" rx="2.5"/><path d="M10 1.8h4"/><rect id="dBatF" class="fill" x="9" y="19" width="6" height="0" rx="1"/></svg></span><b id="dBatT">iPhone</b><small id="dBatS">CarPlay desligado</small></div>
     <button class="dt" data-act="car"><span class="ci"><svg class="sv" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16"/></svg></span><b id="today">0,0<small> km</small></b><small><span id="ttime">0 min</span> dirigindo</small></button>
    </div>
    <div class="hCar">
@@ -943,7 +943,6 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
  <div id="callCard" hidden><div class="ci"><svg class="sv" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div class="ct"><b id="callName"></b><span id="callSub"></span></div><div id="callBtns"></div></div>
  <div class="dock">
   <button class="ic on" data-act="home" aria-label="Início"><svg class="sv" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg><span>Início</span></button>
-  <button class="ic" data-act="carplay" aria-label="CarPlay"><svg class="sv" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>CarPlay</span></button>
   <button class="ic" data-act="drive" aria-label="Navegação"><svg class="sv" viewBox="0 0 24 24"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 15l4.5-5"/><circle cx="12" cy="15.5" r="1.4"/></svg><span>Navegação</span></button>
   <button class="ic" data-act="dest" aria-label="Destinos"><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Destinos</span></button>
   <button class="ic" data-act="car" aria-label="Meu carro"><svg class="sv" viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>Meu carro</span></button>
@@ -1939,11 +1938,10 @@ function renderNW(){const t=$('#nwTxt');if(!t)return;let st='',er='';if(NB&&NB.n
   (S.pnav&&S.pnav.widget?'Lendo agora: '+S.pnav.title+' · '+S.pnav.text:'Ligado. Sem rota no iPhone agora.')}
 function drvInfo(){if(!NB||!NB.driveInfo)return null;try{return JSON.parse(NB.driveInfo())}catch(e){return null}}
 function renderDrv(){const t=$('#drvTxt');if(!t)return;const d=drvInfo();
- if(!d){t.textContent='No APK: o botão CarPlay abre o ZLink em tela cheia, com um botão vermelho "A" por cima para voltar à Argo OS.';$('#drvLink').disabled=true;return}
+ if(!d){t.textContent='No APK: o ZLink abre pela tela Apps.';$('#drvLink').disabled=true;return}
  if(!d.link&&NB.setDriveLink){NB.setDriveLink(true);d.link=true}$('#drvLink').checked=d.link;
  t.innerHTML=!d.pkg?'Nenhum app de CarPlay (ZLink/CarLink) encontrado. O mapa da Argo OS abre pelo botão Navegação.':
-  esc(d.label)+' abre em tela cheia. O botão vermelho <b>A</b> por cima dele volta para a Argo OS (arraste para mudar de lugar).'+
-  (d.overlay?'':' <button class="pbtn" data-act="aoPerm" style="margin-top:8px">Permitir o botão por cima</button>')}
+  esc(d.label)+' abre pela tela Apps. A Argo OS continua lendo a música e as setas de rota que ele repassa.'}
 $('#drvLink').onchange=e=>{if(NB&&NB.setDriveLink)NB.setDriveLink(e.target.checked);renderDrv()};
 $('#autoDest').checked=store.get('autoDest',true);$('#autoDest').onchange=e=>store.set('autoDest',e.target.checked);
 function loadLink(){if(!NB||!NB.linkApps)return;try{LINK=JSON.parse(NB.linkApps())}catch(e){LINK=[]}
@@ -2113,11 +2111,6 @@ stage.addEventListener('change',e=>{const t=e.target;
   it[f]=f==='n'?(t.value.trim()||it.n):f==='dt'?t.value:f==='km'?numI(t.value):numI(t.value)||0;saveCar('mnt');renderCar()}});
 const ACT={
  home:()=>setMode('home'),drive:()=>setMode('drive'),
- // CarPlay = ZLink em tela cheia. A Argo OS fica no Início e para de desenhar por trás.
- carplay:()=>{const d=drvInfo();
-  if(!NB||!NB.openDrive){toast('No carro, o botão CarPlay abre o ZLink em tela cheia');return}
-  if(!d||!d.pkg){toast('Nenhum app de CarPlay (ZLink/CarLink) encontrado');return}
-  setMode('home');if(!NB.openDrive())toast('Não consegui abrir o ZLink')},
  endRoute:()=>{store.set('rota',null);goFree('Rota encerrada. Dirigindo sem destino.');renderDests()},goNav:()=>setMode('drive'),
  phOpen:()=>{let d={};if(NB&&NB.phoneLink)try{d=JSON.parse(NB.phoneLink())}catch(e){}$('#phImg').src=d.qr||'';
   $('#phUrl').textContent=!NB?'Funciona no APK instalado na central.':d.url?'Ou digite no navegador do celular: '+d.url+(d.all&&d.all.includes(',')?' (outros endereços da central: '+d.all+')':''):'A central não está conectada a nenhum Wi-Fi agora. Ligue o Wi-Fi da central no roteador do celular e abra de novo.';$('#phQ').hidden=false},
@@ -2417,7 +2410,7 @@ const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:
  // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
 const gearOf=v=>v<2?'N':v<16?'1ª':v<30?'2ª':v<46?'3ª':v<64?'4ª':'5ª';
 // escreve no DOM só quando o valor muda (cada escrita repinta aquela área por cima do mapa)
-const _q=new Map(),QE=sel=>{let e=_q.get(sel);if(!e||!e.isConnected){e=$(sel);_q.set(sel,e)}return e};
+function QE(sel){const q=QE.m||(QE.m=new Map());let e=q.get(sel);if(!e||!e.isConnected){e=document.querySelector(sel);q.set(sel,e)}return e}
 function St(sel,v){const e=QE(sel);if(!e)return;v=String(v);if(e._t!==v){e._t=v;e.textContent=v}}
 function Sh(sel,v){const e=QE(sel);if(!e)return;v=String(v);if(e._h!==v){e._h=v;e.innerHTML=v}}
 function Sw(sel,v){const e=QE(sel);if(e&&e._w!==v){e._w=v;e.style.width=v}}
