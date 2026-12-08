@@ -22,6 +22,9 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #top{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:var(--t3);font-size:17px;position:relative}
 #top b{color:var(--tx);font-size:22px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%)}
 #gps.ok{color:#30d158}
+#gpsw{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--c1);border-radius:14px;padding:10px 18px;font-size:17px;white-space:nowrap;color:var(--t2)}
+#gpsw:empty{display:none}
+#nav.rt #gpsw{top:auto;bottom:96px}
 main{flex:1;position:relative;min-height:0}
 .scr{position:absolute;left:0;top:0;right:0;bottom:0;display:none;padding:4px 16px 12px}
 .scr.on{display:flex}
@@ -222,7 +225,7 @@ html.light .fld{color-scheme:light}
    <div id="eta" hidden><div><b id="etaT"></b><span id="etaR"></span></div><button class="btn red" data-act="end">Encerrar</button></div>
    <div id="street"></div>
    <div id="spd"><b id="spdV">0</b><span>km/h</span><i id="lim"></i></div>
-   <div id="nmsg"></div>
+   <div id="nmsg"></div><div id="gpsw"></div>
   </section>
 
   <section id="find" class="scr">
@@ -443,18 +446,24 @@ function geo(lat,lon){return[(lon+50.8)*KX,-(lat+29.6)*KY]}
 var P={fix:false,x:0,y:0,hd:0,spd:0,t:0,es:0,gpsT:0},S={s:0,off:0,rrT:0,on:false,radar:null,rwarn:-1};
 (function(){var l=store.get('lastPos',null);if(l){P.x=l[0];P.y=l[1];P.hd=l[2]||0}else{var t=geo(-29.6505,-50.7808);P.x=t[0];P.y=t[1]}})();
 var posSaveT=0;
-function onLoc(d){var now=Date.now();if(d.p==='gps')P.gpsT=now;else if(d.p&&P.gpsT&&now-P.gpsT<8000)return;
+function onLoc(d){var now=Date.now();
+ if(d.p==='last'){if(!P.gpsT){var q=geo(d.lat,d.lon);P.x=q[0];P.y=q[1];P.fix=true;tick(false)}return}
+ if(d.p==='gps')P.gpsT=now;else if(d.p&&P.gpsT&&now-P.gpsT<8000)return;
  var g=geo(d.lat,d.lon),x=g[0],y=g[1],ms=Math.max(0,d.spd||0);
  // centrais que não mandam velocidade: calcula pelo deslocamento
  if(!(d.spd>0)&&P.fix&&(d.acc||99)<40){var sec=(now-P.t)/1000,m=Math.hypot(x-P.x,y-P.y);if(sec>0.3&&sec<6){var v=m>sec*1.2?m/sec:0;P.es=P.es*0.5+v*0.5;ms=P.es>1.4?P.es:0}}
  var br=d.brg!=null&&ms>1.4?d.brg*Math.PI/180:null;if(br==null&&P.fix&&ms>1.4&&Math.hypot(x-P.x,y-P.y)>3)br=Math.atan2(x-P.x,-(y-P.y));
  if(br!=null)P.hd=br;P.x=x;P.y=y;P.spd=ms*3.6;P.t=now;
  if((d.acc||99)<40){carGps(x,y,d.acc||99,ms);parkGps(x,y,ms)}
- if(!P.fix){P.fix=true;$('#gps').className='ok';txt($('#gps'),'GPS')}
+ P.fix=true;
  if(now-posSaveT>30000){posSaveT=now;store.set('lastPos',[Math.round(x),Math.round(y),+P.hd.toFixed(2)])}
  tick(true)}
 var lastTick=0;
-function tick(anim){lastTick=Date.now();if(!M)return;
+// sinal do GPS: verde com posição nova; sem ela mostra que está procurando (o mapa não ficou travado)
+var SATS=0;
+function gpsUi(){var live=!NB||Date.now()-P.gpsT<6000,g=$('#gps');g.className=live?'ok':'';txt(g,live?'GPS':'GPS · procurando'+(SATS?' · '+SATS+' sat.':''));
+ txt($('#gpsw'),live||!M?'':'Procurando o sinal do GPS'+(SATS?' · '+SATS+' satélites':'')+'…')}
+function tick(anim){lastTick=Date.now();gpsUi();if(!M)return;
  if(RT)follow();
  updNav();updRadar();raTick();
  if(LIT&&P.fix&&lastTick-litT>20000){litT=lastTick;litNeed(P.x,P.y)}
@@ -596,7 +605,7 @@ setInterval(function(){if(NB&&(!MU.m||MU.m.none))nb('mediaRefresh')},15000);
 /* ---------- eventos do Android ---------- */
 window.argoNativeEvent=function(type,d){try{
  if(type==='loc')onLoc(d);
- else if(type==='sats'){if(!P.fix)txt($('#gps'),'GPS · '+d.used+' sat.')}
+ else if(type==='sats'){SATS=d.used||0;if(Date.now()-P.gpsT>6000)gpsUi()}
  else if(type==='media'){MU.m=d;MU.t=Date.now();renderTrack()}
  else if(type==='mediaAccess'){MU.ok=!!d.ok;renderTrack()}
  else if(type==='vol'){txt($('#volv'),d.v)}

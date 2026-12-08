@@ -1,1 +1,1 @@
-{"version": "0.9.53", "apk": "dist/argo-os.apk", "notes": "Pôr e nascer do sol corrigidos: usa a hora do relógio da central como horário de Brasília (o fuso da central costuma vir errado). Também acerta o tema automático e o aviso do farol."}
+{"version": "0.9.54", "apk": "dist/argo-os.apk", "notes": "GPS ao ligar o carro: o carro já aparece na última posição guardada, o app pede ao Android os dados de apoio dos satélites pela internet (o primeiro sinal chega mais rápido) e a tela mostra quando o GPS ainda está procurando sinal."}

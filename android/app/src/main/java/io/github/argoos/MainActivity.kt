@@ -237,6 +237,7 @@ class MainActivity : ComponentActivity() {
         ready = true; crashes = 0; hideDiag()
         prefs.edit().putInt("failedBoots", 0).apply()
         splash?.let { root.removeView(it) }; splash = null
+        sendLastKnown()
         main.postDelayed({ checkBlack() }, 2500)
     }
 
@@ -456,12 +457,22 @@ class MainActivity : ComponentActivity() {
     }
 
     @SuppressLint("MissingPermission")
+    private var aidSent = false
+
+    @SuppressLint("MissingPermission")
     private fun startLocation() {
         if (locStarted) return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED
         ) return
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        // GPS da central "frio" depois de horas desligado: pede ao Android a hora e os dados de apoio dos satélites
+        // pela internet (quando tem), o que encurta a espera pelo primeiro sinal. Uma vez por abertura do app.
+        if (!aidSent) {
+            aidSent = true
+            try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_time_injection", null) } catch (_: Exception) {}
+            try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_xtra_injection", null) } catch (_: Exception) {}
+        }
         try {
             if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER))
                 lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locListener, Looper.getMainLooper())
@@ -472,6 +483,22 @@ class MainActivity : ComponentActivity() {
             locStarted = true
         } catch (_: Exception) {
         }
+    }
+
+    /** Assim que a página abre: a última posição que o Android guardou (o carro aparece no lugar certo enquanto o GPS procura sinal). */
+    @SuppressLint("MissingPermission")
+    private fun sendLastKnown() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        var best: Location? = null
+        for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)) {
+            val l = try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } ?: continue
+            if (best == null || l.time > best.time) best = l
+        }
+        val l = best ?: return
+        push("loc", JSONObject().put("lat", l.latitude).put("lon", l.longitude)
+            .put("acc", if (l.hasAccuracy()) l.accuracy.toDouble() else 99.0).put("p", "last")
+            .put("age", (System.currentTimeMillis() - l.time) / 1000))
     }
 
     private fun stopLocation() {
