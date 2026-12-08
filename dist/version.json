@@ -1,1 +1,1 @@
-{"version": "0.9.52", "apk": "dist/argo-os.apk", "notes": "Mais leve: a tela do app desenha direto (sem a camada extra da época do 3D), o mapa é redesenhado metade das vezes, nada é refeito com o carro parado e a barra da música não recalcula a tela."}
+{"version": "0.9.53", "apk": "dist/argo-os.apk", "notes": "Pôr e nascer do sol corrigidos: usa a hora do relógio da central como horário de Brasília (o fuso da central costuma vir errado). Também acerta o tema automático e o aviso do farol."}

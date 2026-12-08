@@ -681,8 +681,9 @@ function llOf(x,y){return[-y/KY-29.6,x/KX-50.8]}
 function sunUTC(d){d=d||new Date();var n=(d-new Date(d.getFullYear(),0,0))/864e5,r=Math.PI/180,lat=-29.65,lon=-50.78,
  dc=23.44*r*Math.sin(2*Math.PI*(284+n)/365),ch=(Math.cos(90.833*r)-Math.sin(lat*r)*Math.sin(dc))/(Math.cos(lat*r)*Math.cos(dc)),
  H=Math.acos(Math.max(-1,Math.min(1,ch)))/r/15,B=2*Math.PI*(n-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),noon=12-lon/15-eot/60;return{rise:noon-H,set:noon+H,H:H}}
-function isNight(){var d=new Date(),s=sunUTC(d),t=d.getUTCHours()+d.getUTCMinutes()/60;return((t-s.rise)%24+24)%24>2*s.H}
-function utcHM(h){var d=new Date();d.setUTCHours(0,0,0,0);return hm(new Date(d.getTime()+h*3600e3))}
+// o fuso da central costuma vir errado (só o relógio é acertado): usa a hora que aparece na tela como horário de Brasília (UTC-3, sem horário de verão)
+function isNight(){var d=new Date(),s=sunUTC(d),t=d.getHours()+d.getMinutes()/60+3;return((t-s.rise)%24+24)%24>2*s.H}
+function utcHM(h){var m=Math.round(((h-3)%24+24)%24*60)%1440;return pad2(Math.floor(m/60))+':'+pad2(m%60)}
 var NIGHT=isNight(),DIM;
 function applyTheme(){NIGHT=isNight();var t=cfg('theme','escuro'),lt=t==='claro'||(t==='auto'&&!NIGHT);
  document.documentElement.classList.toggle('light',lt);var mp=lt?MPAL.l:MPAL.d;if(mp!==MP){MP=mp;if(SCR==='nav')place(false)}
