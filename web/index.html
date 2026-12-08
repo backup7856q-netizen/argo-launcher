@@ -54,7 +54,7 @@ main{flex:1;position:relative;min-height:0}
 .mt{font-size:22px;font-weight:600;margin-top:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .ma{font-size:16px;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;margin-top:2px}
 .bar{height:5px;border-radius:3px;background:var(--c3);width:100%;margin-top:auto;overflow:hidden;flex:none}
-.bar i{display:block;height:100%;width:0;background:var(--tx)}
+.bar i{display:block;height:100%;width:100%;background:var(--tx);transform:scaleX(0);transform-origin:0 0}
 .ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:10px}
 .ctl button{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .ctl button:active{background:var(--c2)}
@@ -64,7 +64,7 @@ main{flex:1;position:relative;min-height:0}
 .ctl .pp svg{fill:currentColor;stroke:none}
 /* Navegação */
 #nav{padding:0;overflow:hidden;background:var(--mapbg)}
-#mc{position:absolute;left:0;top:0;transform-origin:0 0}
+#mc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #car{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none}
 #ban{position:absolute;left:12px;top:10px;min-width:360px;max-width:600px;display:flex;align-items:center;gap:16px;padding:12px 20px 12px 14px;background:var(--c1);border-radius:18px}
 #ban svg{width:56px;height:56px;color:var(--tx);stroke-width:2.4}
@@ -496,11 +496,11 @@ function place(anim){var el=$('#nav'),W=el.clientWidth,H=el.clientHeight;if(!W||
  var cx=W/2,cy=RT?H*0.70:H*0.60,car=$('#car');car.style.left=cx+'px';car.style.top=cy+'px';
  var Z=MAP.Z[MAP.zi],need=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))+24,lim=MAP.S/2-need;
  var dh=Math.abs(Math.atan2(Math.sin(P.hd-(MAP.hd||0)),Math.cos(P.hd-(MAP.hd||0))));
- if(MAP.bx==null||MAP.rt!==RT||MAP.z!==MAP.zi||MAP.mp!==MP||dh>0.9||Math.hypot(P.x-MAP.bx,P.y-MAP.by)*Z>lim){bake(P.x,P.y);anim=false}
+ if(MAP.bx==null||MAP.rt!==RT||MAP.z!==MAP.zi||MAP.mp!==MP||dh>0.9||Math.hypot(P.x-MAP.bx,P.y-MAP.by)*Z>lim){var off=(RT||P.spd>3)?lim*0.75/Z:0;bake(P.x+Math.sin(P.hd)*off,P.y-Math.cos(P.hd)*off);anim=false}
  var a=-P.hd*180/Math.PI;while(a-MAP.ang>180)a-=360;while(a-MAP.ang<-180)a+=360;MAP.ang=a;
  var tx=MAP.S/2+(P.x-MAP.bx)*Z,ty=MAP.S/2+(P.y-MAP.by)*Z,cv=$('#mc');
- cv.style.transition=anim?'transform 1s linear':'none';
- cv.style.transform='translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px) rotate('+a.toFixed(2)+'deg) translate('+(-tx).toFixed(1)+'px,'+(-ty).toFixed(1)+'px)'}
+ var tf='translate('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px) rotate('+a.toFixed(1)+'deg) translate('+(-tx).toFixed(1)+'px,'+(-ty).toFixed(1)+'px)';if(tf===MAP.tf)return;MAP.tf=tf;
+ cv.style.transition=anim?'transform 1s linear':'none';cv.style.transform=tf}
 function navShow(){if(!M){txt($('#nmsg'),'Carregando o mapa…');return}txt($('#nmsg'),'');updNav();place(false)}
 function zoom(d){var z=Math.max(0,Math.min(MAP.Z.length-1,MAP.zi+d));if(z===MAP.zi)return;MAP.zi=z;store.set('zoom',z);place(false)}
 
@@ -586,7 +586,7 @@ function renderTrack(){var m=MU.m,none=!m||m.none||!(m.title||m.artist);
  var art=!none&&m.art?'url("'+m.art+'")':'';$$('[data-art]').forEach(function(e){if(e._a!==art){e._a=art;e.style.backgroundImage=art;e.firstElementChild.style.display=art?'none':''}});
  setPP(!none&&m.playing);txt($('#musSt'),none?(MU.ok?'Conecte o iPhone (CarPlay ou Bluetooth) e dê play.':'A Argo OS precisa do acesso a notificações para ler a música.'):(m.src?'Tocando por '+m.src:''));tickMusic()}
 function mpos(){var m=MU.m;if(!m||m.none)return[0,0];var du=m.dur||0,cu=(m.pos||0)+(m.playing?(Date.now()-MU.t)/1000:0);if(du)cu=Math.min(du,cu);return[cu,du]}
-function tickMusic(){if(SCR!=='home'&&SCR!=='mus')return;var p=mpos(),w=p[1]?(p[0]/p[1]*100).toFixed(1)+'%':'0';$$('[data-p]').forEach(function(e){if(e._w!==w){e._w=w;e.style.width=w}});
+function tickMusic(){if(SCR!=='home'&&SCR!=='mus')return;var p=mpos(),w='scaleX('+(p[1]?(p[0]/p[1]).toFixed(3):'0')+')';$$('[data-p]').forEach(function(e){if(e._w!==w){e._w=w;e.style.transform=w}});
  if(SCR==='mus'){txt($('#musC'),fmtT(p[0]));txt($('#musD'),fmtT(p[1]))}}
 setInterval(tickMusic,1000);
 function mcmd(c){if(NB){nb('mediaCmd',c);return}toast('No carro, controla a música do iPhone')}

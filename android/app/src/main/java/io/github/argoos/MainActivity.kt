@@ -169,7 +169,8 @@ class MainActivity : ComponentActivity() {
         webOrNull = w
         root.addView(w, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         w.setBackgroundColor(0xFF000000.toInt())
-        w.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // sem camada extra: a página desenha direto na tela (a camada era da época do 3D e copiava a tela inteira a cada quadro)
+        w.setLayerType(View.LAYER_TYPE_NONE, null)
         w.settings.offscreenPreRaster = false
         // A página da Argo OS tem prioridade na memória (o Android mata outras coisas antes)
         if (Build.VERSION.SDK_INT >= 26) w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
