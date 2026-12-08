@@ -149,8 +149,7 @@ class MainActivity : ComponentActivity() {
         createWeb()
         // serviços do celular, do widget e do áudio sobem depois que o WebView começou a abrir a tela
         main.post {
-            try { NavWidget.start(this) } catch (_: Exception) {}
-            try { phone.start() } catch (_: Exception) {}
+            // versão leve: sem o controle pelo celular (PhoneServer) e sem o widget de rota do CarLink
             try { AudioWatch.start(this) } catch (_: Exception) {}
         }
         askLocation()

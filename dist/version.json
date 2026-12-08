@@ -1,1 +1,1 @@
-{"version": "0.9.49", "apk": "dist/argo-os.apk", "notes": "Corrige o erro que impedia o app de abrir na central (navegador interno WebView 101). O ZLink fica só na tela Apps: saiu o botão CarPlay do menu e ele não abre mais sozinho ao ligar."}
+{"version": "0.9.50", "apk": "dist/argo-os.apk", "notes": "Argo OS Leve: app refeito do zero para a central de 1 GB. Início, navegação com mapa 2D simples, busca, radares, música e apps. Sem estrada 3D, prédios, Meu carro e controle pelo celular. Bem mais leve na tela de dirigir."}
