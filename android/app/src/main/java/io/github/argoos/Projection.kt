@@ -19,7 +19,7 @@ import android.widget.TextView
  *
  * O Android não deixa um app comum mostrar outro app dentro dele, então o ZLink abre em tela cheia
  * (ele é o único vídeo rodando, sem pesar a central) e a Argo OS desenha só um botão pequeno por cima,
- * que volta para o Início. Ao ligar a central a Argo OS abre e, logo depois, abre o ZLink sozinha.
+ * que volta para o Início. Ao ligar a central só a Argo OS abre; o ZLink abre pelo botão CarPlay.
  */
 object Projection {
     private val main = Handler(Looper.getMainLooper())
@@ -43,8 +43,6 @@ object Projection {
     fun setDriveLink(c: Context, on: Boolean) = prefs(c).edit().putBoolean("driveLink", on).apply()
 
     fun setPkg(c: Context, p: String?) = prefs(c).edit().putString("drivePkg", p).apply()
-    fun onBoot(c: Context) = prefs(c).getBoolean("driveOnBoot", true)
-    fun setOnBoot(c: Context, on: Boolean) = prefs(c).edit().putBoolean("driveOnBoot", on).apply()
 
     /** Abre o ZLink em tela cheia; o botão de voltar aparece quando a Argo OS sai da frente. */
     private var bootOpenAt = 0L

@@ -1027,7 +1027,6 @@ h1,h2,h3,b,#spd,#clock,#etaT,#navD{letter-spacing:-.015em}
     <div class="card" style="grid-column:1/-1"><h3>CarPlay (ZLink ou CarLink)</h3>
     <label class="trow" hidden>O botão Dirigir abre o CarPlay em tela cheia<input type="checkbox" class="tg" id="drvLink" checked></label>
     <label class="trow">Quando o iPhone avisar o destino da rota, montar a mesma rota na navegação da Argo OS<input type="checkbox" class="tg" id="autoDest" checked></label>
-    <label class="trow">Ao ligar a central, abrir o CarPlay sozinho<input type="checkbox" class="tg" id="drvBoot" checked></label>
     <p id="drvTxt" class="note" style="font-size:15px;margin:2px 0 14px"></p><p id="linkTxt">Quando o iPhone conecta no CarPlay, a Argo OS lê sozinha a música e as setas de rota que o ZLink repassa para a central.</p>
     <label class="trow">Mostrar as setas de rota do CarPlay no Dirigir e no Início<input type="checkbox" class="tg" id="pnavOn" checked></label>
     <p style="margin:14px 0 6px">Rota do Apple Maps pelo CarLink</p><p id="nwTxt" style="color:var(--mut);font-size:15px;margin:0 0 10px">Com o app CarLink instalado, a Argo OS lê a seta, a distância e a rua que o iPhone manda para o widget de navegação dele.</p>
@@ -1940,14 +1939,13 @@ function renderNW(){const t=$('#nwTxt');if(!t)return;let st='',er='';if(NB&&NB.n
   (S.pnav&&S.pnav.widget?'Lendo agora: '+S.pnav.title+' · '+S.pnav.text:'Ligado. Sem rota no iPhone agora.')}
 function drvInfo(){if(!NB||!NB.driveInfo)return null;try{return JSON.parse(NB.driveInfo())}catch(e){return null}}
 function renderDrv(){const t=$('#drvTxt');if(!t)return;const d=drvInfo();
- if(!d){t.textContent='No APK: o botão CarPlay abre o ZLink em tela cheia, com um botão vermelho "A" por cima para voltar à Argo OS.';$('#drvLink').disabled=$('#drvBoot').disabled=true;return}
- if(!d.link&&NB.setDriveLink){NB.setDriveLink(true);d.link=true}$('#drvLink').checked=d.link;$('#drvBoot').checked=d.boot;$('#drvBoot').disabled=!d.link;
+ if(!d){t.textContent='No APK: o botão CarPlay abre o ZLink em tela cheia, com um botão vermelho "A" por cima para voltar à Argo OS.';$('#drvLink').disabled=true;return}
+ if(!d.link&&NB.setDriveLink){NB.setDriveLink(true);d.link=true}$('#drvLink').checked=d.link;
  t.innerHTML=!d.pkg?'Nenhum app de CarPlay (ZLink/CarLink) encontrado. O mapa da Argo OS abre pelo botão Navegação.':
   esc(d.label)+' abre em tela cheia. O botão vermelho <b>A</b> por cima dele volta para a Argo OS (arraste para mudar de lugar).'+
   (d.overlay?'':' <button class="pbtn" data-act="aoPerm" style="margin-top:8px">Permitir o botão por cima</button>')}
 $('#drvLink').onchange=e=>{if(NB&&NB.setDriveLink)NB.setDriveLink(e.target.checked);renderDrv()};
 $('#autoDest').checked=store.get('autoDest',true);$('#autoDest').onchange=e=>store.set('autoDest',e.target.checked);
-$('#drvBoot').onchange=e=>{if(NB&&NB.setDriveBoot)NB.setDriveBoot(e.target.checked)};
 function loadLink(){if(!NB||!NB.linkApps)return;try{LINK=JSON.parse(NB.linkApps())}catch(e){LINK=[]}
  renderLink()}
 function renderLink(){$('#cpChip').hidden=!S.link;batShow();if(!$('#linkTxt'))return;

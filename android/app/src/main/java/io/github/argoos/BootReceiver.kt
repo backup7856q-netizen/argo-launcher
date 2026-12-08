@@ -21,7 +21,6 @@ class BootReceiver : BroadcastReceiver() {
         if (!AutoOpen.enabled(c)) return
         val p = goAsync()
         val h = Handler(Looper.getMainLooper())
-        // O ZLink abre primeiro, logo ao ligar, para já ir conectando o iPhone; a Argo OS fica atrás.
         h.postDelayed({ AutoOpen.wake(c) }, 1200)
         h.postDelayed({ AutoOpen.launch(c, boot = true) }, 4000)
         h.postDelayed({ AutoOpen.launch(c, boot = true); p.finish() }, 9000)
@@ -39,7 +38,7 @@ object AutoOpen {
 
     @Volatile var foreground = false
 
-    /** [boot]: veio de ligar/acordar a central (pode abrir o ZLink em seguida); [force]: o botão flutuante pediu. */
+    /** [boot]: veio de ligar/acordar a central; [force]: o botão flutuante pediu. */
     fun launch(c: Context, boot: Boolean = false, force: Boolean = false) {
         if (foreground) return
         // a Argo OS já abriu o ZLink depois de ligar: não cobre ele com a segunda tentativa
@@ -50,11 +49,8 @@ object AutoOpen {
         } catch (_: Exception) {}
     }
 
-    /** Ligou/acordou a central: abre o ZLink direto (se o Dirigir for o ZLink), senão a Argo OS. */
-    fun wake(c: Context) {
-        if (Projection.driveIsLink(c) && Projection.onBoot(c) && Projection.open(c, fromBoot = true)) return
-        launch(c, boot = true)
-    }
+    /** Ligou/acordou a central: abre só a Argo OS. O ZLink não abre sozinho (travava a central); só pelo botão CarPlay. */
+    fun wake(c: Context) = launch(c, boot = true)
 
     // ---------- tela inicial ----------
     private fun alias(c: Context) = ComponentName(c, "${c.packageName}.HomeAlias")

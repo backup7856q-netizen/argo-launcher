@@ -1,1 +1,1 @@
-{"version": "0.9.47", "apk": "dist/argo-os.apk", "notes": "Abertura sem o texto \"iniciando…\": tela preta até o Início aparecer (o texto só aparece no modo seguro). Inclui a 0.9.46: abre mais rápido, animações do Início e quadradinho do CarPlay."}
+{"version": "0.9.48", "apk": "dist/argo-os.apk", "notes": "O ZLink não abre mais sozinho ao ligar a central (estava travando). Ao ligar abre só a Argo OS; o ZLink abre pelo botão CarPlay."}
